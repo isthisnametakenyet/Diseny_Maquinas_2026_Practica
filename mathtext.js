@@ -15,13 +15,13 @@ const SYM = {
   'w_A': 'bearingA.w', 'w_B': 'gear.w', 'w_C': 'bearingC.w', 'w_D': 'pulley.w', 'w_p': 'pinion.w',
   'D_A': 'bearingA.D', 'D_C': 'bearingC.D', 'd_s': 'shaft.ds', 'e_L': 'shaft.overL', 'e_R': 'shaft.overR',
   'AB': 'layout.ab', 'BC': 'layout.bc', 'CD': 'layout.cd',
-  'S_ut': 'shaft.Sut', 'S_y': 'shaft.Sy', 'K_f': 'shaft.Kf', 'K_fs': 'shaft.Kfs',
+  'S_ut': 'shaft.Sut', 'S_y': 'shaft.Sy',
   'N_f, min': 'given.nf', 'N_pic, min': 'given.npeak', 'Q_v': 'design.Qv', 'K_s': 'vbelt.Ks', 'k': 'vbelt.ratio',
 };
 // symbols whose meaning depends on the check they appear in
 export const SYM_IN = {
   shoulder: { d: 'shaft.d' }, bearingA: { d: 'shaft.d' }, bearingC: { d: 'shaft.d' },
-  face: { F: 'gear.w' }, centre: { C: 'vbelt.C' },
+  face: { F: 'gear.w' }, centre: { C: 'vbelt.C' }, fillet: { r: 'shaft.r' },
   groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n' }, belts: { grooves: 'pulley.n' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
@@ -31,8 +31,10 @@ let symDefs = [];   // [{ key, k }] in step order
 const SYM_UNITS = { in: 1, mm: 1, ft: 1, hp: 1, rpm: 1, lbf: 1, rad: 1, max: 1, min: 1, N: 0 };
 const SYM_ALIAS = { m: 'm_t' };   // the checks write the transverse module as m
 const SYM_RE = /<su[bp]>[^<]*<\/su[bp]>|<[^>]+>|([A-Za-z\u0370-\u03FF]+)(<sub>([^<]*)<\/sub>)?/g;
+let stepTitle = [];   // title key of every step, for the tooltip of a link to it
 export function readSymDefs(steps) {
   symDefs = [];
+  stepTitle = steps.map((st, k) => (st.key ? 'ct.' + st.key : 'ct' + k));
   steps.forEach((st, k) => {
     const re = /([A-Za-z\u0370-\u03FF]+)(?:<sub>([^<]*)<\/sub>)?\s*=/g;
     let m;
@@ -57,7 +59,7 @@ export function linkSymbols(html, extra, at) {
       const key = withSub || sym, k = definingStep(SYM_ALIAS[key] || key, at);
       // units and words are not symbols; in the temperature step T is the temperature, not the torque
       if (k < 0 || (!subTag && SYM_UNITS[sym]) || (key === 'T' && /K<sub>T<\/sub> = 1/.test(html))) return m;
-      const title = (t('ct' + k) || '').replace(/<[^>]+>/g, '');
+      const title = (t(stepTitle[k] || 'ct' + k) || '').replace(/<[^>]+>/g, '');
       return `<button type="button" class="sym calc" data-step="${k}" title="${k + 1}. ${title}">${m}</button>`;
     }
     return `<button type="button" class="sym" data-var="${hit}" title="${t('p.' + hit)}">${m}</button>`;
@@ -98,10 +100,12 @@ function texText(str) {
   return str.replace(/<su([bp])>([\s\S]*?)<\/su[bp]>|<[^>]+>|([^<]+)/g, (m, kind, inner, plain) => {
     if (kind) return (kind === 'b' ? '_{' : '^{') + texText(inner) + '}';
     if (plain == null) return '';
-    return plain
+    const conv = part => part
       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
       .replace(/[A-Za-zÀ-ÖØ-öø-ÿ]{2,}(?: [A-Za-zÀ-ÖØ-öø-ÿ]{2,})*|[^A-Za-zÀ-ÖØ-öø-ÿ]/g, w =>
         (w.length > 1 ? (TEX_FUNC[w] ? '\\' + w + ' ' : `\\text{${w}}`) : TEX_CHAR[w] != null ? TEX_CHAR[w] : w));
+    // a root sign written straight before a symbol or a number (√a, √3) takes it as its argument
+    return plain.split(/(√[A-Za-z0-9.]+)/).map(part => (/^√./.test(part) ? `\\sqrt{${conv(part.slice(1))}}` : conv(part))).join('');
   });
 }
 export const toLatex = html => stackFractions(html || '', true)
@@ -155,7 +159,7 @@ export function stackFractions(html, latex) {
       else if (ch === '|') toks.push({ t: 'bar' });
       else if (ch === '/' && str[i - 1] === ' ' && str[i + 1] === ' ') toks.push({ t: 'div' });
       else if (ch === '×') toks.push({ t: 'mul', v: ch });
-      else if ('+−=≤≥<>,;:→'.indexOf(ch) >= 0) toks.push({ t: 'sep', v: ch });
+      else if ('+−=≤≥≈<>,;:→'.indexOf(ch) >= 0) toks.push({ t: 'sep', v: ch });
       else if (ch === ' ' || ch === ' ') toks.push({ t: 'sp', v: ch });
       else if (toks.length && toks[toks.length - 1].t === 'txt') toks[toks.length - 1].v += ch;
       else toks.push({ t: 'txt', v: ch });

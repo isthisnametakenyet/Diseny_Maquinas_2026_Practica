@@ -18,7 +18,7 @@ function readState() {
 }
 export function saveState() {
   // the theme is stored only once the user has picked one; until then the system setting decides
-  const json = JSON.stringify({ lang, theme: themeChosen ? theme : undefined, P, visible, opts, locked, speed: animSpeed });
+  const json = JSON.stringify({ lang, theme: themeChosen ? theme : undefined, P, visible, opts, locked, unknown, speed: animSpeed });
   try { localStorage.setItem(STORE_KEY, json); } catch (e) { /* storage unavailable */ }
 }
 const saved = readState() || {};
@@ -67,6 +67,17 @@ SCHEMA.forEach(c => {
   c.params.forEach(p => { locked[c.id][p.key] = !!(saved.locked && saved.locked[c.id] && saved.locked[c.id][p.key]); });
 });
 
+// unknown[componentId][paramKey] = true when the user has marked that variable as not known: its slider
+// no longer gives it, the app finds it from the equations and the design rules (solve.js). A variable is
+// fixed, unknown or neither. A drop-down list (a choice, not a number to find) is never unknown.
+export const unknown = {};
+SCHEMA.forEach(c => {
+  unknown[c.id] = {};
+  c.params.forEach(p => {
+    unknown[c.id][p.key] = !p.options && !locked[c.id][p.key] && !!(saved.unknown && saved.unknown[c.id] && saved.unknown[c.id][p.key]);
+  });
+});
+
 // restore saved values, ignoring anything unknown or out of range
 SCHEMA.forEach(c => {
   const sp = saved.P && saved.P[c.id];
@@ -87,6 +98,7 @@ export const $ = sel => document.querySelector(sel);
 export const inputs = [];   // { comp, param, range, number }
 export const cards = {};    // cards[componentId] = sidebar card element
 export const anyLocked = () => inputs.some(i => locked[i.comp][i.key]);
+export const anyUnknown = () => inputs.some(i => unknown[i.comp][i.key]);
 
 // The selected component (its id in SCHEMA) or null. It is highlighted in both views and in its card.
 export let selected = null;

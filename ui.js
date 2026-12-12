@@ -2,11 +2,11 @@
  * the language, and selecting a component.
  */
 
-import { lang, t } from './i18n.js';
+import { lang, T, t } from './i18n.js';
 import { HOME, ICON, SCHEMA } from './schema.js';
 import {
   $, ANIM_SPEED_DEFAULT, animSpeed, cards, colorOf, COLORS, inputs, locked, markThemeChosen, opts, P, refresh,
-  saveState, selected, setAnimSpeed, setSelected, setThemeName, systemDark, theme, themeChosen, visible,
+  saveState, selected, setAnimSpeed, setSelected, setThemeName, systemDark, theme, themeChosen, unknown, visible,
 } from './state.js';
 import { derive, SPEED_RPM } from './model.js';
 import { draw2D } from './view2d.js';
@@ -68,14 +68,30 @@ export function buildUI() {
       row.className = 'param';
       const name = document.createElement('span');
       name.dataset.i18n = 'p.' + comp.id + '.' + p.key;
-      const range = document.createElement('input');
-      range.type = 'range';
-      const number = document.createElement('input');
-      number.type = 'number';
-      [range, number].forEach(el => { el.min = p.min; el.max = p.max; el.step = p.step; el.value = P[comp.id][p.key]; });
+      // a variable with a list of choices gets a drop-down list in place of the slider and the number box;
+      // its value is still a number (the index of the choice), so fixing, saving and the checks work the same
+      let range, number;
+      if (p.options) {
+        range = number = document.createElement('select');
+        range.className = 'choice';
+        p.options.forEach((label, k) => {
+          const o = document.createElement('option');
+          o.value = String(k);
+          if (T['opt.' + label]) o.dataset.i18n = 'opt.' + label;   // a word to translate; a letter stays as it is
+          o.textContent = label;
+          range.appendChild(o);
+        });
+        range.value = String(P[comp.id][p.key]);
+      } else {
+        range = document.createElement('input');
+        range.type = 'range';
+        number = document.createElement('input');
+        number.type = 'number';
+        [range, number].forEach(el => { el.min = p.min; el.max = p.max; el.step = p.step; el.value = P[comp.id][p.key]; });
+      }
 
       const set = (raw, from) => {
-        if (locked[comp.id][p.key]) return;
+        if (locked[comp.id][p.key] || unknown[comp.id][p.key]) return;
         let v = parseFloat(raw);
         if (!isFinite(v)) return;
         v = Math.min(p.max, Math.max(p.min, v));
@@ -84,21 +100,44 @@ export function buildUI() {
         if (from !== number) number.value = v;
         refresh();
       };
-      range.addEventListener('input', () => set(range.value, range));
-      number.addEventListener('input', () => set(number.value, number));
-      number.addEventListener('change', () => { number.value = P[comp.id][p.key]; });
+      if (p.options) {
+        range.addEventListener('change', () => set(range.value, range));
+      } else {
+        range.addEventListener('input', () => set(range.value, range));
+        number.addEventListener('input', () => set(number.value, number));
+        number.addEventListener('change', () => { number.value = P[comp.id][p.key]; });
+      }
 
       const fixBtn = document.createElement('button');
       fixBtn.type = 'button';
       fixBtn.className = 'fix';
-      const entry = { comp: comp.id, key: p.key, p, range, number, fixBtn, row };
+      // the question mark, left of the pin: "I do not know this one", the app finds it (solve.js).
+      // A drop-down list has none: it already offers its own automatic choice.
+      let unkBtn = null;
+      if (!p.options) {
+        unkBtn = document.createElement('button');
+        unkBtn.type = 'button';
+        unkBtn.className = 'unk';
+      }
+      const entry = { comp: comp.id, key: p.key, p, range, number, fixBtn, unkBtn, row };
+      // a variable is fixed, unknown or neither: turning one on turns the other off
       fixBtn.addEventListener('click', () => {
         locked[comp.id][p.key] = !locked[comp.id][p.key];
+        if (locked[comp.id][p.key]) unknown[comp.id][p.key] = false;
         applyLock(entry);
         refresh();
       });
+      if (unkBtn) {
+        unkBtn.addEventListener('click', () => {
+          unknown[comp.id][p.key] = !unknown[comp.id][p.key];
+          if (unknown[comp.id][p.key]) locked[comp.id][p.key] = false;
+          applyLock(entry);
+          refresh();
+        });
+      }
 
-      row.append(name, range, number, fixBtn);
+      if (p.options) row.append(name, range, fixBtn);
+      else row.append(name, range, number, unkBtn, fixBtn);
       card.appendChild(row);
       inputs.push(entry);
       applyLock(entry);
@@ -193,16 +232,24 @@ function updatePlayButton() {
   b.title = t(opts.spin ? 'animOn' : 'animOff');
 }
 
-// a fixed variable has its slider and number box disabled and its button lit
+// a fixed variable has its slider and number box disabled and its pin lit; an unknown one too, with its
+// question mark lit, and the slider shows the value the app found
 function applyLock(i) {
-  const on = locked[i.comp][i.key];
-  i.range.disabled = i.number.disabled = on;
+  const on = locked[i.comp][i.key], unk = unknown[i.comp][i.key];
+  i.range.disabled = i.number.disabled = on || unk;
   i.row.classList.toggle('fixed', on);
+  i.row.classList.toggle('unknown', unk);
   i.fixBtn.setAttribute('aria-pressed', String(on));
   // a pin: lit when the variable is fixed; the word is the tooltip
   if (!i.fixBtn.firstChild) i.fixBtn.innerHTML = ICON.pin;
   i.fixBtn.title = t(on ? 'fixed' : 'fix');
   i.fixBtn.setAttribute('aria-label', i.fixBtn.title);
+  if (i.unkBtn) {
+    if (!i.unkBtn.firstChild) i.unkBtn.innerHTML = ICON.unknown;
+    i.unkBtn.setAttribute('aria-pressed', String(unk));
+    i.unkBtn.title = t(unk ? 'unknownOn' : 'unknownOff');
+    i.unkBtn.setAttribute('aria-label', i.unkBtn.title);
+  }
 }
 
 // light / dark: swap the palette, repaint the cards, and redraw everything
@@ -224,7 +271,7 @@ function setTheme(next) {
   refresh();
 }
 
-function syncInputs() {
+export function syncInputs() {
   inputs.forEach(i => { i.range.value = i.number.value = P[i.comp][i.key]; });
 }
 

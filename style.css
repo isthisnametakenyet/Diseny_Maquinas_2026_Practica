@@ -14,6 +14,7 @@
   --track: #d9dde2;
   --ok: #5f9b74;
   --bad: #a8483f;
+  --found: #8a6bb0;   /* a value the app found for an unknown variable */
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -31,6 +32,7 @@
   --track: #3a4048;
   --ok: #6fae86;
   --bad: #d9796f;
+  --found: #b49ad6;
   color-scheme: dark;
 }
 
@@ -125,8 +127,8 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 
 .param {
   display: grid;
-  grid-template-columns: 1fr 64px auto;
-  grid-template-areas: "label label label" "range number fix";
+  grid-template-columns: 1fr 64px auto auto;
+  grid-template-areas: "label label label label" "range number unk fix";
   align-items: center;
   gap: 1px 8px;
   margin-bottom: 6px;
@@ -173,6 +175,16 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 .param.fixed input[type="range"]::-moz-range-thumb { background: var(--muted); }
 .param.fixed input[type="number"] { background: var(--bg); color: var(--muted); }
 .param.fixed > span { color: var(--text); font-weight: 600; }
+/* unknown (?): the app finds the value, so the slider only shows it, in the colour of a found value */
+.param .unk { grid-area: unk; padding: 3px 5px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.param .unk .icon { width: 14px; height: 14px; }
+.param .unk[aria-pressed="true"] { background: var(--found); border-color: var(--found); color: var(--on-accent); }
+.param.unknown input[type="range"] { cursor: not-allowed; }
+.param.unknown input[type="range"]::-webkit-slider-thumb { background: var(--found); }
+.param.unknown input[type="range"]::-moz-range-thumb { background: var(--found); }
+.param.unknown input[type="number"] { background: var(--bg); color: var(--found); font-weight: 600; }
+.param.unknown > span { color: var(--found); font-weight: 600; }
+.param.unknown > span::after { content: " ?"; }
 
 /* design checks list in the loads column */
 .checks-title { margin: 14px 0 6px !important; }
@@ -489,6 +501,20 @@ body.no-loads #loads { display: none; }
 .var b { color: var(--text); font-variant-numeric: tabular-nums; }
 .var i { font-style: normal; color: var(--ok); }
 .var.fixed { background: var(--accent-soft); border-color: transparent; }
+.var.found { border-color: var(--found); }
+.var.found b, .var.found i { color: var(--found); }
+/* how each unknown variable was found, at the top of the Calculations tab */
+.calc-found .num { font-size: 14px; background: color-mix(in srgb, var(--found) 22%, transparent); color: var(--found); }
+.calc-found > p, .calc-found > ul, .calc-found > .work, .calc-found > .result { grid-column: 2; margin: 4px 0; }
+.calc-found .result { color: var(--found); }
+.calc-found.clash .result { color: var(--bad); }
+.calc-found h3 small { font-weight: 400; color: var(--muted); }
+.found-rules { padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px; }
+.found-rules li { display: flex; gap: 7px; align-items: baseline; }
+.found-rules li.ok > b { color: var(--ok); }
+.found-rules li.bad > b { color: var(--bad); }
+.found-note { font-size: 12px; color: var(--muted); }
+.calc-heading-first { margin-top: 0; padding-top: 0; border-top: 0; }
 .var.bad { border-color: var(--bad); }
 .var.bad b, .var.bad i { color: var(--bad); }
 
@@ -561,3 +587,30 @@ body.no-loads #loads { display: none; }
 /* animation speed, next to the play button */
 #selSpeed { font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 5px; background: var(--card); color: var(--text); cursor: pointer; }
 #selSpeed:hover { border-color: var(--accent); }
+
+/* a variable chosen from a list: the drop-down list takes the place of the slider and the number box */
+.param select.choice {
+  grid-column: range / fix; font: inherit; font-size: 12px; padding: 3px 4px;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--card); color: var(--text); cursor: pointer;
+}
+.param select.choice:hover { border-color: var(--accent); }
+.param.fixed select.choice { cursor: not-allowed; opacity: 0.75; }
+.param.out select.choice { border-color: var(--bad, #c0392b); }
+
+/* shaft diagrams: outline, shear force, bending moment and torque along the shaft */
+.shaft-diagram { margin: 8px 0 2px; }
+.shaft-diagram svg { display: block; width: 100%; max-width: 760px; height: auto; }
+.shaft-diagram figcaption { margin-top: 3px; font-size: 11px; color: var(--muted); }
+.sd-shaft { fill: var(--accent-soft); stroke: var(--text); stroke-width: 1; }
+.sd-centre { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 8 3 2 3; }
+.sd-fill { fill: var(--accent); fill-opacity: 0.18; stroke: none; }
+.sd-line { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.sd-axis { stroke: var(--muted); stroke-width: 1; }
+.sd-title { font-size: 13px; font-weight: 600; fill: var(--text); }
+.sd-unit { font-size: 10px; fill: var(--muted); }
+.sd-val { font-size: 10px; fill: var(--text); }
+.sd-part { font-size: 11px; font-weight: 600; fill: var(--muted); text-anchor: middle; }
+.sd-sec { stroke: var(--bad); stroke-width: 1; stroke-dasharray: 4 3; }
+.sd-sec.sd-max { stroke: var(--accent); }
+.sd-secname { font-size: 11px; font-weight: 600; fill: var(--bad); }
+.sd-max + .sd-secname, .sd-secname.sd-max { fill: var(--accent); }

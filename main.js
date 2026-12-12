@@ -7,6 +7,7 @@
  *   state.js       values, theme, storage            model.js       geometry, loads, belt, shaft strength
  *   checks.js      design checks and valid ranges    mathtext.js    fractions, symbol links, LaTeX
  *   calc.js        the Calculations tab              ui.js          cards, buttons, language, selection
+ *   solve.js       finds the unknown (?) variables   shaftdiagram.js  shear and moment diagrams
  *   view2d.js      2D drawings                       view3d.js      3D scene (with geometry3d.js)
  *   arrows.js      size of the force arrows
  * equations.js (EQ) and tables.js (TABLES, TableFigure) are plain scripts loaded before this one.
@@ -20,7 +21,8 @@ import { updateBands } from './checks.js';
 import { annotateCalc, updateCalc } from './calc.js';
 import { draw2D, init2D } from './view2d.js';
 import { init3D, view3d } from './view3d.js';
-import { applyLang, applyPanels, buildUI, goToVariable, select, updateReadout } from './ui.js';
+import { applyLang, applyPanels, buildUI, goToVariable, select, syncInputs, updateReadout } from './ui.js';
+import { solveUnknowns } from './solve.js';
 
 let bandTimer = 0;
 function scheduleBands() {
@@ -38,6 +40,8 @@ function redrawAll() {
     if (done) return;
     done = true;
     pending = false;
+    // the unknown variables first: everything else is worked from the values found for them
+    if (Object.keys(solveUnknowns()).length) syncInputs();
     saveState();
     const g = derive();
     updateReadout(g);

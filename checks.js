@@ -4,16 +4,24 @@
 
 import { T, t } from './i18n.js';
 import { ICON } from './schema.js';
-import { $, anyLocked, COLORS, inputs, locked, P } from './state.js';
+import { $, anyLocked, COLORS, inputs, locked, P, unknown } from './state.js';
 import { derive, minPinionTeeth, nf, seatRadius, shaftAnalysis, vbeltDesign, widestGear } from './model.js';
 import { copyButton, latexOf, linkSymbols, stackFractions, substituteSymbols, SYM_IN, toLatex } from './mathtext.js';
 
 // Every rule the design has to meet: [id, test, detail].
 //   test(g, v)   → true when the rule is met for the current inputs
 //   detail(g, v) → { f: the condition as a formula, s: the same with the current numbers } for the Calculations tab
-const CHECKS = [
+// the lowest step of the shaft, (D − d) / 2, over every change of diameter (none: any fillet fits)
+const stepHeight = g => {
+  const st = shaftAnalysis(g).sections.filter(x => x.kind === 'step');
+  return st.length ? Math.min(...st.map(x => (x.D - x.d) / 2)) : Infinity;
+};
+
+export const CHECKS = [
   ['shoulder', () => P.shaft.ds > P.shaft.d,
     () => ({ f: 'd<sub>s</sub> > d', s: `${P.shaft.ds} mm > ${P.shaft.d} mm` })],
+  ['fillet', g => P.shaft.r <= stepHeight(g),
+    g => ({ f: 'r ≤ (D − d) / 2', s: isFinite(stepHeight(g)) ? `${P.shaft.r} mm ≤ ${nf(stepHeight(g), 1)} mm` : t('noStep') })],
   ['bearingA', () => P.bearingA.D >= P.shaft.d + 16,
     () => ({ f: 'D<sub>A</sub> ≥ d + 16 mm', s: `${P.bearingA.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
   ['bearingC', () => P.bearingC.D >= P.shaft.d + 16,
@@ -94,7 +102,7 @@ export function checksHtml(g) {
   return `<h2 class="calc-heading">${t('checksTitle')}</h2>${items}`;
 }
 
-function runChecks() {
+export function runChecks() {
   try {
     const g = derive(), v = vbeltDesign();
     return CHECKS.map(c => { try { return !!c[1](g, v); } catch (e) { return false; } });
@@ -109,6 +117,28 @@ function renderChecks(results) {
   $('#checksList').innerHTML = CHECKS.map((c, i) =>
     `<button type="button" class="check ${results[i] ? 'ok' : 'bad'}" data-check="${c[0]}" title="${t('showCalc')}">`
     + `<b>${results[i] ? '✓' : '✗'}</b><span>${t('k.' + c[0])}</span></button>`).join('');
+}
+
+// stretches of consecutive slider values for which `pass` is true
+export const runsOf = (vals, pass) => {
+  const out = [];
+  for (let i = 0; i < vals.length; i++) {
+    if (!pass[i]) continue;
+    let j = i;
+    while (j + 1 < vals.length && pass[j + 1]) j++;
+    out.push([vals[i], vals[j]]);
+    i = j;
+  }
+  return out;
+};
+
+// the values of a slider worth trying: every step when there are few, else a fine sampling; always with
+// the current value
+export function sliderValues(p, cur) {
+  const steps = Math.round((p.max - p.min) / p.step), n = Math.min(steps, 320);
+  const set = new Set([cur]);
+  for (let i = 0; i <= n; i++) set.add(Math.round((p.min + Math.round(i * steps / n) * p.step) * 1e6) / 1e6);
+  return [...set].sort((a, b) => a - b);
 }
 
 // bandOf['comp.key'] = { runs: [[from, to], ...], ok } for a free variable some check limits,
@@ -127,18 +157,6 @@ export function updateBands() {
     const g0 = derive(), v0 = vbeltDesign();
     CHECKS.forEach(c => { try { checkNow[c[0]] = c[2](g0, v0).s; } catch (e) { /* no numbers for this one */ } });
   } catch (e) { /* keep the list without the current numbers */ }
-  // stretches of consecutive slider values for which `pass` is true
-  const runsOf = (vals, pass) => {
-    const out = [];
-    for (let i = 0; i < vals.length; i++) {
-      if (!pass[i]) continue;
-      let j = i;
-      while (j + 1 < vals.length && pass[j + 1]) j++;
-      out.push([vals[i], vals[j]]);
-      i = j;
-    }
-    return out;
-  };
   renderChecks(base);
   const show = anyLocked();
   const GREEN = COLORS.valid, GREY = COLORS.line;
@@ -149,14 +167,11 @@ export function updateBands() {
     inp.range.style.background = '';
     inp.range.title = '';
     inp.row.classList.remove('out');
-    if (!show || isLocked) return;
+    // a fixed variable is given; an unknown one is found by the app (solve.js), not chosen on its slider
+    if (!show || isLocked || unknown[inp.comp][inp.key]) return;
 
-    // every step of the slider when there are few, else a fine sampling; always including the current value
-    const steps = Math.round((p.max - p.min) / p.step), n = Math.min(steps, 320);
     const cur = P[inp.comp][inp.key];
-    const set = new Set([cur]);
-    for (let i = 0; i <= n; i++) set.add(Math.round((p.min + Math.round(i * steps / n) * p.step) * 1e6) / 1e6);
-    const vals = [...set].sort((a, b) => a - b);
+    const vals = sliderValues(p, cur);
     const res = vals.map(v => { P[inp.comp][inp.key] = v; return runChecks(); });
     P[inp.comp][inp.key] = cur;
 

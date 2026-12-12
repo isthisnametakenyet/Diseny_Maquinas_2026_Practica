@@ -3,10 +3,12 @@
  */
 
 import { T, t } from './i18n.js';
-import { $, anyLocked, inputs, locked, P } from './state.js';
+import { $, anyLocked, inputs, locked, P, unknown } from './state.js';
 import { derive, POWER_W, shaftAnalysis, SPEED_RPM } from './model.js';
 import { copyButton, latexOf, linkSymbols, readSymDefs, resetLatex, stackFractions, toLatex } from './mathtext.js';
 import { bandOf, checkNow, checksHtml } from './checks.js';
+import { shaftDiagramsSvg } from './shaftdiagram.js';
+import { foundHtml } from './solve.js';
 
 let noFigs = false;   // true while the steps are recomputed only to compare their numbers
 function calcSteps(g) {
@@ -137,11 +139,13 @@ function calcSteps(g) {
         fig: fig('vbeltKs', ksRow ? [{ row: ksRow, col: 'normalTorque' }] : [], 'Ks = ' + f(Ks, 2)),
       });
 
+      // the section chosen in the V-belt card, or the smallest one whose power range covers Pd (Automatic)
       const names = ['A', 'B', 'C', 'D', 'E'];
-      const sec = names.find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
+      const auto = names.find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
+      const sec = P.vbelt.section >= 1 ? names[P.vbelt.section - 1] : auto;
       const S = EQ.V_BELT_SECTIONS[sec];
       steps.push({
-        f: fill('secSel', { P: f(Pd, 2), d: f(small, 2), s: sec }),
+        f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }),
         r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm)`,
         fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }], t('c.vbeltSection') + ' ' + sec),
       });
@@ -277,7 +281,9 @@ function calcSteps(g) {
     // ---- shaft strength (T04): reactions, moments, endurance limit, stresses and the two safety factors ----
     {
       const a = shaftAnalysis(g), sh = P.shaft, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd;
-      const [sB, sC] = a.sections, each = fn => a.sections.map(fn).join(' ;  ');
+      const sB = a.sections[0], each = fn => a.sections.map(fn).join(' ;  ');
+      // one entry per different diameter (Se only depends on the diameter)
+      const eachD = fn => [...new Map(a.sections.map(x => [f(x.d, 3), x])).values()].map(fn).join(' ;  ');
       steps.push({
         f: 'R<sub>Cy</sub> = (F<sub>r</sub> × AB + F<sub>a</sub> × d<sub>B</sub> / 2) / (AB + BC) ,  R<sub>Ay</sub> = F<sub>r</sub> − R<sub>Cy</sub>',
         s: `(${f(L.Fr, 1)} × ${ab} + ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)}) / ${ab + bc} ,  ${f(L.Fr, 1)} − ${f(a.RCy, 1)}`,
@@ -288,30 +294,89 @@ function calcSteps(g) {
         s: `(${f(L.Ft, 1)} × ${ab} + ${f(a.Fb, 1)} × ${ab + bc + cd}) / ${ab + bc} ,  ${f(L.Ft, 1)} + ${f(a.Fb, 1)} − ${f(a.RCz, 1)}`,
         r: `R<sub>Cz</sub> = ${f(a.RCz, 1)} N ,  R<sub>Az</sub> = ${f(a.RAz, 1)} N ,  R<sub>A</sub> = ${f(a.RA, 1)} N ,  R<sub>C</sub> = ${f(a.RC, 1)} N`,
       });
+      // ---- shear force, bending moment and torque all along the shaft (T01, T04 p. 10) ----
+      const Mmax = a.sections.reduce((p, x) => (x.M > p.M ? x : p));
       steps.push({
-        f: 'M<sub>B</sub> = max( √((R<sub>Ay</sub> × AB)² + (R<sub>Az</sub> × AB)²) , √((R<sub>Cy</sub> × BC)² + (R<sub>Az</sub> × AB)²) ) ,  M<sub>C</sub> = (F<sub>1</sub> + F<sub>2</sub>) × CD',
-        s: `max( ${f(a.MBl / 1000, 2)} , ${f(a.MBr / 1000, 2)} ) N m ,  ${f(a.Fb, 1)} N × ${cd} mm`,
-        r: `M<sub>B</sub> = ${f(sB.M / 1000, 2)} N m ,  M<sub>C</sub> = ${f(sC.M / 1000, 2)} N m ,  T = ${f(L.torque, 2)} N m`,
+        key: 'shDiag',
+        f: 'V(x) = Σ F<sub>i</sub> ,  M(x) = Σ F<sub>i</sub> × (x − x<sub>i</sub>) + Σ C<sub>i</sub> ,  M = √(M<sub>y</sub>² + M<sub>z</sub>²)',
+        s: `C<sub>B</sub> = F<sub>a</sub> × d<sub>B</sub> / 2 = ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)} = ${f(L.Fa * P.gear.d / 2000, 2)} N m`,
+        r: `M<sub>max</sub> = ${f(Mmax.M / 1000, 2)} N m  (${Mmax.id}, x = ${f(Mmax.x, 1)} mm) ,  T = ${f(L.torque, 2)} N m`,
+        fig: noFigs ? '' : shaftDiagramsSvg(g, a, t),
       });
+      // ---- the critical sections: where the moment is largest, and every change of diameter ----
+      const steps4 = a.sections.filter(x => x.kind === 'step');
       steps.push({
+        key: 'shSec',
+        f: 'M = √(M<sub>y</sub>² + M<sub>z</sub>²)',
+        s: each(x => `${x.id}: √(${f(x.My / 1000, 2)}² + ${f(x.Mz / 1000, 2)}²)`),
+        r: each(x => `${x.id}: x = ${f(x.x, 1)} mm, d = ${f(x.d, 0)}${x.D > x.d ? ' → ' + f(x.D, 0) : ''} mm, M = ${f(x.M / 1000, 2)} N m, T = ${f(x.T / 1000, 2)} N m`),
+      });
+      // ---- notch sensitivity of the fillets (T03 p. 18) ----
+      if (steps4.length) {
+        const rIn = a.rf / 25.4, rChart = Math.min(4, a.rf);
+        steps.push({
+          key: 'shQ',
+          f: 'q = 1 / (1 + √a / √r) ,  HB ≈ S<sub>ut</sub> / 3.4',
+          s: `√a = ${f(a.sqrtA, 4)} in<sup>0.5</sup> (S<sub>ut</sub> = ${f(sh.Sut / EQ.MPA_PER_KPSI, 1)} kpsi) ,  r = ${f(a.rf, 1)} mm = ${f(rIn, 4)} in ,  HB ≈ ${f(a.HB, 0)}`,
+          r: `q = ${f(a.q, 3)} ,  q<sub>cortante</sub> = ${f(a.qs, 3)}  (${t(a.hard ? 'qHard' : 'qAnnealed')})`,
+          sym: { r: 'shaft.r', S_ut: 'shaft.Sut' },
+          fig: fig('qBending', [{ x: rChart, y: a.q }], 'q = ' + f(a.q, 2)) + fig('qShear', [{ x: rChart, y: a.qs }], 'q = ' + f(a.qs, 2)),
+        });
+        // ---- theoretical stress concentration at each shoulder (T02 p. 18 and 20) ----
+        const seen = new Set(), picks = key => steps4.filter(x => {
+          const k = key + f(x.D / x.d, 3) + '|' + f(a.rf / x.d, 4);
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        }).map(x => ({ x: Math.min(0.3, a.rf / x.d), y: Math.min(3, x[key]) }));
+        steps.push({
+          key: 'shKt',
+          f: `K<sub>t</sub> = A × (r / d)<sup>b</sup>  (${t('ktFitOf')} D/d)`,
+          s: steps4.map(x => `${x.id}: D / d = ${f(x.D, 0)} / ${f(x.d, 0)} = ${f(x.D / x.d, 3)}, r / d = ${f(a.rf, 1)} / ${f(x.d, 0)} = ${f(a.rf / x.d, 4)}`).join(' ;  '),
+          r: steps4.map(x => `${x.id}: K<sub>t</sub> = ${f(x.Kt, 2)}, K<sub>ts</sub> = ${f(x.Kts, 2)}`).join(' ;  '),
+          sym: { r: 'shaft.r' },
+          fig: fig('KtShoulderBending', picks('Kt'), 'Kt') + fig('KtsShoulderTorsion', picks('Kts'), 'Kts'),
+        });
+        // ---- fatigue stress concentration (T03 p. 18, T04 p. 16) ----
+        steps.push({
+          key: 'shKf',
+          f: 'K<sub>f</sub> = 1 + q × (K<sub>t</sub> − 1) ,  K<sub>fs</sub> = 1 + q<sub>cortante</sub> × (K<sub>ts</sub> − 1)',
+          s: steps4.map(x => `${x.id}: 1 + ${f(a.q, 3)} × (${f(x.Kt, 2)} − 1) ,  1 + ${f(a.qs, 3)} × (${f(x.Kts, 2)} − 1)`).join(' ;  '),
+          r: each(x => (x.kind === 'step' ? `${x.id}: K<sub>f</sub> = ${f(x.Kf, 2)}, K<sub>fs</sub> = ${f(x.Kfs, 2)}`
+                                          : `${x.id}: K<sub>f</sub> = K<sub>fs</sub> = 1`)),
+        });
+      }
+      steps.push({
+        key: 'shSe',
         f: 'S<sub>e</sub> = k<sub>a</sub> × k<sub>b</sub> × k<sub>e</sub> × S′<sub>e</sub> ,  S′<sub>e</sub> = 0.5 × S<sub>ut</sub> ,  k<sub>a</sub> = 4.51 × S<sub>ut</sub><sup>−0.265</sup> ,  k<sub>b</sub> = 1.24 × d<sup>−0.107</sup>',
-        s: `S′<sub>e</sub> = ${f(EQ.enduranceLimitSteel(sh.Sut), 1)} MPa ,  k<sub>a</sub> = ${f(sB.ka, 3)} ,  k<sub>e</sub> = ${f(sB.ke, 3)} ,  k<sub>b</sub> = ` + each(x => `${f(x.kb, 3)} (${x.id}, d = ${f(x.d, 0)} mm)`),
-        r: each(x => `S<sub>e, ${x.id}</sub> = ${f(x.Se, 1)} MPa`),
+        s: `S′<sub>e</sub> = ${f(EQ.enduranceLimitSteel(sh.Sut), 1)} MPa ,  k<sub>a</sub> = ${f(sB.ka, 3)} ,  k<sub>e</sub> = ${f(sB.ke, 3)} ,  k<sub>b</sub> = ` + eachD(x => `${f(x.kb, 3)} (d = ${f(x.d, 0)} mm)`),
+        r: eachD(x => `S<sub>e</sub> = ${f(x.Se, 1)} MPa (d = ${f(x.d, 0)} mm)`),
       });
       steps.push({
+        key: 'shStress',
         f: 'σ<sub>a</sub> = K<sub>f</sub> × 32 M / (π d³) ,  τ<sub>m</sub> = K<sub>fs</sub> × 16 T / (π d³) ,  σ<sub>m, axial</sub> = K<sub>f</sub> × 4 F<sub>a</sub> / (π d²)',
-        s: `K<sub>f</sub> = ${sh.Kf} ,  K<sub>fs</sub> = ${sh.Kfs} ,  ` + each(x => `${x.id}: d = ${f(x.d, 0)} mm, M = ${f(x.M / 1000, 2)} N m`),
+        s: each(x => `${x.id}: K<sub>f</sub> = ${f(x.Kf, 2)}, K<sub>fs</sub> = ${f(x.Kfs, 2)}, d = ${f(x.d, 0)} mm, M = ${f(x.M / 1000, 2)} N m, T = ${f(x.T / 1000, 2)} N m, F = ${f(x.N, 0)} N`),
         r: each(x => `${x.id}: σ<sub>a</sub> = ${f(x.sa, 1)} MPa, τ<sub>m</sub> = ${f(x.tm, 1)} MPa, σ<sub>m, axial</sub> = ${f(x.sax, 2)} MPa`),
       });
       steps.push({
+        key: 'shNf',
         f: '1 / N<sub>f</sub> = σ′<sub>a</sub> / S<sub>e</sub> + σ′<sub>m</sub> / S<sub>ut</sub> ,  σ′<sub>a</sub> = √(σ<sub>a</sub>² + 3 τ<sub>a</sub>²) ,  σ′<sub>m</sub> = √((σ<sub>m</sub> + σ<sub>m, axial</sub>)² + 3 τ<sub>m</sub>²)',
         s: each(x => `${x.id}: ${f(x.saEq, 1)} / ${f(x.Se, 1)} + ${f(x.smEq, 1)} / ${sh.Sut}`),
-        r: each(x => `N<sub>f, ${x.id}</sub> = ${f(x.Nf, 2)}`) + ` ;  N<sub>f</sub> = ${f(a.Nf, 2)}`,
+        r: each(x => `N<sub>f, ${x.id}</sub> = ${f(x.Nf, 2)}`) + ` ;  N<sub>f</sub> = ${f(a.Nf, 2)} (${a.worstF.id})`,
+      });
+      // ---- the diameter Goodman asks for at each section (T04 p. 21) ----
+      steps.push({
+        key: 'shDmin',
+        f: 'd = ( 32 N<sub>f</sub> / π × ( √((K<sub>f</sub> M<sub>a</sub>)² + 3/4 (K<sub>fs</sub> T<sub>a</sub>)²) / S<sub>e</sub> + √((K<sub>f</sub> M<sub>m</sub>)² + 3/4 (K<sub>fs</sub> T<sub>m</sub>)²) / S<sub>ut</sub> ) )<sup>1/3</sup>',
+        s: `M<sub>a</sub> = M ,  T<sub>m</sub> = T ,  M<sub>m</sub> = T<sub>a</sub> = 0 ,  N<sub>f</sub> = ${P.given.nf} ;  `
+          + each(x => `${x.id}: ( 32 × ${P.given.nf} / π × ( ${f(x.Kf, 2)} × ${f(x.M, 0)} / ${f(x.Se, 1)} + √(3/4) × ${f(x.Kfs, 2)} × ${f(x.T, 0)} / ${sh.Sut} ) )<sup>1/3</sup>`),
+        r: each(x => `${x.id}: d<sub>min</sub> = ${f(x.dReq, 1)} mm  (${t(x.dReq <= x.d ? 'dHas' : 'dShort').replace('{d}', f(x.d, 0))})`),
       });
       steps.push({
+        key: 'shPeak',
         f: 'N<sub>pic</sub> = S<sub>y</sub> / σ′<sub>max</sub> ,  σ′<sub>max</sub> = k<sub>pic</sub> × √((σ<sub>a</sub> + σ<sub>m, axial</sub>)² + 3 τ<sub>m</sub>²)',
         s: each(x => `${x.id}: ${sh.Sy} / (${P.drive.peak} × ${f(x.smax / P.drive.peak, 1)}) = ${sh.Sy} / ${f(x.smax, 1)}`),
-        r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ` ;  N<sub>pic</sub> = ${f(a.Ny, 2)}`,
+        r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ` ;  N<sub>pic</sub> = ${f(a.Ny, 2)} (${a.worstY.id})`,
       });
     }
   }
@@ -326,19 +391,21 @@ export function updateCalc(g) {
   // The steps are worked with the fixed values as their starting point, so they are only shown once
   // something is fixed. The design checks are always shown.
   if (!anyLocked()) {
-    $('#calcList').innerHTML = `<p class="calc-empty">${t('calcLocked')}</p>` + checksHtml(g);
+    $('#calcList').innerHTML = foundHtml() + `<p class="calc-empty">${t('calcLocked')}</p>` + checksHtml(g);
     return;
   }
-  $('#calcList').innerHTML = steps.map((st, k) => {
-    const why = T['cv' + k] ? t('cv' + k) : '';
+  // the unknown variables come first: every step is worked with the values found for them
+  $('#calcList').innerHTML = foundHtml() + steps.map((st, k) => {
+    const tk = st.key ? 'ct.' + st.key : 'ct' + k, vk = st.key ? 'cv.' + st.key : 'cv' + k;
+    const why = T[vk] ? t(vk) : '';
     latexOf['step-' + k] = toLatex(st.f) + (st.s ? ' = ' + toLatex(st.s) : '') + ' \\;\\Rightarrow\\; ' + toLatex(st.r);
     return `
     <div class="calc-step" id="step-${k}">
       <div class="num">${k + 1}</div>
-      <h3>${t('ct' + k)}</h3>
+      <h3>${t(tk)}</h3>
       ${copyButton('step-' + k)}
       <div class="work">
-        <div class="formula">${stackFractions(linkSymbols(st.f, null, k))}</div>
+        <div class="formula">${stackFractions(linkSymbols(st.f, st.sym, k))}</div>
         ${st.s ? `<div class="subst">= ${stackFractions(st.s)}</div>` : ''}
         <div class="result">${st.r}</div>
       </div>
@@ -352,7 +419,7 @@ export function updateCalc(g) {
 // and the free ones with their current value and the range in which every check still passes.
 // Which step depends on which variable is found by moving each variable and seeing which steps change.
 export function annotateCalc() {
-  const els = [...document.querySelectorAll('#calcList .calc-step:not(.calc-check)')];
+  const els = [...document.querySelectorAll('#calcList .calc-step:not(.calc-check):not(.calc-found)')];
   if (!els.length) return;                                    // nothing is fixed: the steps are not shown
   const key = st => (st.s || '') + '|' + st.r;
   const dep = els.map(() => []);
@@ -386,12 +453,14 @@ export function annotateCalc() {
       const twin = dep[k].some(o => o !== inp && t('p.' + o.comp + '.' + o.key) === t('p.' + id));
       const name = (twin ? t('c.' + inp.comp) + ', ' : '') + t('p.' + id);
       if (locked[inp.comp][inp.key]) return `<span class="var fixed">${name}: <b>${v}</b></span>`;
+      if (unknown[inp.comp][inp.key]) return `<span class="var found">${name}: <b>${v}</b> <i>${t('rngFound')}</i></span>`;
       const b = bandOf[id];
       if (!b || b.any) return `<span class="var">${name}: <b>${v}</b> <i>${t('rngAny')}</i></span>`;
       if (!b.runs.length) return `<span class="var bad">${name}: <b>${v}</b> <i>${t('rngNone')}</i></span>`;
       return `<span class="var${b.ok ? '' : ' bad'}">${name}: <b>${v}</b> <i>${t('rngValid').replace('{r}', b.runs.map(span).join(' ; '))}</i></span>`;
     };
-    const fixedVars = dep[k].filter(i => locked[i.comp][i.key]), freeVars = dep[k].filter(i => !locked[i.comp][i.key]);
+    const fixedVars = dep[k].filter(i => locked[i.comp][i.key]), foundVars = dep[k].filter(i => unknown[i.comp][i.key]);
+    const freeVars = dep[k].filter(i => !locked[i.comp][i.key] && !unknown[i.comp][i.key]);
     // a free variable that is out of range gets its reasons: every check that limits it, the values that
     // check accepts, and the check with today's numbers. Open the first time it appears, folded after that.
     const why = freeVars.map(inp => {
@@ -408,6 +477,6 @@ export function annotateCalc() {
         + `${t(b.runs.length ? 'whyOut' : 'whyNone')}</summary><ul>${lines}</ul></details>`;
     }).join('');
     const row = (title, list) => (list.length ? `<div><span class="vars-h">${title}</span>${list.map(chip).join('')}</div>` : '');
-    el.insertAdjacentHTML('beforeend', `<div class="vars">${row(t('varsFixed'), fixedVars)}${row(t('varsFree'), freeVars)}${why}</div>`);
+    el.insertAdjacentHTML('beforeend', `<div class="vars">${row(t('varsFixed'), fixedVars)}${row(t('varsFound'), foundVars)}${row(t('varsFree'), freeVars)}${why}</div>`);
   });
 }

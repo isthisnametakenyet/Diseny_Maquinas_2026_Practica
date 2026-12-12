@@ -1,4 +1,4 @@
-/* Table and chart images (taken from the T08 / T09 slides) and how to point at a value on them.
+/* Table and chart images (taken from the T02, T03, T08 to T12 slides) and how to point at a value on them.
  *
  * TABLES[id] describes one image: where each row and column sits, in image pixels.
  * TableFigure.render(id, picks) returns an SVG showing the image with the value marked the way you would
@@ -89,6 +89,24 @@
     CL: {
       src: 'charts/chart-T8-62-CL.jpg', title: 'Factor de vida CL, T08 p. 62', w: 1468, h: 594,
       plot: { x0: 172, x1: 1385, xmin: 1e2, xmax: 1e10, xlog: true, y0: 457, y1: 18, ymin: 0.5, ymax: 2, ylog: true },
+    },
+
+    // ---- shaft (T02, T03): stress concentration at a shoulder fillet and notch sensitivity ----
+    KtShoulderBending: {
+      src: 'charts/chart-T02-18-Kt-shoulder-bending.png', title: 'Kt, eje redondo con filete en el hombro en flexión, T02 p. 18', w: 646, h: 472,
+      plot: { x0: 60.5, x1: 611, xmin: 0, xmax: 0.3, y0: 390.5, y1: 18, ymin: 1, ymax: 3 },
+    },
+    KtsShoulderTorsion: {
+      src: 'charts/chart-T02-20-Kts-shoulder-torsion.png', title: 'Kts, eje redondo con filete en el hombro en torsión, T02 p. 20', w: 867, h: 581,
+      plot: { x0: 96, x1: 825.5, xmin: 0, xmax: 0.3, y0: 507, y1: 15.5, ymin: 1, ymax: 3 },
+    },
+    qBending: {
+      src: 'charts/chart-T03-18-q-bending.png', title: 'Sensibilidad a la muesca q, T03 p. 18', w: 799, h: 555,
+      plot: { x0: 87, x1: 757, xmin: 0, xmax: 4, y0: 487, y1: 62, ymin: 0, ymax: 1 },
+    },
+    qShear: {
+      src: 'charts/chart-T03-18-q-shear.png', title: 'Sensibilidad a la muesca q cortante, T03 p. 18', w: 748, h: 555,
+      plot: { x0: 58, x1: 730, xmin: 0, xmax: 4, y0: 487, y1: 58.5, ymin: 0, ymax: 1 },
     },
 
     // ---- V-belts (T12) ----

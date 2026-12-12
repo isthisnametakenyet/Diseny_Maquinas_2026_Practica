@@ -105,7 +105,9 @@ export function vbeltDesign() {
   const dD = P.pulley.D / IN, d2 = P.vbelt.D2 / IN;
   const big = Math.max(dD, d2), small = Math.min(dD, d2);
   const Pd = P.drive.kW * 1000 / HP * P.vbelt.Ks;
-  const sec = ['A', 'B', 'C', 'D', 'E'].find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
+  // the section chosen in the V-belt card, or (Automatic) the smallest one whose power range covers Pd
+  const auto = ['A', 'B', 'C', 'D', 'E'].find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
+  const sec = P.vbelt.section >= 1 ? ['A', 'B', 'C', 'D', 'E'][P.vbelt.section - 1] : auto;
   const S = EQ.V_BELT_SECTIONS[sec];
   const V = EQ.beltSpeedFtPerMin(dD, P.drive.n);
   const sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
@@ -118,36 +120,98 @@ export function vbeltDesign() {
     const Pa = EQ.vBeltAllowablePower(EQ.vBeltAngleFactor(big, small, C), EQ.vBeltLengthFactor(sec, Lin), Ptab);
     Nb = EQ.vBeltCount(Pd, Pa);
   }
-  return { sec, S, big, small, V, C, Ptab, Nb };
+  return { sec, auto, chosen: P.vbelt.section >= 1, S, Pd, big, small, V, C, Ptab, Nb };
 }
 
 export const nf = (x, n) => String(Math.round(x * Math.pow(10, n == null ? 1 : n)) / Math.pow(10, n == null ? 1 : n));
 export const minPinionTeeth = () => EQ.MIN_TEETH_VS_RACK[P.gear.phi] || Math.ceil(EQ.minTeethNoInterference(EQ.rad(P.gear.phi)));
 export const widestGear = () => Math.max(P.gear.w, P.pinion.w);
 export const seatRadius = () => (P.shaft.d + Math.max(P.shaft.ds, P.shaft.d)) / 4;
-// Shaft as a beam on bearings A and C (T04): reactions, bending moments at the gear and at bearing C,
-// then at each of those sections the Goodman fatigue factor and the yield factor at the starting peak.
-// Forces in N, lengths in mm, moments in N mm, stresses in MPa.
+// Shaft as a beam on bearings A and C (T01, T04): reactions, the shear force, bending moment, torque and
+// axial force all along it, and the critical sections: every change of diameter (a shoulder, where the
+// fillet concentrates the stress: Kt from T02, q from T03) and the two places of largest bending moment
+// (gear B and bearing C, where the diameter does not change). At each one: stresses, the Goodman fatigue
+// factor, the diameter Goodman asks for, and the yield factor at the starting peak.
+// x is measured from bearing A, as in derive(). Forces in N, lengths in mm, moments in N mm, stresses in MPa.
 export function shaftAnalysis(g) {
-  const L = g.loads, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd, span = ab + bc;
+  const L = g.loads, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd, span = ab + bc, xD = span + cd;
   const r = P.gear.d / 2, Fb = L.F1 + L.F2, sh = P.shaft;
   // vertical plane (x, y): Fr pushes the gear down, Fa at the pitch radius adds the couple Fa * r
   const RCy = (L.Fr * ab + L.Fa * r) / span, RAy = L.Fr - RCy;
   // horizontal plane (x, z): Ft at B and the belt pull at D point the same way; positive = opposing them
-  const RCz = (L.Ft * ab + Fb * (span + cd)) / span, RAz = L.Ft + Fb - RCz;
+  const RCz = (L.Ft * ab + Fb * xD) / span, RAz = L.Ft + Fb - RCz;
   const MBl = Math.hypot(RAy * ab, RAz * ab), MBr = Math.hypot(RCy * bc, RAz * ab);
   const T = L.torque * 1000, peak = P.drive.peak;
-  const section = (id, d, M, Fax) => {
-    const sa = EQ.shaftBendingStress(sh.Kf, M, d), sax = EQ.shaftAxialStress(sh.Kf, Fax, d);
-    const tm = EQ.shaftTorsionStress(sh.Kfs, T, d);
+
+  // Loads on the beam in each plane, as [x, force] (+y up, +z the way Ft points) and [x, couple].
+  // Shear force and bending moment at x add up everything to the left of x (T01).
+  const vert = { F: [[0, RAy], [ab, -L.Fr], [span, RCy]], C: [[ab, L.Fa * r]] };
+  const horz = { F: [[0, -RAz], [ab, L.Ft], [span, -RCz], [xD, Fb]], C: [] };
+  const sum = (list, x, fn) => list.reduce((s, [xi, v]) => (xi < x ? s + fn(xi, v) : s), 0);
+  const shear = (pl, x) => sum(pl.F, x, (xi, v) => v);
+  const moment = (pl, x) => sum(pl.F, x, (xi, v) => v * (x - xi)) + sum(pl.C, x, (xi, c) => c);
+  const diag = {
+    Vy: x => shear(vert, x), Mz: x => moment(vert, x),       // vertical plane: the moment turns about z
+    Vz: x => shear(horz, x), My: x => moment(horz, x),       // horizontal plane: the moment turns about y
+    M: x => Math.hypot(moment(vert, x), moment(horz, x)),     // resultant bending moment
+    T: x => (x > ab && x < xD ? T : 0),                       // torque: enters at gear B, leaves at pulley D
+    N: x => (x > 0 && x < ab ? L.Fa : 0),                     // axial force: from gear B to bearing A (located)
+    points: [0, ab, span, xD],                                // where the loads act
+  };
+
+  // diameter of the shaft at x (the steps of derive() on top of the journal diameter)
+  const dia = x => { let d = sh.d; g.steps.forEach(st => { if (x > st[0] && x < st[1]) d = 2 * st[2]; }); return d; };
+  diag.dia = dia;
+
+  // notch sensitivity at the shoulder fillets (T03 p. 18): q by Neuber's formula, q_shear from the chart
+  const rf = sh.r, eps = 1e-6;
+  const sqrtA = EQ.neuberConstantSteel(sh.Sut / EQ.MPA_PER_KPSI), HB = EQ.brinellFromSut(sh.Sut), hard = HB > 200;
+  const q = EQ.notchSensitivity(sqrtA, rf / 25.4), qs = EQ.notchSensitivityShear(rf, hard);
+  const ka = EQ.marinSurfaceFactor(sh.Sut), ke = EQ.marinReliabilityFactor(P.given.relShaft), Se0 = EQ.enduranceLimitSteel(sh.Sut);
+
+  // at: the point just beside x where the section is worked (the smaller diameter, or the side of the larger moment)
+  // over: values that replace the ones read at that point ({ T, N })
+  const section = (id, kind, x, at, d, D, over) => {
+    const My = diag.My(at), Mz = diag.Mz(at), M = Math.hypot(My, Mz);
+    const Tq = over && over.T != null ? over.T : diag.T(at), N = over && over.N != null ? over.N : diag.N(at);
+    const Kt = D > d ? EQ.shoulderKt('bending', D, d, rf) : 1, Kts = D > d ? EQ.shoulderKt('torsion', D, d, rf) : 1;
+    const Kf = EQ.fatigueConcentrationFactor(D > d ? q : 0, Kt), Kfs = EQ.fatigueConcentrationFactor(D > d ? qs : 0, Kts);
+    const sa = EQ.shaftBendingStress(Kf, M, d), sax = EQ.shaftAxialStress(Kf, N, d);
+    const tm = EQ.shaftTorsionStress(Kfs, Tq, d);
     const saEq = sa, smEq = EQ.vonMisesStress(sax, tm);          // no alternating shear, no mean bending
-    const ka = EQ.marinSurfaceFactor(sh.Sut), kb = EQ.marinSizeFactor(d), ke = EQ.marinReliabilityFactor(P.given.relShaft);
-    const Se = ka * kb * ke * EQ.enduranceLimitSteel(sh.Sut);
+    const kb = EQ.marinSizeFactor(d), Se = ka * kb * ke * Se0;
     const smax = peak * EQ.vonMisesStress(sa + sax, tm);
-    return { id, d, M, sa, sax, tm, saEq, smEq, ka, kb, ke, Se, smax,
+    // Diameter Goodman asks for at this section (T04 p. 21): rotating bending is alternating, the torque is
+    // steady. Se depends on the diameter through kb, so the formula is applied again until d stops changing.
+    let dReq = d;
+    for (let i = 0; i < 40; i++) {
+      const next = EQ.shaftDiameterGoodman(P.given.nf, Kf, Kfs, M, 0, 0, Tq, ka * EQ.marinSizeFactor(dReq) * ke * Se0, sh.Sut);
+      if (!(next > 0)) { dReq = 0; break; }
+      if (Math.abs(next - dReq) < 1e-6) { dReq = next; break; }
+      dReq = next;
+    }
+    return { id, kind, x, d, D, My, Mz, M, T: Tq, N, Kt, Kts, Kf, Kfs, sa, sax, tm, saEq, smEq, ka, kb, ke, Se, smax, dReq,
              Nf: EQ.goodmanSafetyFactor(saEq, smEq, Se, sh.Sut), Ny: EQ.yieldSafetyFactor(sh.Sy, smax) };
   };
-  const sections = [section('B', 2 * seatRadius(), Math.max(MBl, MBr), L.Fa), section('C', sh.d, Fb * cd, 0)];
-  return { RAy, RCy, RAz, RCz, RA: Math.hypot(RAy, RAz), RC: Math.hypot(RCy, RCz), MBl, MBr, Fb, T, sections,
-           Nf: Math.min(...sections.map(x => x.Nf)), Ny: Math.min(...sections.map(x => x.Ny)) };
+
+  // every change of diameter, left to right; the stress is worked in the smaller diameter, right at the fillet
+  const edges = [...new Set(g.steps.flatMap(st => [st[0], st[1]]))].sort((a, b) => a - b);
+  const sections = [];
+  edges.forEach(x => {
+    const dl = dia(x - eps), dr = dia(x + eps);
+    if (Math.abs(dl - dr) < 1e-9) return;
+    const at = dl < dr ? x - eps : x + eps;                   // the side with the smaller diameter
+    sections.push(section('S' + (sections.length + 1), 'step', x, at, Math.min(dl, dr), Math.max(dl, dr)));
+  });
+  // Largest bending moment: at gear B and at bearing C, where the diameter does not change. B is worked on
+  // the side with the larger moment, with the torque and the axial force both present (the gear hands them
+  // over across its width); C on the side of pulley D, where the torque runs.
+  const atB = MBl >= MBr ? ab - eps : ab + eps;
+  sections.push(section('B', 'max', ab, atB, dia(ab), dia(ab), { T, N: L.Fa }));
+  sections.push(section('C', 'max', span, span + eps, dia(span), dia(span)));
+
+  const worst = key => sections.reduce((a, b) => (b[key] < a[key] ? b : a));
+  return { RAy, RCy, RAz, RCz, RA: Math.hypot(RAy, RAz), RC: Math.hypot(RCy, RCz), MBl, MBr, Fb, T, diag, sections,
+           rf, sqrtA, HB, hard, q, qs,
+           Nf: worst('Nf').Nf, Ny: worst('Ny').Ny, worstF: worst('Nf'), worstY: worst('Ny') };
 }
