@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- favicon: a 12-tooth spur gear with a bore, in the colour of gear B (light theme; lighter on a dark browser) -->
+  <style>
+    path { fill: #b8904f; stroke: #6b5228; stroke-width: 1; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) { path { fill: #cdaa6e; stroke: #4a4233; } }
+  </style>
+  <path fill-rule="evenodd" d="M26.47,14.34 L30.54,14.70 L30.54,17.30 L26.47,17.66 L25.90,19.80 L29.24,22.15 L27.94,24.40 L24.24,22.67 L22.67,24.24 L24.40,27.94 L22.15,29.24 L19.80,25.90 L17.66,26.47 L17.30,30.54 L14.70,30.54 L14.34,26.47 L12.20,25.90 L9.85,29.24 L7.60,27.94 L9.33,24.24 L7.76,22.67 L4.06,24.40 L2.76,22.15 L6.10,19.80 L5.53,17.66 L1.46,17.30 L1.46,14.70 L5.53,14.34 L6.10,12.20 L2.76,9.85 L4.06,7.60 L7.76,9.33 L9.33,7.76 L7.60,4.06 L9.85,2.76 L12.20,6.10 L14.34,5.53 L14.70,1.46 L17.30,1.46 L17.66,5.53 L19.80,6.10 L22.15,2.76 L24.40,4.06 L22.67,7.76 L24.24,9.33 L27.94,7.60 L29.24,9.85 L25.90,12.20 Z M16,11.2 a4.8,4.8 0 1,0 0.001,0 Z"/>
+</svg>

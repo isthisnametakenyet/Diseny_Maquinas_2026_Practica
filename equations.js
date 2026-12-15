@@ -1012,6 +1012,64 @@
   EQ.enduranceLimit = (Sut, d, reliabilityPercent, finish) =>
     EQ.marinSurfaceFactor(Sut, finish) * EQ.marinSizeFactor(d) * EQ.marinReliabilityFactor(reliabilityPercent) * EQ.enduranceLimitSteel(Sut);
 
+  // ---- T02 and T03: stress concentration at a change of diameter, and notch sensitivity ----
+  /** Theoretical stress concentration factor of a round shaft with a shoulder fillet (charts of T02 p. 18
+   *  and p. 20). The curves are used through Norton's fit of the same data, Kt = A (r/d)^b, one (A, b) pair
+   *  per ratio D/d (Norton, appendix G, figures G-1 to G-3); it stays within about 3 % of the course charts.
+   *  Rows are [D/d, A, b], largest D/d first. */
+  EQ.KT_SHOULDER = {
+    bending: [[6.00, 0.87868, -0.33243], [3.00, 0.89334, -0.30860], [2.00, 0.90879, -0.28598], [1.50, 0.93836, -0.25759],
+              [1.20, 0.97098, -0.21796], [1.10, 0.95120, -0.23757], [1.07, 0.97527, -0.20958], [1.05, 0.98137, -0.19653],
+              [1.03, 0.98061, -0.18381], [1.02, 0.96048, -0.17711], [1.01, 0.91938, -0.17032]],
+    torsion: [[2.00, 0.86331, -0.23865], [1.33, 0.84897, -0.23161], [1.20, 0.83425, -0.21649], [1.09, 0.90337, -0.12692]],
+    axial:   [[2.00, 1.01470, -0.30035], [1.50, 0.99957, -0.28221], [1.30, 0.99682, -0.25751], [1.20, 0.96272, -0.25527],
+              [1.15, 0.98084, -0.22485], [1.10, 0.98450, -0.20818], [1.07, 0.98498, -0.19548], [1.05, 1.00480, -0.17076],
+              [1.02, 1.01220, -0.12474], [1.01, 0.98413, -0.10474]],
+  };
+  /** Kt (or Kts) of a shoulder fillet: load 'bending', 'torsion' or 'axial'; D the larger diameter, d the
+   *  smaller one, r the fillet radius, all in the same unit. Between two D/d rows Kt is interpolated linearly
+   *  in D/d; D/d = 1 (no shoulder) gives Kt = 1; above the largest D/d of the table that row is used. r/d is
+   *  held between 0.002 and 0.3, the range of the charts. */
+  EQ.shoulderKt = (load, D, d, r) => {
+    const tab = EQ.KT_SHOULDER[load], ratio = D / d, rd = Math.min(0.3, Math.max(0.002, r / d));
+    const kt = row => Math.max(1, row[1] * pow(rd, row[2]));
+    if (!(ratio > 1)) return 1;
+    if (ratio >= tab[0][0]) return kt(tab[0]);
+    for (let i = 0; i < tab.length - 1; i++) {
+      const hi = tab[i], lo = tab[i + 1];
+      if (ratio >= lo[0]) return kt(lo) + (kt(hi) - kt(lo)) * (ratio - lo[0]) / (hi[0] - lo[0]);
+    }
+    const last = tab[tab.length - 1];               // between D/d = 1 and the smallest ratio of the table
+    return 1 + (kt(last) - 1) * (ratio - 1) / (last[0] - 1);
+  };
+  /** Neuber constant √a (in^0.5) of steels in bending and axial load, against Sut in kpsi (Norton, table 4-6). */
+  EQ.NEUBER_STEEL = [[50, 0.130], [55, 0.118], [60, 0.108], [70, 0.093], [80, 0.080], [90, 0.070], [100, 0.062],
+    [110, 0.055], [120, 0.049], [130, 0.044], [140, 0.039], [160, 0.031], [180, 0.024], [200, 0.018], [220, 0.013], [240, 0.009]];
+  const lerpTable = (tab, x) => {
+    if (x <= tab[0][0]) return tab[0][1];
+    for (let i = 0; i < tab.length - 1; i++) {
+      const a = tab[i], b = tab[i + 1];
+      if (x <= b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+    }
+    return tab[tab.length - 1][1];
+  };
+  EQ.neuberConstantSteel = SutKpsi => lerpTable(EQ.NEUBER_STEEL, SutKpsi);
+  /** Notch sensitivity q = 1 / (1 + √a / √r) (Kuhn and Hardrath, Norton eq. 4.13), √a in in^0.5 and r in in.
+   *  With the constants above it gives the steel curves of the q chart of T03 p. 18 within about 0.02. */
+  EQ.notchSensitivity = (sqrtA, rIn) => 1 / (1 + sqrtA / sqrt(rIn));
+  /** Notch sensitivity in shear of steels, q_cortante, read from the chart of T03 p. 18 (right) against the
+   *  notch radius in mm. Two curves: quenched and drawn steels (Bhn > 200) and annealed steels (Bhn < 200). */
+  EQ.Q_SHEAR_STEEL = {
+    hard:     [[0.1, 0.787], [0.15, 0.833], [0.2, 0.854], [0.3, 0.884], [0.4, 0.905], [0.5, 0.920], [0.6, 0.931], [0.8, 0.949],
+               [1.0, 0.961], [1.25, 0.970], [1.5, 0.977], [2.0, 0.986], [2.5, 0.994], [3.0, 0.996], [4.0, 1.000]],
+    annealed: [[0.1, 0.456], [0.15, 0.533], [0.2, 0.589], [0.3, 0.667], [0.4, 0.724], [0.5, 0.767], [0.6, 0.797], [0.8, 0.840],
+               [1.0, 0.867], [1.25, 0.891], [1.5, 0.907], [2.0, 0.930], [2.5, 0.947], [3.0, 0.959], [3.5, 0.965], [4.0, 0.967]],
+  };
+  EQ.notchSensitivityShear = (rMm, hard) => lerpTable(EQ.Q_SHEAR_STEEL[hard ? 'hard' : 'annealed'], rMm);
+  /** Brinell hardness of a steel from its ultimate strength, HB ≈ Sut / 3.4 with Sut in MPa (Budynas eq. 2-17). */
+  EQ.brinellFromSut = Sut => Sut / 3.4;
+  EQ.MPA_PER_KPSI = 6.894757;
+
   // ====================================================================
   // Inverting any equation
   // ====================================================================
