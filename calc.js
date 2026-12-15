@@ -131,14 +131,15 @@ function calcSteps(g) {
       const big = Math.max(dD, d2), small = Math.min(dD, d2);
       const Ks = P.vbelt.Ks, Pnom = POWER_W / HP, Nd = P.vbelt.Nd, Pd = EQ.designPower(Pnom, Ks, Nd);
 
+      const ksCol = P.vbelt.source === 1 ? 'highTorque' : 'normalTorque';
       const ksRow = ['lightShock', 'mediumShock', 'heavyShock', 'uniform']
-        .find(r => Ks >= EQ.V_BELT_KS[r].normalTorque[0] - 1e-9 && Ks <= EQ.V_BELT_KS[r].normalTorque[1] + 1e-9);
+        .find(r => Ks >= EQ.V_BELT_KS[r][ksCol][0] - 1e-9 && Ks <= EQ.V_BELT_KS[r][ksCol][1] + 1e-9);
       steps.push({
         f: 'P<sub>d</sub> = P<sub>nom</sub> × K<sub>s</sub> × N<sub>d</sub>',
         s: `${f(POWER_W / 1000, 2)} kW × ${f(Ks, 2)} × ${f(Nd, 2)} = ${f(Pd * HP / 1000, 2)} kW`,
         sym: { P_nom: 'drive.kW', N_d: 'vbelt.Nd' },
         r: `P<sub>d</sub> = ${f(Pd, 2)} hp`,
-        fig: fig('vbeltKs', ksRow ? [{ row: ksRow, col: 'normalTorque' }] : [], 'Ks = ' + f(Ks, 2)),
+        fig: fig('vbeltKs', ksRow ? [{ row: ksRow, col: ksCol }] : [], 'Ks = ' + f(Ks, 2)),
       });
 
       // the section chosen in the V-belt card, or the smallest one whose power range covers Pd (Automatic)

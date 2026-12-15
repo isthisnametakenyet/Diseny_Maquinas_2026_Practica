@@ -111,6 +111,8 @@ export const SCHEMA = [
     { key: 'dTab', min: 0, max: 8, step: 1, def: 0, options: ['dauto'], dynamic: true },
     { key: 'D2', min: 50,  max: 600,  step: 1,    def: 300 },
     { key: 'C',  min: 150, max: 2000, step: 10,   def: 500 },
+    // power source of the Ks table (T12-13): the column Ks is read in
+    { key: 'source', min: 0, max: 1, step: 1, def: 0, options: ['normalTorque', 'highTorque'] },
     { key: 'Ks', min: 1,   max: 1.8,  step: 0.05, def: 1.2 },
     // design factor Nd of Pd = Pnom Ks Nd (T12-13): 1 unless the design asks for extra margin
     { key: 'Nd', min: 1,   max: 2,    step: 0.05, def: 1, solve: 'max' },
