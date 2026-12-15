@@ -353,6 +353,7 @@ main {
 .lookup figcaption { margin-top: 3px; font-size: 11px; color: var(--muted); }
 .tf-band  { fill: rgba(255, 205, 0, 0.26); }
 .tf-head  { fill: rgba(255, 205, 0, 0.18); stroke: #b98a00; stroke-width: calc(var(--tf-lw) * 0.6); stroke-dasharray: 6 4; }
+.tf-head-alt { fill: rgba(255, 255, 255, 0.22); stroke: #1f4fd1; stroke-width: calc(var(--tf-lw) * 0.9); }
 .tf-trace { stroke: #b5463c; stroke-width: var(--tf-lw); stroke-opacity: 0.55; fill: none; }
 .tf-cell  { fill: rgba(209, 52, 47, 0.10); stroke: #b5463c; stroke-width: calc(var(--tf-lw) * 1.25); }
 .tf-dot   { fill: #b5463c; stroke: #fff; stroke-width: var(--tf-lw); }
@@ -590,7 +591,7 @@ body.no-loads #loads { display: none; }
 
 /* a variable chosen from a list: the drop-down list takes the place of the slider and the number box */
 .param select.choice {
-  grid-column: range / fix; font: inherit; font-size: 12px; padding: 3px 4px;
+  grid-row: 2; grid-column: 1 / 4; font: inherit; font-size: 12px; padding: 3px 4px;
   border: 1px solid var(--line); border-radius: 5px; background: var(--card); color: var(--text); cursor: pointer;
 }
 .param select.choice:hover { border-color: var(--accent); }

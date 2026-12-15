@@ -34,8 +34,9 @@
     Ka: {
       src: 'tables/table-8-17-Ka.png', title: 'Tabla 8-17, T08 p. 44', w: 1068, h: 373,
       rows: { uniform: 184, lightShock: 251, mediumShock: 319 },
-      cols: { uniform: 473, moderateShock: 693, heavyShock: 862 },
-      rowLabel: { x: 188, w: 292 }, colHead: { y: 126, h: 30, w: 150 }, cell: { w: 74, h: 30 },
+      cols: { uniform: 473, moderateShock: 693, heavyShock: 903 }, colWidth: { heavyShock: 162 },
+      rowLabel: { x: 188, w: 296, h: 56 }, cell: { w: 74, h: 30 },
+      colHead: { y: 126, h: 30, w: 150, at: { uniform: [475, 112], moderateShock: [687, 210], heavyShock: [910, 166] } },
     },
     Km: {
       src: 'tables/table-T8-45-Km.png', title: 'Factores Km, T08 p. 45', w: 507, h: 466,
@@ -59,7 +60,7 @@
       src: 'tables/table-T8-23-standard-modules.png', title: 'Módulos métricos estándares, T08 p. 23', w: 294, h: 773,
       rows: seq(MODULES, 141, 35.35),
       cols: { m: 73 },
-      colHead: { y: 75, h: 66, w: 62 }, cell: { w: 62, h: 27 },
+      colHead: { y: 75, h: 70, w: 88 }, cell: { w: 62, h: 27 },
     },
     Cp: {
       src: 'tables/table-8-18-Cp.jpg', title: 'Tabla 8-18, T08 p. 52', w: 1072, h: 768,
@@ -114,7 +115,7 @@
       src: 'tables/table-T12-13-vbelt-Ks.png', title: 'Factor de servicio Ks, T12 p. 13', w: 706, h: 260,
       rows: { uniform: 125, lightShock: 160, mediumShock: 191, heavyShock: 222 },
       cols: { normalTorque: 340, highTorque: 578 },
-      rowLabel: { x: 88, w: 144 }, colHead: { y: 78, h: 44, w: 190 }, cell: { w: 96, h: 24 },
+      rowLabel: { x: 89, w: 152 }, colHead: { y: 76, h: 58, w: 236, at: { normalTorque: [337, 246] } }, cell: { w: 96, h: 24 },
     },
     vbeltSections: {
       src: 'tables/table-T12-5-vbelt-sections.png', title: 'Secciones de bandas en V, T12 p. 5', w: 1078, h: 392,
@@ -140,19 +141,21 @@
         return out;
       })(),
       cols: { 1000: 241, 2000: 309, 3000: 378, 4000: 445, 5000: 510 },
-      rowLabel: { x: 122, w: 36 }, colHead: { y: 52, h: 18, w: 52 }, cell: { w: 44, h: 16 },
+      // the last diameter of each section reads "… y mayor": its box takes those words too
+      rowLabel: { x: 122, w: 36, at: { 'A:5.0': [146, 84], 'B:7.0': [146, 84], 'C:12.0': [146, 84], 'D:17.0': [146, 84], 'E:28.0': [146, 84] } },
+      colHead: { y: 52, h: 18, w: 52 }, cell: { w: 44, h: 16 },
     },
     vbeltK1: {
       src: 'tables/table-T12-11-vbelt-K1.png', title: 'Factor K1, T12 p. 11', w: 446, h: 517,
       rows: (() => { const o = {}; for (let i = 0; i <= 15; i++) o[(i / 10).toFixed(1)] = 87 + 26.75 * i; return o; })(),
       cols: { theta: 149, VV: 262, flat: 380 },
-      rowLabel: { x: 34, w: 44 }, colHead: { y: 52, h: 26, w: 56 }, cell: { w: 48, h: 20 },
+      rowLabel: { x: 34, w: 44 }, colHead: { y: 52, h: 26, w: 56, at: { theta: [149, 92], flat: [380, 106] } }, cell: { w: 48, h: 20 },
     },
     vbeltK2: {
       src: 'tables/table-T12-12-vbelt-K2.png', title: 'Factor K2, T12 p. 12', w: 684, h: 299,
       rows: { '0.85': 82, '0.90': 109, '0.95': 136, '1.00': 162, '1.05': 189, '1.10': 216, '1.15': 245, '1.20': 271 },
       cols: { A: 202, B: 309, C: 415, D: 522, E: 620 },
-      rowLabel: { x: 54, w: 46 }, colHead: { y: 52, h: 22, w: 86 }, cell: { w: 98, h: 22 },
+      rowLabel: { x: 54, w: 46 }, colHead: { y: 52, h: 24, w: 100 }, cell: { w: 98, h: 22 },
     },
     vbeltKc: {
       src: 'tables/table-T12-15-vbelt-Kb-Kc.png', title: 'Parámetros Kb y Kc, T12 p. 15', w: 435, h: 352,
@@ -197,6 +200,8 @@
     const marker = 'tf-arrow-' + (++uid);
     const arrow = d => `<path d="${d}" class="tf-trace" marker-end="url(#${marker})"/>`;
     let marks = '';
+    // the T10 to T12 tables have pink headings, where the yellow highlight hardly shows: use blue there
+    const head = /table-T1[0-2]-/.test(T.src) ? 'tf-head tf-head-alt' : 'tf-head';
 
     // ---- pass 1: where every marked value sits ----
     const cells = [];                               // { x, y, left, top, w, h } of each red box
@@ -227,7 +232,7 @@
       const x = T.cols ? T.cols[p.col] : null;
       if (x == null) return;
       const w = (T.colWidth && T.colWidth[p.col]) || T.cell.w;
-      cells.push({ x, y, w, h, left: x - w / 2, top: y - h / 2 });
+      cells.push({ x, y, w, h, left: x - w / 2, top: y - h / 2, row: p.row, col: p.col });
     });
 
     // ---- pass 2: highlights and arrows ----
@@ -242,10 +247,12 @@
     cells.forEach(c => {
       // row: highlighted label + arrow to the value
       if (T.rowLabel) {
-        const rl = T.rowLabel, rx = rl.x - rl.w / 2, sx = rx + rl.w;
+        // a label may sit or reach elsewhere than the others (at: { row: [x, w] }), or span two lines (h)
+        const rl = T.rowLabel, [lx, lw2] = (rl.at && rl.at[c.row]) || [rl.x, rl.w], rx = lx - lw2 / 2, sx = rx + lw2;
+        const lh = rl.h || c.h;
         if (!done.row[c.top]) {
           done.row[c.top] = true;
-          marks += `<rect x="${n1(rx)}" y="${n1(c.top)}" width="${rl.w}" height="${c.h}" rx="5" class="tf-head"/>`;
+          marks += `<rect x="${n1(rx)}" y="${n1(c.y - lh / 2)}" width="${lw2}" height="${lh}" rx="5" class="${head}"/>`;
         }
         const blockers = cells.filter(b => b !== c && c.y > b.top && c.y < b.top + b.h && b.left < c.left && b.left + b.w > sx);
         if (!blockers.length) {
@@ -267,7 +274,8 @@
         const ch = T.colHead, cw = ch.w || c.w, hy = ch.y - ch.h / 2, hb = hy + ch.h;
         if (!done.col[c.x]) {
           done.col[c.x] = true;
-          marks += `<rect x="${n1(c.x - cw / 2)}" y="${n1(hy)}" width="${cw}" height="${ch.h}" rx="5" class="tf-head"/>`;
+          const [hx, hw] = (ch.at && ch.at[c.col]) || [c.x, cw];   // a heading may be off its column's centre
+          marks += `<rect x="${n1(hx - hw / 2)}" y="${n1(hy)}" width="${hw}" height="${ch.h}" rx="5" class="${head}"/>`;
         }
         const blockers = cells.filter(b => b !== c && c.x > b.left && c.x < b.left + b.w && b.top < c.top && b.top + b.h > hb);
         if (!blockers.length) {

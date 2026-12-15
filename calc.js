@@ -108,11 +108,12 @@ function calcSteps(g) {
         J ? `Jp = ${f(J.pinion, 2)}   Jg = ${f(J.gear, 2)}` : ''),
     });
 
-    const Cp = EQ.elasticCoefficientSI('steel', 'steel');
+    const matP = EQ.CP_MATERIALS[P.pinion.mat] || 'steel', matG = EQ.CP_MATERIALS[P.gear.mat] || 'steel';
+    const Cp = EQ.elasticCoefficientSI(matP, matG);
     steps.push({
-      f: t('cpSel'),
+      f: fill('cpSel', { p: t('opt.' + matP).toLowerCase(), g: t('opt.' + matG).toLowerCase() }),
       r: `C<sub>p</sub> = ${Cp} MPa<sup>0.5</sup>`,
-      fig: fig('Cp', [{ row: 'steel', col: 'steel' }], 'Cp = ' + Cp + ' MPa^0.5'),
+      fig: fig('Cp', [{ row: matP, col: matG }], 'Cp = ' + Cp + ' MPa^0.5'),
     });
 
     const sb = Jx => EQ.bendingStressSI(L.Ft, gr.m, F, Jx, Ka, Km, Kv);
@@ -128,13 +129,14 @@ function calcSteps(g) {
       const IN = 25.4, LBF = 4.4482, HP = 745.7;
       const dD = P.pulley.D / IN, d2 = P.vbelt.D2 / IN;            // pitch diameters [in]
       const big = Math.max(dD, d2), small = Math.min(dD, d2);
-      const Ks = P.vbelt.Ks, Pnom = POWER_W / HP, Pd = EQ.designPower(Pnom, Ks, 1);
+      const Ks = P.vbelt.Ks, Pnom = POWER_W / HP, Nd = P.vbelt.Nd, Pd = EQ.designPower(Pnom, Ks, Nd);
 
       const ksRow = ['lightShock', 'mediumShock', 'heavyShock', 'uniform']
         .find(r => Ks >= EQ.V_BELT_KS[r].normalTorque[0] - 1e-9 && Ks <= EQ.V_BELT_KS[r].normalTorque[1] + 1e-9);
       steps.push({
         f: 'P<sub>d</sub> = P<sub>nom</sub> × K<sub>s</sub> × N<sub>d</sub>',
-        s: `${f(POWER_W / 1000, 2)} kW × ${f(Ks, 2)} × 1 = ${f(Pd * HP / 1000, 2)} kW`,
+        s: `${f(POWER_W / 1000, 2)} kW × ${f(Ks, 2)} × ${f(Nd, 2)} = ${f(Pd * HP / 1000, 2)} kW`,
+        sym: { P_nom: 'drive.kW', N_d: 'vbelt.Nd' },
         r: `P<sub>d</sub> = ${f(Pd, 2)} hp`,
         fig: fig('vbeltKs', ksRow ? [{ row: ksRow, col: 'normalTorque' }] : [], 'Ks = ' + f(Ks, 2)),
       });
@@ -177,9 +179,11 @@ function calcSteps(g) {
       });
 
       // rated power: mark the cells the interpolation uses
-      const Ptab = EQ.vBeltTabulatedPower(sec, small, V);
       const rowsP = EQ.V_BELT_POWER[sec].map(r => r[0]);
-      const lo = rowsP.filter(x => x <= small).pop(), hi = rowsP.find(x => x > small);
+      // the table row chosen with the pulley, or the smaller pulley's own diameter
+      const dT = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length ? rowsP[P.vbelt.dTab - 1] : small;
+      const Ptab = EQ.vBeltTabulatedPower(sec, dT, V);
+      const lo = rowsP.filter(x => x <= dT).pop(), hi = rowsP.find(x => x > dT);
       const vc = Math.min(5000, Math.max(1000, V)), s0 = Math.floor(vc / 1000) * 1000, s1 = Math.min(5000, s0 + 1000);
       const pPicks = [];
       if (lo != null) {
@@ -193,7 +197,7 @@ function calcSteps(g) {
         });
       }
       steps.push({
-        f: fill('ptSel', { s: sec, d: f(small, 2), V: f(V, 0) }),
+        f: fill('ptSel', { s: sec, d: f(dT, 2), V: f(V, 0) }),
         r: Ptab != null ? `P<sub>tab</sub> = ${f(Ptab, 2)} hp` : `P<sub>tab</sub>: ${t('ptNone')}`,
         fig: fig('vbeltPower', Ptab != null ? pPicks : [], Ptab != null ? 'Ptab = ' + f(Ptab, 2) + ' hp' : ''),
       });

@@ -40,8 +40,12 @@ export const SCHEMA = [
     { key: 'peak', min: 1, max: 5,    step: 0.1, def: 2.5, solve: 'max' },
   ]},
   { id: 'shaft', params: [
-    { key: 'd', min: 10, max: 80,  step: 1, def: 30 },
+    // one diameter per zone, left to right as in the statement's drawing: the journals of bearings A and C
+    // (the same size), the seat of gear B, the shoulder between B and C, and the zone of pulley D
+    { key: 'd',  min: 10, max: 80,  step: 1, def: 30 },
+    { key: 'dB', min: 10, max: 100, step: 1, def: 35 },
     { key: 'ds', min: 12, max: 120, step: 1, def: 42 },
+    { key: 'dD', min: 8,  max: 80,  step: 1, def: 25 },
     { key: 'overL',  min: 0, max: 80, step: 1, def: 12 },
     { key: 'overR', min: 0, max: 80, step: 1, def: 18 },
     // not given by the statement: the shaft steel (the one of the T04 examples) and the fillet radius at
@@ -57,13 +61,16 @@ export const SCHEMA = [
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
     { key: 'w', min: 10, max: 160, step: 1, def: 66 },
+    // material of the pinion, for Cp (Table 8-18); the index into EQ.CP_MATERIALS
+    { key: 'mat', min: 0, max: 5, step: 1, def: 0, options: ['steel', 'malleableIron', 'nodularIron', 'castIron', 'aluminumBronze', 'tinBronze'] },
   ]},
   { id: 'gear', params: [
     { key: 'd', min: 40, max: 400, step: 1, def: 150 },
     { key: 'w', min: 10, max: 150, step: 1, def: 60 },
-    { key: 'z', min: 10, max: 80,  step: 1, def: 30 },
+    { key: 'z', min: 10, max: 200, step: 1, def: 30 },
     { key: 'beta', min: 0,    max: 40, step: 1,   def: 10 },
     { key: 'phi',  min: 14.5, max: 25, step: 0.5, def: 20 },
+    { key: 'mat', min: 0, max: 5, step: 1, def: 0, options: ['steel', 'malleableIron', 'nodularIron', 'castIron', 'aluminumBronze', 'tinBronze'] },
   ]},
   { id: 'bearingC', params: [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
@@ -99,9 +106,14 @@ export const SCHEMA = [
     // belt section: 0 lets the app pick the smallest section whose power range covers the design power
     // (T12 p. 5); 1 to 5 are sections A to E. Shown as a drop-down list.
     { key: 'section', min: 0, max: 5, step: 1, def: 0, options: ['auto', 'A', 'B', 'C', 'D', 'E'] },
+    // small-sheave diameter row of the rated-power table (T12-10): 0 = from the pulleys' own diameter;
+    // 1.. = the rows of the current section. The list is rebuilt when the section changes (ui.js).
+    { key: 'dTab', min: 0, max: 8, step: 1, def: 0, options: ['dauto'], dynamic: true },
     { key: 'D2', min: 50,  max: 600,  step: 1,    def: 300 },
     { key: 'C',  min: 150, max: 2000, step: 10,   def: 500 },
     { key: 'Ks', min: 1,   max: 1.8,  step: 0.05, def: 1.2 },
+    // design factor Nd of Pd = Pnom Ks Nd (T12-13): 1 unless the design asks for extra margin
+    { key: 'Nd', min: 1,   max: 2,    step: 0.05, def: 1, solve: 'max' },
     { key: 'ratio', min: 1.5, max: 10, step: 0.1, def: 5 },
   ]},
 ];
@@ -114,7 +126,9 @@ export const HOME = {
   'given.nf': 'shaft',
   'given.relShaft': 'shaft',
   'given.npeak': 'shaft',
-  'vbelt.ratio': 'pulley',        // belt tensions act on pulley D
+  'vbelt.ratio': 'pulley',
+  'vbelt.section': 'pulley',     // belt section and rated-power table row, chosen with the pulley
+  'vbelt.dTab': 'pulley',        // belt tensions act on pulley D
   'layout.ab': 'shaft',           // where the parts sit along the shaft
   'layout.bc': 'shaft',
   'layout.cd': 'shaft',

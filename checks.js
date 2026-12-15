@@ -18,8 +18,11 @@ const stepHeight = g => {
 };
 
 export const CHECKS = [
-  ['shoulder', () => P.shaft.ds > P.shaft.d,
-    () => ({ f: 'd<sub>s</sub> > d', s: `${P.shaft.ds} mm > ${P.shaft.d} mm` })],
+  // the gear sits against the shoulder; the parts go on from the ends, so each zone is no thinner than
+  // the one further out: bearing A and gear B from the left, bearing C and pulley D from the right
+  ['shoulder', () => P.shaft.ds > P.shaft.dB && P.shaft.dB >= P.shaft.d && P.shaft.ds > P.shaft.d && P.shaft.d >= P.shaft.dD,
+    () => ({ f: 'd<sub>s</sub> > d<sub>seat</sub> ≥ d ≥ d<sub>D</sub>',
+             s: `${P.shaft.ds} mm > ${P.shaft.dB} mm ≥ ${P.shaft.d} mm ≥ ${P.shaft.dD} mm` })],
   ['fillet', g => P.shaft.r <= stepHeight(g),
     g => ({ f: 'r ≤ (D − d) / 2', s: isFinite(stepHeight(g)) ? `${P.shaft.r} mm ≤ ${nf(stepHeight(g), 1)} mm` : t('noStep') })],
   ['bearingA', () => P.bearingA.D >= P.shaft.d + 16,
@@ -166,6 +169,7 @@ export function updateBands() {
     const p = inp.p, isLocked = locked[inp.comp][inp.key];
     inp.range.style.background = '';
     inp.range.title = '';
+    if (p.options) [...inp.range.options].forEach(o => { o.style.background = ''; o.style.color = ''; });
     inp.row.classList.remove('out');
     // a fixed variable is given; an unknown one is found by the app (solve.js), not chosen on its slider
     if (!show || isLocked || unknown[inp.comp][inp.key]) return;
@@ -199,6 +203,16 @@ export function updateBands() {
     const limits = CHECKS.map((c, j) => (mine[j] ? { id: c[0], ok: res[at][j], runs: runsOf(vals, res.map(r => r[j])) } : null))
       .filter(Boolean).sort((a, b) => a.ok - b.ok);
     bandOf[inp.comp + '.' + inp.key] = { runs, ok: good[at], limits };
+    if (p.options) {
+      // a drop-down list: paint each choice that meets the checks, and the closed list by its current choice
+      [...inp.range.options].forEach(o => {
+        const k = vals.indexOf(Number(o.value));
+        if (k >= 0 && good[k]) { o.style.background = GREEN; o.style.color = '#fff'; }
+      });
+      inp.range.style.background = good[at] ? GREEN : COLORS.invalid;
+      inp.range.title = ranges.join(' ; ');
+      return;
+    }
     if (parts.length) {
       inp.range.style.background = `linear-gradient(to right, ${GREY} 0, ${parts.join(', ')}, ${GREY} 100%)`;
       inp.range.title = ranges.join(' ; ');

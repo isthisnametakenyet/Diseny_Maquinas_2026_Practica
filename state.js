@@ -83,7 +83,8 @@ SCHEMA.forEach(c => {
   const sp = saved.P && saved.P[c.id];
   c.params.forEach(p => {
     const v = sp ? Number(sp[p.key]) : NaN;
-    if (isFinite(v)) P[c.id][p.key] = Math.min(p.max, Math.max(p.min, v));
+    // a list choice must be one of its items; a number typed in the box may lie outside the slider's range
+    if (isFinite(v)) P[c.id][p.key] = p.options ? Math.min(p.max, Math.max(p.min, v)) : v;
   });
   if (saved.visible && typeof saved.visible[c.id] === 'boolean' && !c.noToggle) visible[c.id] = saved.visible[c.id];
 });

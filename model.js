@@ -14,8 +14,8 @@ export function derive() {
   POWER_W = P.drive.kW * 1000;
   SPEED_RPM = P.drive.n;
   const s = P.shaft, a = P.bearingA, g = P.gear, c = P.bearingC, p = P.pulley, l = P.layout;
-  const d = s.d;
-  const ds = Math.max(s.ds, d);
+  const d = s.d;                                      // journals of bearings A and C
+  const ds = s.ds;
   const xA = 0, xB = l.ab, xC = l.ab + l.bc, xD = l.ab + l.bc + l.cd;
 
   const m = g.d / g.z;                               // transverse module
@@ -49,17 +49,20 @@ export function derive() {
   const R = p.D / 2;
   const depth = Math.min(p.depth, R - d / 2 - 3);
   const hubLen = Math.min(s.overR * 0.6, 14);
-  const pulley = { x: xD, w: p.w, R, n: p.n, depth: Math.max(depth, 1), rBore: d / 2, rHub: Math.min(d * 0.85, R * 0.8), hubLen };
+  const pulley = { x: xD, w: p.w, R, n: p.n, depth: Math.max(depth, 1), rBore: s.dD / 2, rHub: Math.min(s.dD * 0.85, R * 0.8), hubLen };
 
   const x0 = xA - bA.w / 2 - s.overL;
   const x1 = xD + p.w / 2 + s.overR;
 
-  // Stepped shaft: full-length core + shoulders between components + gear seat
-  const steps = [
-    [xA + bA.w / 2, xB - g.w / 2, ds / 2],
-    [xB - g.w / 2,  xB + g.w / 2, (d + ds) / 4],
-    [xB + g.w / 2,  xC - bC.w / 2, ds / 2],
-  ].filter(st => st[1] - st[0] > 0.5 && st[2] > d / 2);
+  // Stepped shaft, as in the statement's drawing, left to right: journal of A, seat of gear B (from A up to
+  // the right face of the gear), shoulder against the gear, journal of C, the zone of pulley D.
+  // zones: [from, to, radius] covering the whole length
+  const xs = [x0, xA + bA.w / 2, xB + g.w / 2, xC - bC.w / 2, xC + bC.w / 2, x1];
+  const rs = [d / 2, s.dB / 2, ds / 2, d / 2, s.dD / 2];
+  const zones = rs.map((r, i) => [xs[i], Math.max(xs[i], xs[i + 1]), r]).filter(z => z[1] - z[0] > 0.01);
+  // drawn as a core of the smallest diameter with every thicker zone on top of it
+  const core = Math.min(...rs) * 2;
+  const steps = zones.filter(z => z[2] > core / 2 + 1e-9);
 
   const torque = POWER_W / (SPEED_RPM * 2 * Math.PI / 60);   // N m
   const Ft = 2 * torque * 1000 / g.d;                         // N
@@ -74,9 +77,9 @@ export function derive() {
     peakTorque: torque * P.drive.peak,
   };
 
-  const Rmax = Math.max(gear.ra, R, bA.rOut, bC.rOut, ds / 2);
+  const Rmax = Math.max(gear.ra, R, bA.rOut, bC.rOut, ...rs);
   return {
-    d, ds, xA, xB, xC, xD, x0, x1, len: x1 - x0,
+    d: core, dJ: d, ds, zones, xA, xB, xC, xD, x0, x1, len: x1 - x0,
     gear, pinion, bA, bC, pulley, steps, loads,
     vbelt: { C: P.vbelt.C, R2: P.vbelt.D2 / 2 },
     Rmax,
@@ -104,7 +107,7 @@ export function vbeltDesign() {
   const IN = 25.4, HP = 745.7;
   const dD = P.pulley.D / IN, d2 = P.vbelt.D2 / IN;
   const big = Math.max(dD, d2), small = Math.min(dD, d2);
-  const Pd = P.drive.kW * 1000 / HP * P.vbelt.Ks;
+  const Pd = P.drive.kW * 1000 / HP * P.vbelt.Ks * P.vbelt.Nd;
   // the section chosen in the V-belt card, or (Automatic) the smallest one whose power range covers Pd
   const auto = ['A', 'B', 'C', 'D', 'E'].find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
   const sec = P.vbelt.section >= 1 ? ['A', 'B', 'C', 'D', 'E'][P.vbelt.section - 1] : auto;
@@ -114,7 +117,9 @@ export function vbeltDesign() {
   const want = EQ.vBeltPitchLengthFromCenterDistance(P.vbelt.C / IN, big, small) - EQ.V_BELT_LENGTH_ADD[sec];
   const Lin = sizes.find(x => x >= want) || sizes[sizes.length - 1];
   const C = EQ.vBeltCenterDistance(EQ.vBeltPitchLength(sec, Lin), big, small);
-  const Ptab = EQ.vBeltTabulatedPower(sec, small, V);
+  const rowsP = EQ.V_BELT_POWER[sec];
+  const dTab = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length ? rowsP[P.vbelt.dTab - 1][0] : small;
+  const Ptab = EQ.vBeltTabulatedPower(sec, dTab, V);
   let Nb = null;
   if (Ptab != null) {
     const Pa = EQ.vBeltAllowablePower(EQ.vBeltAngleFactor(big, small, C), EQ.vBeltLengthFactor(sec, Lin), Ptab);
@@ -126,7 +131,7 @@ export function vbeltDesign() {
 export const nf = (x, n) => String(Math.round(x * Math.pow(10, n == null ? 1 : n)) / Math.pow(10, n == null ? 1 : n));
 export const minPinionTeeth = () => EQ.MIN_TEETH_VS_RACK[P.gear.phi] || Math.ceil(EQ.minTeethNoInterference(EQ.rad(P.gear.phi)));
 export const widestGear = () => Math.max(P.gear.w, P.pinion.w);
-export const seatRadius = () => (P.shaft.d + Math.max(P.shaft.ds, P.shaft.d)) / 4;
+export const seatRadius = () => P.shaft.dB / 2;
 // Shaft as a beam on bearings A and C (T01, T04): reactions, the shear force, bending moment, torque and
 // axial force all along it, and the critical sections: every change of diameter (a shoulder, where the
 // fillet concentrates the stress: Kt from T02, q from T03) and the two places of largest bending moment
@@ -160,7 +165,7 @@ export function shaftAnalysis(g) {
   };
 
   // diameter of the shaft at x (the steps of derive() on top of the journal diameter)
-  const dia = x => { let d = sh.d; g.steps.forEach(st => { if (x > st[0] && x < st[1]) d = 2 * st[2]; }); return d; };
+  const dia = x => { let d = g.d; g.zones.forEach(z => { if (x > z[0] && x < z[1]) d = 2 * z[2]; }); return d; };
   diag.dia = dia;
 
   // notch sensitivity at the shoulder fillets (T03 p. 18): q by Neuber's formula, q_shear from the chart
@@ -195,7 +200,7 @@ export function shaftAnalysis(g) {
   };
 
   // every change of diameter, left to right; the stress is worked in the smaller diameter, right at the fillet
-  const edges = [...new Set(g.steps.flatMap(st => [st[0], st[1]]))].sort((a, b) => a - b);
+  const edges = [...new Set(g.zones.slice(1).map(z => z[0]))].sort((a, b) => a - b);
   const sections = [];
   edges.forEach(x => {
     const dl = dia(x - eps), dr = dia(x + eps);

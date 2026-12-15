@@ -13,7 +13,7 @@ const SYM = {
   'P': 'drive.kW', 'n': 'drive.n', 'n_motor': 'given.motor', 'k_pic': 'drive.peak',
   'z_B': 'gear.z', 'z_p': 'pinion.z', 'd_B': 'gear.d', 'β': 'gear.beta', 'φ': 'gear.phi', 'φ_t': 'gear.phi',
   'w_A': 'bearingA.w', 'w_B': 'gear.w', 'w_C': 'bearingC.w', 'w_D': 'pulley.w', 'w_p': 'pinion.w',
-  'D_A': 'bearingA.D', 'D_C': 'bearingC.D', 'd_s': 'shaft.ds', 'e_L': 'shaft.overL', 'e_R': 'shaft.overR',
+  'D_A': 'bearingA.D', 'D_C': 'bearingC.D', 'd_s': 'shaft.ds', 'd_seat': 'shaft.dB', 'd_D': 'shaft.dD', 'e_L': 'shaft.overL', 'e_R': 'shaft.overR',
   'AB': 'layout.ab', 'BC': 'layout.bc', 'CD': 'layout.cd',
   'S_ut': 'shaft.Sut', 'S_y': 'shaft.Sy',
   'N_f, min': 'given.nf', 'N_pic, min': 'given.npeak', 'Q_v': 'design.Qv', 'K_s': 'vbelt.Ks', 'k': 'vbelt.ratio',

@@ -8,7 +8,7 @@ import {
   $, ANIM_SPEED_DEFAULT, animSpeed, cards, colorOf, COLORS, inputs, locked, markThemeChosen, opts, P, refresh,
   saveState, selected, setAnimSpeed, setSelected, setThemeName, systemDark, theme, themeChosen, unknown, visible,
 } from './state.js';
-import { derive, SPEED_RPM } from './model.js';
+import { derive, SPEED_RPM, vbeltDesign } from './model.js';
 import { draw2D } from './view2d.js';
 import { view3d } from './view3d.js';
 
@@ -87,14 +87,15 @@ export function buildUI() {
         range.type = 'range';
         number = document.createElement('input');
         number.type = 'number';
-        [range, number].forEach(el => { el.min = p.min; el.max = p.max; el.step = p.step; el.value = P[comp.id][p.key]; });
+        range.min = p.min; range.max = p.max;   // the slider has a range; the number box takes any value
+        [range, number].forEach(el => { el.step = p.step; el.value = P[comp.id][p.key]; });
       }
 
       const set = (raw, from) => {
         if (locked[comp.id][p.key] || unknown[comp.id][p.key]) return;
         let v = parseFloat(raw);
         if (!isFinite(v)) return;
-        v = Math.min(p.max, Math.max(p.min, v));
+        if (p.options || from === range) v = Math.min(p.max, Math.max(p.min, v));
         P[comp.id][p.key] = v;
         if (from !== range) range.value = v;
         if (from !== number) number.value = v;
@@ -150,6 +151,8 @@ export function buildUI() {
     const i = inputs.find(x => x.comp + '.' + x.key === id);
     if (i && cards[HOME[id]]) cards[HOME[id]].appendChild(i.row);
   });
+  // the material lists always close their card
+  inputs.filter(i => i.key === 'mat').forEach(i => i.row.parentNode.appendChild(i.row));
   // order of the cards in the sidebar
   ['drive', 'shaft', 'layout', 'bearingA', 'pinion', 'gear', 'design', 'bearingC', 'given', 'pulley', 'vbelt']
     .forEach(id => { if (cards[id]) host.appendChild(cards[id]); });
@@ -271,11 +274,34 @@ function setTheme(next) {
   refresh();
 }
 
+// the diameter list of the V-belt rated-power table follows the section in use
+let dTabSec = null;
+function syncTableDiameters() {
+  const i = inputs.find(x => x.comp === 'vbelt' && x.key === 'dTab');
+  if (!i) return;
+  const { sec } = vbeltDesign();
+  const rows = EQ.V_BELT_POWER[sec];
+  if (P.vbelt.dTab > rows.length) P.vbelt.dTab = 0;
+  if (sec !== dTabSec) {
+    dTabSec = sec;
+    const o0 = document.createElement('option');
+    o0.value = '0'; o0.dataset.i18n = 'opt.dauto'; o0.textContent = t('opt.dauto');
+    i.range.replaceChildren(o0, ...rows.map((r, k) => {
+      const o = document.createElement('option');
+      o.value = String(k + 1);
+      o.textContent = `${sec}: ${r[0].toFixed(1)} in (${Math.round(r[0] * 25.4)} mm)` + (k === rows.length - 1 ? ' +' : '');
+      return o;
+    }));
+  }
+  i.range.value = String(P.vbelt.dTab);
+}
+
 export function syncInputs() {
   inputs.forEach(i => { i.range.value = i.number.value = P[i.comp][i.key]; });
 }
 
 export function updateReadout(g) {
+  syncTableDiameters();
   $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n);
   const L = g.loads;
   const rows = [
