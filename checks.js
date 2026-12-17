@@ -39,6 +39,9 @@ export const CHECKS = [
     g => { const s = gearStandards(g); return { f: 'm<sub>n, std</sub> ≥ m<sub>t</sub> × cos ψ', s: `${s.mStd} mm ≥ ${nf(s.mn, 2)} mm` }; }],
   ['stdPitch', g => { const s = gearStandards(g); return s.pdStd != null && s.pdStd <= s.pd + 1e-9; },
     g => { const s = gearStandards(g); return { f: 'p<sub>d, std</sub> ≤ 25.4 / m<sub>n</sub>', s: `${s.pdStd} ≤ ${nf(s.pd, 2)} in⁻¹` }; }],
+  // a Km chosen in the Gear check card must not be below the one the face width asks for
+  ['kmChoice', () => !(P.design.Km >= 1) || EQ.KM_VALUES[P.design.Km - 1] >= EQ.loadDistributionFactorSI(P.gear.w),
+    () => ({ f: 'K<sub>m</sub> ≥ K<sub>m</sub>(F)', s: `${P.design.Km >= 1 ? EQ.KM_VALUES[P.design.Km - 1] : EQ.loadDistributionFactorSI(P.gear.w)} ≥ ${EQ.loadDistributionFactorSI(P.gear.w)}` })],
   ['minTeeth', () => P.pinion.z >= minPinionTeeth(),
     () => ({ f: 'z<sub>p</sub> ≥ N<sub>min</sub>', s: `${P.pinion.z} ≥ ${minPinionTeeth()}` })],
   ['motor', () => Math.abs(P.drive.n * P.gear.z / P.pinion.z - P.given.motor) / P.given.motor <= 0.02,

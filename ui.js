@@ -296,12 +296,33 @@ function syncTableDiameters() {
   i.range.value = String(P.vbelt.dTab);
 }
 
+let lenSec = null;
+function syncBeltLengths() {
+  const i = inputs.find(x => x.comp === 'vbelt' && x.key === 'len');
+  if (!i) return;
+  const { sec } = vbeltDesign();
+  const sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
+  if (P.vbelt.len > sizes.length) P.vbelt.len = 0;
+  if (sec !== lenSec) {
+    lenSec = sec;
+    const o0 = document.createElement('option');
+    o0.value = '0'; o0.dataset.i18n = 'opt.lenAuto'; o0.textContent = t('opt.lenAuto');
+    i.range.replaceChildren(o0, ...sizes.map((L, k) => {
+      const o = document.createElement('option');
+      o.value = String(k + 1); o.textContent = sec + L;
+      return o;
+    }));
+  }
+  i.range.value = String(P.vbelt.len);
+}
+
 export function syncInputs() {
   inputs.forEach(i => { i.range.value = i.number.value = P[i.comp][i.key]; });
 }
 
 export function updateReadout(g) {
   syncTableDiameters();
+  syncBeltLengths();
   $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n);
   const L = g.loads;
   const rows = [

@@ -80,18 +80,26 @@ function calcSteps(g) {
         + fig('diametralPitches', pdS.std != null ? [{ row: pdS.row, col: pdS.column }] : [], pdS.std != null ? 'pd = ' + pdS.std : ''),
     });
 
-    const Ka = EQ.applicationFactor('uniform', 'moderateShock');
+    const kaRow = ['uniform', 'lightShock', 'mediumShock'][P.design.kaDriver];
+    const kaCol = ['uniform', 'moderateShock', 'heavyShock'][P.design.kaDriven];
+    const Ka = EQ.applicationFactor(kaRow, kaCol);
     steps.push({
-      f: t('kaSel'),
+      f: fill('kaSel', { drv: t('opt.' + ['kaDrvUniform', 'kaDrvLight', 'kaDrvMedium'][P.design.kaDriver]),
+                         dn: t('opt.' + ['kaDnUniform', 'kaDnModerate', 'kaDnHeavy'][P.design.kaDriven]) }),
       r: `K<sub>a</sub> = ${f(Ka, 2)}`,
-      fig: fig('Ka', [{ row: 'uniform', col: 'moderateShock' }], 'Ka = ' + f(Ka, 2)),
+      fig: fig('Ka', [{ row: kaRow, col: kaCol }], 'Ka = ' + f(Ka, 2)),
     });
 
-    const Km = EQ.loadDistributionFactorSI(F);
-    const kmRow = F <= 50 ? 50 : F <= 150 ? 150 : F <= 250 ? 250 : 500;
+    const kmAutoRow = F <= 50 ? 50 : F <= 150 ? 150 : F <= 250 ? 250 : 500;
+    const kmOn = P.design.Km >= 1;   // a Km chosen in the Gear check card
+    const kmRow = kmOn ? [50, 150, 250, 500][P.design.Km - 1] : kmAutoRow;
+    const Km = kmOn ? EQ.KM_VALUES[P.design.Km - 1] : EQ.loadDistributionFactorSI(F);
     steps.push({
-      f: fill('kmSel', { F: f(F, 0), row: kmRow }),
-      r: `K<sub>m</sub> = ${f(Km, 1)}`,
+      f: 'K<sub>m</sub> = f(F) ,  F = w<sub>B</sub>',
+      s: fill('kmSel', { F: f(F, 0), row: kmAutoRow === 50 ? '< 50' : kmAutoRow,
+                         range: kmAutoRow === 50 ? `F ≤ 50 mm` : `${{ 150: 50, 250: 150, 500: 250 }[kmAutoRow]} mm < F ≤ ${kmAutoRow} mm` }),
+      r: `K<sub>m</sub> = ${f(Km, 1)}` + (kmOn ? ` (${t('chosenWord')})` : ''),
+      sym: { F: 'gear.w', w_B: 'gear.w' },
       fig: fig('Km', [{ row: kmRow, col: 'Km' }], 'Km = ' + f(Km, 1)),
     });
 
@@ -107,10 +115,10 @@ function calcSteps(g) {
 
     // the J table that matches the pressure angle φ and helix angle ψ of gear B (the closest one when no
     // table has exactly those angles)
-    const jt = EQ.jTableFor(P.gear.phi, P.gear.beta);
+    const jt = EQ.jTableChosen(P.gear.jTab, P.gear.phi, P.gear.beta);
     const J = EQ.geometryFactorJ(jt.key, pn.z, gr.z);
     steps.push({
-      f: fill('jTable', { t: jt.name, phi: jt.phi, psi: jt.psi, near: jt.exact ? '' : t('jNear') }) + ' ;  '
+      f: fill('jTable', { t: jt.name, phi: jt.phi, psi: jt.psi, near: jt.chosen ? ', ' + t('chosenWord') : jt.exact ? '' : t('jNear') }) + ' ;  '
         + fill(J ? 'jSel' : 'jNone', { np: pn.z, ng: gr.z, npu: J && J.NpUsed, ngu: J && J.NgUsed }),
       sym: { φ: 'gear.phi', ψ: 'gear.beta' },
       r: J ? `J<sub>p</sub> = ${f(J.pinion, 2)} ,  J<sub>g</sub> = ${f(J.gear, 2)}` : t('jNoneR'),
@@ -194,13 +202,14 @@ function calcSteps(g) {
       const Cwant = P.vbelt.C / IN;
       const LpWant = EQ.vBeltPitchLengthFromCenterDistance(Cwant, big, small);
       const add = EQ.V_BELT_LENGTH_ADD[sec], sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
-      const Lin = sizes.find(x => x >= LpWant - add) || sizes[sizes.length - 1];
+      const lenOn = P.vbelt.len >= 1 && P.vbelt.len <= sizes.length;
+      const Lin = lenOn ? sizes[P.vbelt.len - 1] : (sizes.find(x => x >= LpWant - add) || sizes[sizes.length - 1]);
       const Lp = EQ.vBeltPitchLength(sec, Lin);
       steps.push({
         f: 'L<sub>p</sub> = 2C + π (D + d) / 2 + (D − d)² / (4C)',
-        sym: { C: 'vbelt.C' },
+        sym: { C: 'vbelt.C', L_p: 'vbelt.len' },
         s: `2 × ${f(Cwant, 2)} + π (${f(big, 2)} + ${f(small, 2)}) / 2 + (${f(big, 2)} − ${f(small, 2)})² / (4 × ${f(Cwant, 2)}) = ${f(LpWant, 1)} in`,
-        r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
+        r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}${lenOn ? ` (${t('chosenWord')})` : ''}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
         fig: fig('vbeltLengths', [{ row: sec }], sec + Lin),
       });
 

@@ -73,6 +73,8 @@ export const SCHEMA = [
     // standard normal module and diametral pitch (T08 p. 23): 0 = Automatic, the app picks the next standard
     // size for the module the gear has; 1.. = that entry of EQ.STANDARD_MODULES / EQ.STANDARD_PITCHES
     { key: 'mn', min: 0, max: 18, step: 1, def: 0, options: ['autoStd', '0.3', '0.4', '0.5', '0.8', '1', '1.25', '1.5', '2', '3', '4', '5', '6', '8', '10', '12', '16', '20', '25'] },
+    // J table (Norton 8-8, 8-12, 9-1 … 9-6): 0 = Automatic, the one closest to φ and ψ
+    { key: 'jTab', min: 0, max: 8, step: 1, def: 0, options: ['autoJ', 'j_spur20tip', 'j_spur25tip', 'j_helical20psi10tip', 'j_helical20psi20tip', 'j_helical20psi30tip', 'j_helical25psi10tip', 'j_helical25psi20tip', 'j_helical25psi30tip'] },
     { key: 'pd', min: 0, max: 25, step: 1, def: 0, options: ['autoStd', '1', '1.25', '1.5', '1.75', '2', '2.5', '3', '4', '5', '6', '8', '10', '12', '14', '16', '18', '20', '24', '32', '48', '64', '72', '80', '96', '120'] },
     { key: 'mat', min: 0, max: 5, step: 1, def: 0, options: ['steel', 'malleableIron', 'nodularIron', 'castIron', 'aluminumBronze', 'tinBronze'] },
   ]},
@@ -104,6 +106,11 @@ export const SCHEMA = [
   ]},
   { id: 'design', noToggle: true, params: [
     { key: 'Qv', min: 5, max: 11, step: 1, def: 6 },
+    // application factor Ka (Table 8-17): the driving machine (row) and the driven machine (column)
+    // load distribution factor Km (T08 p. 45): 0 = Automatic, the row for the face width
+    { key: 'Km', min: 0, max: 4, step: 1, def: 0, options: ['autoKm', '1.6', '1.7', '1.8', '2.0'] },
+    { key: 'kaDriver', min: 0, max: 2, step: 1, def: 0, options: ['kaDrvUniform', 'kaDrvLight', 'kaDrvMedium'] },
+    { key: 'kaDriven', min: 0, max: 2, step: 1, def: 1, options: ['kaDnUniform', 'kaDnModerate', 'kaDnHeavy'] },
     { key: 'life', min: 1000, max: 100000, step: 500, def: 20000 },
   ]},
   { id: 'vbelt', params: [
@@ -113,6 +120,8 @@ export const SCHEMA = [
     // small-sheave diameter row of the rated-power table (T12-10): 0 = from the pulleys' own diameter;
     // 1.. = the rows of the current section. The list is rebuilt when the section changes (ui.js).
     { key: 'dTab', min: 0, max: 8, step: 1, def: 0, options: ['dauto'], dynamic: true },
+    // standard belt length (T12 lengths of the section): 0 = Automatic, the next one up from the wanted length
+    { key: 'len', min: 0, max: 40, step: 1, def: 0, options: ['lenAuto'], dynamic: true },
     { key: 'D2', min: 50,  max: 600,  step: 1,    def: 300 },
     { key: 'C',  min: 150, max: 2000, step: 10,   def: 500 },
     // power source of the Ks table (T12-13): the column Ks is read in
@@ -134,7 +143,8 @@ export const HOME = {
   'given.npeak': 'shaft',
   'vbelt.ratio': 'pulley',
   'vbelt.section': 'pulley',     // belt section and rated-power table row, chosen with the pulley
-  'vbelt.dTab': 'pulley',        // belt tensions act on pulley D
+  'vbelt.dTab': 'pulley',
+  'vbelt.len': 'pulley',        // belt tensions act on pulley D
   'layout.ab': 'shaft',           // where the parts sit along the shaft
   'layout.bc': 'shaft',
   'layout.cd': 'shaft',

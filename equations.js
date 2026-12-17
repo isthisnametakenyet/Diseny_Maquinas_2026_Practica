@@ -200,6 +200,7 @@
   /** Load distribution factor Km from the face width (T8-45).
    *  Tabulated: <50 mm → 1.6; 150 → 1.7; 250 → 1.8; ≥500 → 2.0. Takes the next tabulated row up. */
   EQ.loadDistributionFactorSI = Fmm => (Fmm <= 50 ? 1.6 : Fmm <= 150 ? 1.7 : Fmm <= 250 ? 1.8 : 2.0);
+  EQ.KM_VALUES = [1.6, 1.7, 1.8, 2.0];   // the rows of the table, in order: < 50, 150, 250, ≥ 500 mm
   EQ.loadDistributionFactorUS = Fin => (Fin <= 2 ? 1.6 : Fin <= 6 ? 1.7 : Fin <= 9 ? 1.8 : 2.0);
 
   /** Dynamic factor Kv = Cv. The slides only give the chart (T8-46); these are the curves it plots (Norton).
@@ -334,6 +335,13 @@
   EQ.HELICAL_J_NAMES = { helical20psi10tip: '9-1', helical20psi20tip: '9-2', helical20psi30tip: '9-3',
                          helical25psi10tip: '9-4', helical25psi20tip: '9-5', helical25psi30tip: '9-6',
                          spur20tip: '8-8', spur25tip: '8-12' };
+  EQ.J_TABLE_KEYS = ['spur20tip', 'spur25tip', 'helical20psi10tip', 'helical20psi20tip', 'helical20psi30tip', 'helical25psi10tip', 'helical25psi20tip', 'helical25psi30tip'];   // order of the drop-down list
+  /** The J table chosen in the gear card (index ≥ 1 into J_TABLE_KEYS), or the one jTableFor picks. */
+  EQ.jTableChosen = (idx, phiDeg, psiDeg) => {
+    if (!(idx >= 1)) return Object.assign(EQ.jTableFor(phiDeg, psiDeg), { chosen: false });
+    const key = EQ.J_TABLE_KEYS[idx - 1], m = key.match(/(\d\d)(?:psi(\d\d))?/);
+    return { key, name: EQ.HELICAL_J_NAMES[key], phi: +m[1], psi: m[2] ? +m[2] : 0, exact: true, chosen: true };
+  };
   EQ.jTableFor = (phiDeg, psiDeg) => {
     const near = (v, opts) => opts.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
     const psiAbs = Math.abs(psiDeg);

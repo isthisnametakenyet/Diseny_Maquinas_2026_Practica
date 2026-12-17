@@ -122,7 +122,9 @@ export function vbeltDesign() {
   const V = EQ.beltSpeedFtPerMin(dD, P.drive.n);
   const sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
   const want = EQ.vBeltPitchLengthFromCenterDistance(P.vbelt.C / IN, big, small) - EQ.V_BELT_LENGTH_ADD[sec];
-  const Lin = sizes.find(x => x >= want) || sizes[sizes.length - 1];
+  // the standard length chosen in the V-belt card, or (Automatic) the next one up from the wanted length
+  const LinAuto = sizes.find(x => x >= want) || sizes[sizes.length - 1];
+  const Lin = P.vbelt.len >= 1 && P.vbelt.len <= sizes.length ? sizes[P.vbelt.len - 1] : LinAuto;
   const C = EQ.vBeltCenterDistance(EQ.vBeltPitchLength(sec, Lin), big, small);
   const Ptab = EQ.vBeltTabulatedPower(sec, small, V);
   let Nb = null;
@@ -130,7 +132,7 @@ export function vbeltDesign() {
     const Pa = EQ.vBeltAllowablePower(EQ.vBeltAngleFactor(big, small, C), EQ.vBeltLengthFactor(sec, Lin), Ptab);
     Nb = EQ.vBeltCount(Pd, Pa);
   }
-  return { sec, auto, chosen: P.vbelt.section >= 1, S, Pd, big, small, V, C, Ptab, Nb };
+  return { sec, auto, chosen: P.vbelt.section >= 1, S, Pd, big, small, V, C, Ptab, Nb, Lin, LinAuto, lenChosen: Lin !== LinAuto || P.vbelt.len >= 1 };
 }
 
 export const nf = (x, n) => String(Math.round(x * Math.pow(10, n == null ? 1 : n)) / Math.pow(10, n == null ? 1 : n));
