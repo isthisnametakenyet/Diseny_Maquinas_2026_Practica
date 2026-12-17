@@ -4,7 +4,7 @@
 
 import { T, t } from './i18n.js';
 import { $, anyLocked, inputs, locked, P, unknown } from './state.js';
-import { derive, POWER_W, shaftAnalysis, SPEED_RPM } from './model.js';
+import { derive, gearStandards, POWER_W, shaftAnalysis, SPEED_RPM } from './model.js';
 import { copyButton, latexOf, linkSymbols, readSymDefs, resetLatex, stackFractions, toLatex } from './mathtext.js';
 import { bandOf, checkNow, checksHtml } from './checks.js';
 import { shaftDiagramsSvg } from './shaftdiagram.js';
@@ -33,7 +33,7 @@ function calcSteps(g) {
     { f: 'F<sub>r</sub> = F<sub>t</sub> × tan φ<sub>t</sub>',
       s: `${f(L.Ft, 1)} × tan ${P.gear.phi}°`,
       r: `F<sub>r</sub> = ${f(L.Fr, 1)} N` },
-    { f: 'F<sub>a</sub> = F<sub>t</sub> × tan β',
+    { f: 'F<sub>a</sub> = F<sub>t</sub> × tan ψ',
       s: `${f(L.Ft, 1)} × tan ${betaDeg}°`,
       r: `F<sub>a</sub> = ${f(L.Fa, 1)} N` },
     { f: 'F<sub>1</sub> − F<sub>2</sub> = 2 × T / D ,  F<sub>1</sub> / F<sub>2</sub> = k',
@@ -66,14 +66,16 @@ function calcSteps(g) {
       fig: fig('minTeeth', EQ.MIN_TEETH_VS_RACK[phiDeg] ? [{ row: phiDeg, col: 'N' }] : [], 'Nmin = ' + nTab),
     });
 
-    const mn = EQ.normalModule(gr.m, psi), mStd = EQ.nextStandardModule(mn);
-    // the same tooth size in the US system: diametral pitch p_d = 25.4 / m_n, and the standard one (T08 p. 23)
-    const pdS = EQ.standardDiametralPitch(mn);
+    // m_n and its US equivalent p_d = 25.4 / m_n, each rounded to a standard size (T08 p. 23) or as chosen
+    // in the gear card
+    const gs = gearStandards(g), mn = gs.mn, mStd = gs.mStd;
+    const pdS = gs.pdStd != null ? Object.assign({ pd: gs.pd, std: gs.pdStd }, EQ.pitchCell(gs.pdStd)) : { pd: gs.pd, std: null };
+    const chosenTag = on => (on ? ` (${t('chosenWord')})` : '');
     steps.push({
-      f: 'm<sub>n</sub> = m<sub>t</sub> × cos β ,  p<sub>d</sub> = 25.4 / m<sub>n</sub>',
+      f: 'm<sub>n</sub> = m<sub>t</sub> × cos ψ ,  p<sub>d</sub> = 25.4 / m<sub>n</sub>',
       s: `${f(gr.m, 2)} mm × cos ${betaDeg}° = ${f(mn, 2)} mm ,  25.4 / ${f(mn, 2)} = ${f(pdS.pd, 2)} in<sup>−1</sup>`,
-      r: (mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`)
-        + (pdS.std != null ? ` ,  p<sub>d</sub> = ${f(pdS.pd, 2)} → ${pdS.std} in<sup>−1</sup> (m = ${f(25.4 / pdS.std, 2)} mm)` : ''),
+      r: (mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm${chosenTag(gs.mChosen)}` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`)
+        + (pdS.std != null ? ` ,  p<sub>d</sub> = ${f(pdS.pd, 2)} → ${pdS.std} in<sup>−1</sup>${chosenTag(gs.pdChosen)} (m = ${f(25.4 / pdS.std, 2)} mm)` : ''),
       fig: fig('modules', mStd ? [{ row: mStd, col: 'm' }] : [], 'm = ' + mStd + ' mm')
         + fig('diametralPitches', pdS.std != null ? [{ row: pdS.row, col: pdS.column }] : [], pdS.std != null ? 'pd = ' + pdS.std : ''),
     });

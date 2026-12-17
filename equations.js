@@ -634,12 +634,17 @@
    *  largest standard pd not above 25.4 / m, so the teeth are at least as large as asked (T08 p. 23).
    *  Returns { pd, std, column: 'coarse' | 'fine', row } or std null when m is larger than pd = 1 allows. */
   EQ.diametralPitch = m => 25.4 / m;
+  EQ.STANDARD_PITCHES = [...EQ.STANDARD_PD_COARSE, ...EQ.STANDARD_PD_FINE];   // the order of the drop-down list
   EQ.standardDiametralPitch = m => {
     const pd = 25.4 / m, all = [...EQ.STANDARD_PD_COARSE.filter(x => x < 20), ...EQ.STANDARD_PD_FINE];
     const std = all.filter(x => x <= pd + 1e-9).pop() ?? null;
     if (std == null) return { pd, std: null };
+    return Object.assign({ pd, std }, EQ.pitchCell(std));
+  };
+  /** Where a standard pd sits in the T08 p. 23 table: { column: 'coarse' | 'fine', row }. */
+  EQ.pitchCell = std => {
     const column = std < 20 ? 'coarse' : 'fine';
-    return { pd, std, column, row: (column === 'coarse' ? EQ.STANDARD_PD_COARSE : EQ.STANDARD_PD_FINE).indexOf(std) };
+    return { column, row: (column === 'coarse' ? EQ.STANDARD_PD_COARSE : EQ.STANDARD_PD_FINE).indexOf(std) };
   };
 
   /** Minimum full-depth pinion teeth to avoid interference with a full-depth rack (T8-27). */

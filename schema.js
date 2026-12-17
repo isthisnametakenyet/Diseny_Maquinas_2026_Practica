@@ -70,6 +70,10 @@ export const SCHEMA = [
     { key: 'z', min: 10, max: 200, step: 1, def: 30 },
     { key: 'beta', min: 0,    max: 40, step: 1,   def: 10 },
     { key: 'phi',  min: 14.5, max: 25, step: 0.5, def: 20 },
+    // standard normal module and diametral pitch (T08 p. 23): 0 = Automatic, the app picks the next standard
+    // size for the module the gear has; 1.. = that entry of EQ.STANDARD_MODULES / EQ.STANDARD_PITCHES
+    { key: 'mn', min: 0, max: 18, step: 1, def: 0, options: ['autoStd', '0.3', '0.4', '0.5', '0.8', '1', '1.25', '1.5', '2', '3', '4', '5', '6', '8', '10', '12', '16', '20', '25'] },
+    { key: 'pd', min: 0, max: 25, step: 1, def: 0, options: ['autoStd', '1', '1.25', '1.5', '1.75', '2', '2.5', '3', '4', '5', '6', '8', '10', '12', '14', '16', '18', '20', '24', '32', '48', '64', '72', '80', '96', '120'] },
     { key: 'mat', min: 0, max: 5, step: 1, def: 0, options: ['steel', 'malleableIron', 'nodularIron', 'castIron', 'aluminumBronze', 'tinBronze'] },
   ]},
   { id: 'bearingC', params: [

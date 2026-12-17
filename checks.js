@@ -5,7 +5,7 @@
 import { T, t } from './i18n.js';
 import { ICON } from './schema.js';
 import { $, anyLocked, COLORS, inputs, locked, P, unknown } from './state.js';
-import { derive, minPinionTeeth, nf, seatRadius, shaftAnalysis, vbeltDesign, widestGear } from './model.js';
+import { derive, gearStandards, minPinionTeeth, nf, seatRadius, shaftAnalysis, vbeltDesign, widestGear } from './model.js';
 import { copyButton, latexOf, linkSymbols, stackFractions, substituteSymbols, SYM_IN, toLatex } from './mathtext.js';
 
 // Every rule the design has to meet: [id, test, detail].
@@ -34,6 +34,11 @@ export const CHECKS = [
             s: `${nf(g.gear.rf)} − ${nf(seatRadius())} = ${nf(g.gear.rf - seatRadius())} mm ≥ 1.2 × ${nf(2.25 * g.gear.m, 2)} = ${nf(2.7 * g.gear.m, 2)} mm` })],
   ['face', g => P.gear.w >= 8 * g.gear.m && P.gear.w <= 16 * g.gear.m,
     g => ({ f: '8 × m ≤ F ≤ 16 × m', s: `${nf(8 * g.gear.m)} mm ≤ ${P.gear.w} mm ≤ ${nf(16 * g.gear.m)} mm` })],
+  // a standard size chosen in the gear card must give teeth at least as large as the gear needs
+  ['stdModule', g => { const s = gearStandards(g); return s.mStd != null && s.mStd >= s.mn - 1e-9; },
+    g => { const s = gearStandards(g); return { f: 'm<sub>n, std</sub> ≥ m<sub>t</sub> × cos ψ', s: `${s.mStd} mm ≥ ${nf(s.mn, 2)} mm` }; }],
+  ['stdPitch', g => { const s = gearStandards(g); return s.pdStd != null && s.pdStd <= s.pd + 1e-9; },
+    g => { const s = gearStandards(g); return { f: 'p<sub>d, std</sub> ≤ 25.4 / m<sub>n</sub>', s: `${s.pdStd} ≤ ${nf(s.pd, 2)} in⁻¹` }; }],
   ['minTeeth', () => P.pinion.z >= minPinionTeeth(),
     () => ({ f: 'z<sub>p</sub> ≥ N<sub>min</sub>', s: `${P.pinion.z} ≥ ${minPinionTeeth()}` })],
   ['motor', () => Math.abs(P.drive.n * P.gear.z / P.pinion.z - P.given.motor) / P.given.motor <= 0.02,

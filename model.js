@@ -135,6 +135,15 @@ export function vbeltDesign() {
 
 export const nf = (x, n) => String(Math.round(x * Math.pow(10, n == null ? 1 : n)) / Math.pow(10, n == null ? 1 : n));
 export const minPinionTeeth = () => EQ.MIN_TEETH_VS_RACK[P.gear.phi] || Math.ceil(EQ.minTeethNoInterference(EQ.rad(P.gear.phi)));
+// gear B's normal module m_n and the standard m_n and p_d: chosen in the gear card, or (Automatic) the next
+// standard size, so the teeth are at least as large as the gear needs. Returns { mn, mStd, mAuto, pdStd, pdAuto }.
+export function gearStandards(g) {
+  const mn = EQ.normalModule(g.gear.m, g.gear.beta);
+  const mAuto = EQ.nextStandardModule(mn), pdA = EQ.standardDiametralPitch(mn);
+  const mStd = P.gear.mn >= 1 ? EQ.STANDARD_MODULES[P.gear.mn - 1] : mAuto;
+  const pdStd = P.gear.pd >= 1 ? EQ.STANDARD_PITCHES[P.gear.pd - 1] : pdA.std;
+  return { mn, pd: pdA.pd, mAuto, mStd, mChosen: P.gear.mn >= 1, pdAuto: pdA.std, pdStd, pdChosen: P.gear.pd >= 1 };
+}
 export const widestGear = () => Math.max(P.gear.w, P.pinion.w);
 export const seatRadius = () => P.shaft.dB / 2;
 // Shaft as a beam on bearings A and C (T01, T04): reactions, the shear force, bending moment, torque and

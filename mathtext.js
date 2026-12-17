@@ -11,7 +11,7 @@ import { P } from './state.js';
 // Only symbols that mean the same input everywhere are listed here; a check can add its own (see SYM_IN).
 const SYM = {
   'P': 'drive.kW', 'n': 'drive.n', 'n_motor': 'given.motor', 'k_pic': 'drive.peak',
-  'z_B': 'gear.z', 'z_p': 'pinion.z', 'd_B': 'gear.d', 'β': 'gear.beta', 'φ': 'gear.phi', 'φ_t': 'gear.phi',
+  'z_B': 'gear.z', 'z_p': 'pinion.z', 'd_B': 'gear.d', 'ψ': 'gear.beta', 'φ': 'gear.phi', 'φ_t': 'gear.phi',
   'w_A': 'bearingA.w', 'w_B': 'gear.w', 'w_C': 'bearingC.w', 'w_D': 'pulley.w', 'w_p': 'pinion.w',
   'D_A': 'bearingA.D', 'D_C': 'bearingC.D', 'd_s': 'shaft.ds', 'd_seat': 'shaft.dB', 'd_D': 'shaft.dD', 'e_L': 'shaft.overL', 'e_R': 'shaft.overR',
   'AB': 'layout.ab', 'BC': 'layout.bc', 'CD': 'layout.cd',
