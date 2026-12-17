@@ -62,7 +62,9 @@
     bearingXY: {
       src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24', w: 1190, h: 851,
       rows: { '0.014': 345, '0.028': 362, '0.056': 380, '0.084': 409, '0.11': 426, '0.17': 444, '0.28': 473, '0.42': 491, '0.56': 508, block: 449 },   // block: the one value between the arrows
-      cols: { V: 369, X: 540, Y: 636, e: 1130 },
+      cols: { V: 369, X: 540, Y: 636, X2le: 729, Y2le: 806, X2gt: 917, Y2gt: 1017, e: 1130 },
+      // headings of the column groups: one row (F_a/VF_r > e), two rows, and the two cases of two rows
+      groups: { single: [607, 60, 150, 52], singleGt: [607, 135, 120, 50], double: [869, 72, 270, 30], doubleLe: [768, 135, 132, 50], doubleGt: [960, 135, 120, 50] },
       rowLabel: { x: 185, w: 62 }, colHead: { y: 193, h: 26, w: 36, at: { e: [1130, 36, 147] } }, cell: { w: 66, h: 22 },
     },
     Ka: {
@@ -332,6 +334,12 @@
                + `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(lw * 2.6)}" class="tf-dot"/>`;
         return;
       }
+      // a heading of a group of columns (which case of the table is read): highlighted, no arrow
+      if (p.group && T.groups && T.groups[p.group]) {
+        const [gx, gy, gw, gh] = T.groups[p.group];
+        marks += `<rect x="${n1(gx - gw / 2)}" y="${n1(gy - gh / 2)}" width="${gw}" height="${gh}" rx="6" class="${head}"/>`;
+        return;
+      }
       if (!T.rows) return;
       const r = T.rows[p.row];
       if (r == null) return;
@@ -380,8 +388,14 @@
           done.row[ry] = true;
           marks += `<rect x="${n1(rx)}" y="${n1(ry - lh / 2)}" width="${lw2}" height="${lh}" rx="5" class="${head}"/>`;
         }
-        const blockers = cells.filter(b => b !== c && ry > b.top && ry < b.top + b.h && b.left < c.left && b.left + b.w > sx);
-        if (!blockers.length) {
+        // several values on one row: the arrow runs on from the previous one of that row, not again from the label
+        const prev = cells.filter(b => b !== c && b.rows.some(q => q.row === r.row) && b.left + b.w <= c.left)
+          .sort((a, b) => b.left - a.left)[0];
+        const from = prev ? prev.left + prev.w : sx;
+        const blockers = cells.filter(b => b !== c && b !== prev && ry > b.top && ry < b.top + b.h && b.left < c.left && b.left + b.w > from);
+        if (prev && !blockers.length) {
+          if (c.left - 5 - from > 8) marks += arrow(`M${n1(from)},${n1(ry)} H${n1(c.left - 5)}`);
+        } else if (!blockers.length) {
           // a label right next to its value needs no arrow (a shorter one would point backwards)
           if (c.left - 5 - sx > 8) marks += arrow(`M${n1(sx)},${n1(ry)} H${n1(c.left - 5)}`);
         } else {

@@ -479,7 +479,7 @@ function calcSteps(g) {
       steps.push({
         key: 'brgP',
         f: 'F<sub>a</sub> / (V F<sub>r</sub>) > e  ⇒  P = X V F<sub>r</sub> + Y F<sub>a</sub> ,  X = 0.56 ;  ' + t('elseWord') + '  P = V F<sub>r</sub>  (V = 1 ,  Fig. 7-24)',
-        s: both((x, k) => `${k}: F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
+        s: both((x, k) => `${k} (${t(P[x.id].rows === 1 ? 'opt.doubleRow' : 'opt.singleRow').toLowerCase()}): F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
           + (x.eq.thrust ? ` > e → X = 0.56 ,  Y = ${f(x.eq.Y, 2)}` : ' ≤ e → X = 1 ,  Y = 0')),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
         // the rows of F_a / C0 of bearing A: the one it falls on, or the two it is interpolated between
@@ -487,8 +487,21 @@ function calcSteps(g) {
           const T = EQ.BEARING_XY, r = A.eq.ratio;
           let rows = r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]] : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r));
           rows = rows.map(q => String(q[0]));
-          // V and X are one value for the whole block (the 1 and 0.56 between the arrows): mark that value, on its own row
-          return A.Fa > 0 ? [{ row: 'block', col: 'V', colOnly: true }, ...rows.flatMap(q => [{ row: q, col: 'e' }, ...(A.eq.thrust ? [{ row: q, col: 'Y' }] : [])]), ...(A.eq.thrust ? [{ row: 'block', col: 'X', colOnly: true }] : [])] : [];
+          if (!(A.Fa > 0)) return [];
+          // the column group: one row of balls (only F_a/VF_r > e is tabulated; at or below e, X = 1 and Y = 0),
+          // or two rows, in their F_a/VF_r <= e or > e columns. V, X and the 0 of Y are one value for the whole
+          // block (between the arrows): that value is marked, on its own row
+          const dbl = P.bearingA.rows === 1, block = col => ({ row: 'block', col, colOnly: true });
+          const picks = [block('V'), ...rows.map(q => ({ row: q, col: 'e' }))];
+          if (!dbl) {
+            picks.push({ group: 'single' });
+            if (A.eq.thrust) picks.push({ group: 'singleGt' }, block('X'), ...rows.map(q => ({ row: q, col: 'Y' })));
+          } else if (A.eq.thrust) {
+            picks.push({ group: 'double' }, { group: 'doubleGt' }, block('X2gt'), ...rows.map(q => ({ row: q, col: 'Y2gt' })));
+          } else {
+            picks.push({ group: 'double' }, { group: 'doubleLe' }, block('X2le'), block('Y2le'));
+          }
+          return picks;
         })(), 'A: e = ' + f(A.eq.e, 2) + (A.eq.thrust ? ' ,  Y = ' + f(A.eq.Y, 2) : '')),
       });
       steps.push({

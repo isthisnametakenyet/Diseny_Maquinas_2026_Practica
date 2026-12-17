@@ -60,6 +60,8 @@ export const SCHEMA = [
     // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
     { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
+    // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
+    { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -87,6 +89,8 @@ export const SCHEMA = [
     // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
     { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
+    // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
+    { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.
