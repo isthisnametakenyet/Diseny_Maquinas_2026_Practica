@@ -11,6 +11,33 @@ import { shaftDiagramsSvg } from './shaftdiagram.js';
 import { foundHtml } from './solve.js';
 
 let noFigs = false;   // true while the steps are recomputed only to compare their numbers
+// The marks on Fig. 7-24 for a bearing: its type (row), the column group of its rows and case, and the cells read.
+function bearingPicks(x) {
+  if (!(x.Fa > 0)) return [];
+  const dbl = x.rows === 2, gt = x.eq.thrust;
+  const groups = dbl ? [{ group: 'double' }, { group: gt ? 'doubleGt' : 'doubleLe' }] : [{ group: 'single' }, ...(gt ? [{ group: 'singleGt' }] : [])];
+  const cols = dbl ? (gt ? ['X2gt', 'Y2gt'] : ['X2le', 'Y2le']) : (gt ? ['X', 'Y'] : []);
+  if (x.type === 'deepGroove') {
+    // the rows of F_a / C0: the one it falls on, or the two it is interpolated between. V, X and the 0 of Y are
+    // one value for the whole block (between the arrows): that value is marked, on its own row
+    const T = EQ.BEARING_XY, r = x.eq.ratio;
+    const rows = (r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]]
+      : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r))).map(q => String(q[0]));
+    const block = col => ({ row: 'block', col, colOnly: true });
+    const perRow = c => (c === 'Y' || c === 'Y2gt');
+    return [{ group: 'deepGroove' }, block('V'), ...rows.map(q => ({ row: q, col: 'e' })), ...groups,
+      ...cols.flatMap(c => (perRow(c) ? rows.map(q => ({ row: q, col: c })) : [block(c)]))];
+  }
+  const ang = /^angular(\d+)$/.exec(x.type);
+  if (ang) {
+    // one row per angle; V and the X = 1 of two rows at or below e are printed once for the block (on the 30° row)
+    const mid = col => ({ row: '30', col, colOnly: true }), row = ang[1];
+    return [mid('V'), { row, col: 'e' }, ...groups, ...cols.map(c => (c === 'X2le' ? mid(c) : { row, col: c }))];
+  }
+  const row = x.type === 'selfAligning' ? 'selfAlign' : 'taper';
+  return [{ row, col: 'V' }, { row, col: 'e' }, ...groups, ...cols.map(c => ({ row, col: c }))];
+}
+
 function calcSteps(g) {
   const L = g.loads, gr = g.gear, pn = g.pinion, s = P.shaft;
   const f = (v, n) => Number(v).toFixed(n == null ? 1 : n);
@@ -36,7 +63,7 @@ function calcSteps(g) {
     { f: 'F<sub>a</sub> = F<sub>t</sub> × tan ψ',
       s: `${f(L.Ft, 1)} × tan ${betaDeg}°`,
       r: `F<sub>a</sub> = ${f(L.Fa, 1)} N` },
-    { f: 'F<sub>1</sub> − F<sub>2</sub> = 2 × T / D ,  F<sub>1</sub> / F<sub>2</sub> = k',
+    { f: 'F<sub>1</sub> − F<sub>2</sub> = 2 × T / D ,  F<sub>1</sub> / F<sub>2</sub> = k', sym: { D: 'pulley.D' },
       s: `2 × ${f(L.torque * 1000, 0)} N mm / ${f(P.pulley.D, 0)} mm = ${f(L.belt, 1)} N ,  k = ${P.vbelt.ratio}`,
       r: `F<sub>1</sub> = ${f(L.F1, 1)} N ,  F<sub>2</sub> = ${f(L.F2, 1)} N` },
     { f: 'd<sub>p</sub> = m<sub>t</sub> × z<sub>p</sub>',
@@ -138,6 +165,7 @@ function calcSteps(g) {
     const sb = Jx => EQ.bendingStressSI(L.Ft, gr.m, F, Jx, Ka, Km, Kv);
     steps.push({
       f: 'σ<sub>b</sub> = F<sub>t</sub> / (F × m × J) × K<sub>a</sub> K<sub>m</sub> / K<sub>v</sub>',
+      sym: { F: 'gear.w' },   // F: the face width of gear B
       s: J ? `${f(L.Ft, 1)} / (${f(F, 0)} × ${f(gr.m, 2)} × J) × ${f(Ka, 2)} × ${f(Km, 1)} / ${f(Kv, 3)}` : '',
       r: J ? `σ<sub>b</sub> = ${f(sb(J.pinion), 1)} MPa (${t('pinionWord')}) ,  ${f(sb(J.gear), 1)} MPa (${t('gearWord')})`
            : `σ<sub>b</sub>: ${t('noJ')}`,
@@ -208,7 +236,7 @@ function calcSteps(g) {
       const Lp = EQ.vBeltPitchLength(sec, Lin);
       steps.push({
         f: 'L<sub>p</sub> = 2C + π (D + d) / 2 + (D − d)² / (4C)',
-        sym: { C: 'vbelt.C', L_p: 'vbelt.len' },
+        sym: { C: 'vbelt.C', L_p: false },   // L_p: the length worked out here (the standard belt is picked from it)
         s: `2 × ${f(Cwant, 2)} + π (${f(big, 2)} + ${f(small, 2)}) / 2 + (${f(big, 2)} − ${f(small, 2)})² / (4 × ${f(Cwant, 2)}) = ${f(LpWant, 1)} in`,
         r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}${lenOn ? ` (${t('chosenWord')})` : ''}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
         fig: fig('vbeltLengths', [{ row: sec }], sec + Lin),
@@ -313,6 +341,7 @@ function calcSteps(g) {
       const sci = x => { const e = Math.floor(Math.log10(x)); return `${f(x / Math.pow(10, e), 2)} × 10<sup>${e}</sup>`; };
       steps.push({
         f: 'N = 60 × n × h',
+        sym: { n: false, h: 'design.life' },   // n: the speed of each wheel (pinion or gear), not only the shaft's
         s: `${t('pinionWord')}: 60 × ${f(nPinion, 0)} rpm × ${hours} h ,  ${t('gearWord')}: 60 × ${SPEED_RPM} rpm × ${hours} h`,
         r: `N<sub>p</sub> = ${sci(Np)} ,  N<sub>g</sub> = ${sci(Ng)}`,
       });
@@ -336,12 +365,14 @@ function calcSteps(g) {
       const Tc = P.given.temp, KT = EQ.temperatureFactorFromCelsius(Tc);
       steps.push({
         f: 'K<sub>T</sub> = 1  (T < 120 °C) ,  K<sub>T</sub> = (460 + T<sub>F</sub>) / 620  (T > 120 °C)',
+        sym: { T: 'given.temp', T_F: false },   // T: the working temperature, not the torque
         s: `T = ${Tc} °C = ${f(EQ.celsiusToFahrenheit(Tc), 0)} °F`,
         r: `K<sub>T</sub> = ${f(KT, 3)}`,
       });
       const Lrev = 60 * SPEED_RPM * P.given.bearLife / 1e6;
       steps.push({
         f: 'L = 60 × n × h / 10<sup>6</sup>',
+        sym: { h: 'given.bearLife' },
         s: `60 × ${SPEED_RPM} rpm × ${P.given.bearLife} h / 10<sup>6</sup>`,
         r: `L = ${f(Lrev, 0)} × 10<sup>6</sup> rev`,
       });
@@ -355,11 +386,13 @@ function calcSteps(g) {
       const eachD = fn => [...new Map(a.sections.map(x => [f(x.d, 3), x])).values()].map(fn).join(' ;  ');
       steps.push({
         f: 'R<sub>Cy</sub> = (F<sub>r</sub> × AB + F<sub>a</sub> × d<sub>B</sub> / 2) / (AB + BC) ,  R<sub>Ay</sub> = F<sub>r</sub> − R<sub>Cy</sub>',
+        sym: { F_a: 'step:ct5' },   // the axial force on gear B
         s: `(${f(L.Fr, 1)} × ${ab} + ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)}) / ${ab + bc} ,  ${f(L.Fr, 1)} − ${f(a.RCy, 1)}`,
         r: `R<sub>Cy</sub> = ${f(a.RCy, 1)} N ,  R<sub>Ay</sub> = ${f(a.RAy, 1)} N ,  R<sub>Ax</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N`,
       });
       steps.push({
         f: 'R<sub>Cz</sub> = (F<sub>t</sub> × AB + (F<sub>1</sub> + F<sub>2</sub>) × AD) / (AB + BC) ,  R<sub>Az</sub> = F<sub>t</sub> + F<sub>1</sub> + F<sub>2</sub> − R<sub>Cz</sub>',
+        sym: { F_1: 'step:ct6', F_2: 'step:ct6' },   // the belt forces on pulley D, the ones the shaft carries
         s: `(${f(L.Ft, 1)} × ${ab} + ${f(a.Fb, 1)} × ${ab + bc + cd}) / ${ab + bc} ,  ${f(L.Ft, 1)} + ${f(a.Fb, 1)} − ${f(a.RCz, 1)}`,
         r: `R<sub>Cz</sub> = ${f(a.RCz, 1)} N ,  R<sub>Az</sub> = ${f(a.RAz, 1)} N ,  R<sub>A</sub> = ${f(a.RA, 1)} N ,  R<sub>C</sub> = ${f(a.RC, 1)} N`,
       });
@@ -432,7 +465,7 @@ function calcSteps(g) {
       });
       steps.push({
         key: 'shStress',
-        sym: { d: false },   // d: the shaft diameter at each section
+        sym: { d: false, F_a: 'step:ct5' },   // d: the shaft diameter at each section; F_a: the axial force on gear B
         f: 'σ<sub>a</sub> = K<sub>f</sub> × 32 M / (π d³) ,  τ<sub>m</sub> = K<sub>fs</sub> × 16 T / (π d³) ,  σ<sub>m, axial</sub> = K<sub>f</sub> × 4 F<sub>a</sub> / (π d²)',
         s: each(x => `${x.id}: K<sub>f</sub> = ${f(x.Kf, 2)}, K<sub>fs</sub> = ${f(x.Kfs, 2)}, d = ${f(x.d, 0)} mm, M = ${f(x.M / 1000, 2)} N m, T = ${f(x.T / 1000, 2)} N m, F = ${f(x.N, 0)} N`),
         r: each(x => `${x.id}: σ<sub>a</sub> = ${f(x.sa, 1)} MPa, τ<sub>m</sub> = ${f(x.tm, 1)} MPa, σ<sub>m, axial</sub> = ${f(x.sax, 2)} MPa`),
@@ -446,6 +479,7 @@ function calcSteps(g) {
       // ---- the diameter Goodman asks for at each section (T04 p. 21) ----
       steps.push({
         key: 'shDmin',
+        sym: { d: false },   // d: the diameter worked out here
         f: 'd = ( 32 N<sub>f</sub> / π × ( √((K<sub>f</sub> M<sub>a</sub>)² + 3/4 (K<sub>fs</sub> T<sub>a</sub>)²) / S<sub>e</sub> + √((K<sub>f</sub> M<sub>m</sub>)² + 3/4 (K<sub>fs</sub> T<sub>m</sub>)²) / S<sub>ut</sub> ) )<sup>1/3</sup>',
         s: `M<sub>a</sub> = M ,  T<sub>m</sub> = T ,  M<sub>m</sub> = T<sub>a</sub> = 0 ,  N<sub>f</sub> = ${P.given.nf} ;  `
           + each(x => `${x.id}: ( 32 × ${P.given.nf} / π × ( ${f(x.Kf, 2)} × ${f(x.M, 0)} / ${f(x.Se, 1)} + √(3/4) × ${f(x.Kfs, 2)} × ${f(x.T, 0)} / ${sh.Sut} ) )<sup>1/3</sup>`),
@@ -465,6 +499,7 @@ function calcSteps(g) {
       const both = fn => [A, C].map(x => fn(x, x.id === 'bearingA' ? 'A' : 'C')).join(' ;  ');
       steps.push({
         key: 'brgLoads',
+        sym: { F_a: 'step:ct5' },   // the axial force on gear B, taken by A
         f: 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
         s: `√(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²) ,  ${f(A.Fa, 1)} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)`,
         r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = 0 N`,
@@ -476,45 +511,43 @@ function calcSteps(g) {
         r: `K<sub>R</sub> = ${f(bd.KR, 3)}`,
         fig: fig('bearingKR', EQ.BEARING_KR_TABLE[P.given.relBear] != null ? [{ row: P.given.relBear, col: 'KR' }] : [], 'K_R = ' + f(bd.KR, 3)),
       });
+      // what each bearing is: its type (row of Fig. 7-24) and rows
+      const kind = x => `${t('opt.' + x.type)}, ${t(x.rows === 2 ? 'opt.doubleRow' : 'opt.singleRow').toLowerCase()}`;
+      const hasAlpha = x => x.type === 'selfAligning' || x.type === 'taperedRoller';
+      const cotOf = (x, y) => (hasAlpha(x) && y ? ` (${f(y * Math.tan(EQ.rad(x.alpha)), 2)} cot α)` : '');
+      // how e, X and Y were found, then which case applies
+      const factors = x => {
+        const q = x.eq, fr = x.Fr ? x.Fa / x.Fr : 0;
+        const head = x.type === 'deepGroove' ? `F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(q.ratio, 3)} → e = ${f(q.e, 2)}`
+          : hasAlpha(x) ? `α = ${x.alpha}° → e = 1.5 tan α = ${f(q.e, 2)}` : `e = ${f(q.e, 2)}`;
+        return `${head} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(fr, 3)} ${q.thrust ? '>' : '≤'} e → X = ${f(q.X, 2)} ,  Y = ${f(q.Y, 2)}${cotOf(x, q.Y)}`;
+      };
       steps.push({
         key: 'brgP',
-        f: 'F<sub>a</sub> / (V F<sub>r</sub>) > e  ⇒  P = X V F<sub>r</sub> + Y F<sub>a</sub> ,  X = 0.56 ;  ' + t('elseWord') + '  P = V F<sub>r</sub>  (V = 1 ,  Fig. 7-24)',
-        s: both((x, k) => `${k} (${t(P[x.id].rows === 1 ? 'opt.doubleRow' : 'opt.singleRow').toLowerCase()}): F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
-          + (x.eq.thrust ? ` > e → X = 0.56 ,  Y = ${f(x.eq.Y, 2)}` : ' ≤ e → X = 1 ,  Y = 0')),
+        sym: { P: false, V: false, F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads', C_0: false },   // the bearing's own loads; P is worked out here; V: the rotation factor (1), not the belt speed
+        f: 'P = X V F<sub>r</sub> + Y F<sub>a</sub>  (V = 1 ,  Norton 7.22 ,  Fig. 7-24) ;  F<sub>a</sub> / (V F<sub>r</sub>) ≤ e ' + t('brgOneRowLe'),
+        s: both((x, k) => `${k} (${kind(x)}): ${factors(x)}`),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
-        // the rows of F_a / C0 of bearing A: the one it falls on, or the two it is interpolated between
-        fig: fig('bearingXY', (() => {
-          const T = EQ.BEARING_XY, r = A.eq.ratio;
-          let rows = r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]] : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r));
-          rows = rows.map(q => String(q[0]));
-          if (!(A.Fa > 0)) return [];
-          // the column group: one row of balls (only F_a/VF_r > e is tabulated; at or below e, X = 1 and Y = 0),
-          // or two rows, in their F_a/VF_r <= e or > e columns. V, X and the 0 of Y are one value for the whole
-          // block (between the arrows): that value is marked, on its own row
-          const dbl = P.bearingA.rows === 1, block = col => ({ row: 'block', col, colOnly: true });
-          const picks = [block('V'), ...rows.map(q => ({ row: q, col: 'e' }))];
-          if (!dbl) {
-            picks.push({ group: 'single' });
-            if (A.eq.thrust) picks.push({ group: 'singleGt' }, block('X'), ...rows.map(q => ({ row: q, col: 'Y' })));
-          } else if (A.eq.thrust) {
-            picks.push({ group: 'double' }, { group: 'doubleGt' }, block('X2gt'), ...rows.map(q => ({ row: q, col: 'Y2gt' })));
-          } else {
-            picks.push({ group: 'double' }, { group: 'doubleLe' }, block('X2le'), block('Y2le'));
-          }
-          return picks;
-        })(), 'A: e = ' + f(A.eq.e, 2) + (A.eq.thrust ? ' ,  Y = ' + f(A.eq.Y, 2) : '')),
+        fig: fig('bearingXY', bearingPicks(A), 'A: e = ' + f(A.eq.e, 2) + ' ,  X = ' + f(A.eq.X, 2) + ' ,  Y = ' + f(A.eq.Y, 2)),
       });
+      const X0Y0 = x => {
+        const ang = /^angular(\d+)$/.exec(x.type);
+        return x.type === 'deepGroove' ? [0.6, 0.5] : ang ? [0.5, { 20: 0.42, 25: 0.38, 30: 0.33, 35: 0.29, 40: 0.26 }[ang[1]]] : [0.5, 0.22 / Math.tan(EQ.rad(x.alpha))];
+      };
       steps.push({
         key: 'brgC',
-        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/3</sup>  (' + t('ballWord') + ', Norton 7.20c) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, 0.6 F<sub>r</sub> + 0.5 F<sub>a</sub>)',
-        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>1/3</sup> ,  max(${f(x.Fr, 1)}, 0.6 × ${f(x.Fr, 1)} + 0.5 × ${f(x.Fa, 1)})`),
+        sym: { P: 'step:ct.brgP', F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads' },   // P: the equivalent load, not the power; F: the bearing's loads
+        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, X<sub>0</sub> F<sub>r</sub> + Y<sub>0</sub> F<sub>a</sub>)  (ISO 76)',
+        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup> ,  max(${f(x.Fr, 1)}, ${X0Y0(x)[0]} × ${f(x.Fr, 1)} + ${f(X0Y0(x)[1], 2)} × ${f(x.Fa, 1)})`),
         r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  C<sub>0,min</sub> = ${f(x.P0 / 1000, 2)} kN`)
-          + (A.Fa > 0 ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+          + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
       });
       steps.push({
         key: 'brgLife',
-        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>3</sup>  (Norton 7.20c)',
-        s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>3</sup>`),
+        // C: the rating of the bearing picked, typed in on each bearing card (C_A, C_C link to those inputs)
+        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>p</sup>  (Norton 7.20) ;  C = C<sub>A</sub> , C<sub>C</sub>',
+        sym: { C: false, C_A: 'bearingA.C', C_C: 'bearingC.C', P: 'step:ct.brgP' },   // P: the equivalent load, not the power
+        s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>${x.roller ? '10/3' : '3'}</sup>`),
         r: both((x, k) => `L<sub>${k}</sub> = ${f(x.life, 0)} × 10<sup>6</sup> rev = ${f(x.lifeH, 0)} h`),
       });
     }

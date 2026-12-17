@@ -24,7 +24,12 @@ export const SYM_IN = {
   face: { F: 'gear.w' }, centre: { C: 'vbelt.C', D: 'step:ct19', d: 'step:ct19' },
   fillet: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
   speed: { d: 'step:ct20', V: 'step:ct20' },   // d: the pulley the belt speed is worked out on
-  groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section belts: { grooves: 'pulley.n' },
+  groove: { depth: 'pulley.depth', D: 'pulley.D' },
+  pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section
+  belts: { grooves: 'pulley.n' },
+  // the ratings typed in for each bearing, against the minimums worked out
+  brgA: { C: 'bearingA.C', C_0: 'bearingA.C0', 'C_0,min,A': 'step:ct.brgC', 'C_min,A': 'step:ct.brgC' },
+  brgC: { C: 'bearingC.C', C_0: 'bearingC.C0', 'C_0,min,C': 'step:ct.brgC', 'C_min,C': 'step:ct.brgC' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
 // ("Ft = 636.6 N" defines Ft). A calculated symbol in a later equation links to the nearest step before
@@ -48,6 +53,22 @@ const definingStep = (key, before) => {
   symDefs.forEach(d => { if (d.key === key && d.k < before) found = d.k; });
   return symDefs.some(d => d.key === key && d.k === before) ? -1 : found;   // a step does not link to itself
 };
+
+// Links in prose (the explanations of the checks): {in:comp.key} is the input's current value, linked to it;
+// {in:comp.key|label} and {step:titleKey|label} link the label to an input or to a step.
+export function linkProse(html) {
+  return html.replace(/\{(in|step):([^|}]+)(?:\|([^}]*))?\}/g, (m, kind, key, label) => {
+    if (kind === 'step') {
+      const k = stepTitle.indexOf(key);
+      if (k < 0) return label || m;
+      const title = (t(stepTitle[k]) || '').replace(/<[^>]+>/g, '');
+      return `<button type="button" class="sym calc" data-step="${k}" title="${k + 1}. ${title}">${label}</button>`;
+    }
+    const [c, p] = key.split('.');
+    const shown = label != null ? label : String(P[c][p]);
+    return `<button type="button" class="sym" data-var="${key}" title="${t('p.' + key)}">${shown}</button>`;
+  });
+}
 
 // wrap every known symbol of a formula (HTML) in a button; tags and unknown symbols are left as they are.
 // `at` is the index of the step the formula belongs to (checks come after every step).

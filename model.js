@@ -162,14 +162,16 @@ export function bearingDesign(g) {
   const KR = EQ.bearingReliabilityFactor(P.given.relBear);
   const one = (id, Fr, Fa) => {
     const C = P[id].C * 1000, C0 = P[id].C0 * 1000;
-    const P0 = EQ.staticEquivalentLoad(Fr, Fa);                     // minimum C0
-    const eq = EQ.bearingEquivalentLoad(Fr, Fa, C0);                // e and Y with the C0 of the bearing picked
-    const Creq = EQ.requiredDynamicRating(eq.P, L, KR);             // minimum C
-    // before any bearing is known: the largest Y of Fig. 7-24 (smallest F_a / C0), the safe side
-    const Pworst = Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : Fr;
-    const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR);
-    const life = KR * Math.pow(C / eq.P, 3);
-    return { id, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
+    const type = EQ.BEARING_TYPES[P[id].type] || 'deepGroove', rows = P[id].rows === 1 ? 2 : 1, alpha = P[id].alpha;
+    const P0 = EQ.bearingStaticLoad(type, Fr, Fa, alpha);           // minimum C0
+    const eq = EQ.bearingFactors(type, rows, Fr, Fa, C0, alpha);    // X, Y, e (deep groove: with the C0 of the bearing picked)
+    const roller = eq.roller, p = roller ? 10 / 3 : 3;               // life exponent (7.20a, b)
+    const Creq = EQ.requiredDynamicRating(eq.P, L, KR, roller);     // minimum C
+    // deep groove, before any bearing is known: the largest Y of Fig. 7-24 (smallest F_a / C0), the safe side
+    const Pworst = type === 'deepGroove' && Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : eq.P;
+    const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR, roller);
+    const life = KR * Math.pow(C / eq.P, p);
+    return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
              ok: C >= Creq && C0 >= P0 };
   };
   // A is the located bearing: it takes the axial load of the helical gear

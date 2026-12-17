@@ -62,6 +62,10 @@ export const SCHEMA = [
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
     // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
     { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
+    // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
+    { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
+    // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -91,6 +95,10 @@ export const SCHEMA = [
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
     // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
     { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
+    // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
+    { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
+    // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.

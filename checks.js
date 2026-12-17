@@ -6,7 +6,7 @@ import { T, t } from './i18n.js';
 import { ICON } from './schema.js';
 import { $, anyLocked, COLORS, inputs, locked, P, unknown } from './state.js';
 import { bearingDesign, derive, gearStandards, minPinionTeeth, nf, seatRadius, shaftAnalysis, vbeltDesign, widestGear } from './model.js';
-import { copyButton, latexOf, linkSymbols, stackFractions, substituteSymbols, SYM_IN, toLatex } from './mathtext.js';
+import { copyButton, latexOf, linkProse, linkSymbols, stackFractions, substituteSymbols, SYM_IN, toLatex } from './mathtext.js';
 
 // Every rule the design has to meet: [id, test, detail].
 //   test(g, v)   → true when the rule is met for the current inputs
@@ -107,7 +107,7 @@ export function checksHtml(g) {
       ${known ? `<div class="subst known">${stackFractions(known)}</div>` : ''}
       <div class="subst">${stackFractions(d.s)}</div>
       <div class="result">${t(ok ? 'met' : 'notMet')}</div>
-      ${T['y.' + c[0]] ? `<details class="check-why"><summary>${ICON.info}<span>${t('whyRule')}</span></summary><p>${t('y.' + c[0])}</p></details>` : ''}
+      ${T['y.' + c[0]] ? `<details class="check-why"><summary>${ICON.info}<span>${t('whyRule')}</span></summary><p>${linkProse(t('y.' + c[0]))}</p></details>` : ''}
     </div>`;
   }).join('');
   return `<h2 class="calc-heading">${t('checksTitle')}</h2>${items}`;
