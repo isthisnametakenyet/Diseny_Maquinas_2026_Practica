@@ -1068,7 +1068,7 @@ const SYM_IN = {
   face: { F: 'gear.w' }, centre: { C: 'vbelt.C', D: 'step:ct19', d: 'step:ct19' },
   fillet: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
   speed: { d: 'step:ct20', V: 'step:ct20' },   // d: the pulley the belt speed is worked out on
-  groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n' }, belts: { grooves: 'pulley.n' },
+  groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section belts: { grooves: 'pulley.n' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
 // ("Ft = 636.6 N" defines Ft). A calculated symbol in a later equation links to the nearest step before
@@ -1968,8 +1968,8 @@ function calcSteps(g) {
         f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }) + ' ;  ' + dDef.f,
         s: dDef.s,
         sym: { d_tab: 'vbelt.dTab', D_D: 'pulley.D', D_2: 'vbelt.D2' },
-        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm) ;  d = ${f(small, 2)} in ,  D = ${f(big, 2)} in`,
-        fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }], t('c.vbeltSection') + ' ' + sec),
+        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm ,  a<sub>${sec}</sub> = ${f(S.a, 3)} in = ${f(S.a * IN, 1)} mm) ;  d = ${f(small, 2)} in ,  D = ${f(big, 2)} in`,
+        fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }, { row: sec, col: 'a' }], t('c.vbeltSection') + ' ' + sec),
       });
 
       const V = EQ.beltSpeedFtPerMin(dD, SPEED_RPM);
