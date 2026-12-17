@@ -2267,7 +2267,8 @@ function calcSteps(g) {
           const T = EQ.BEARING_XY, r = A.eq.ratio;
           let rows = r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]] : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r));
           rows = rows.map(q => String(q[0]));
-          return A.Fa > 0 ? [{ row: rows[0], col: 'V' }, ...rows.flatMap(q => [{ row: q, col: 'e' }, ...(A.eq.thrust ? [{ row: q, col: 'Y' }] : [])]), ...(A.eq.thrust ? [{ row: rows[0], col: 'X' }] : [])] : [];
+          // V and X are one value for the whole block (the 1 and 0.56 between the arrows): mark that value, on its own row
+          return A.Fa > 0 ? [{ row: 'block', col: 'V', colOnly: true }, ...rows.flatMap(q => [{ row: q, col: 'e' }, ...(A.eq.thrust ? [{ row: q, col: 'Y' }] : [])]), ...(A.eq.thrust ? [{ row: 'block', col: 'X', colOnly: true }] : [])] : [];
         })(), 'A: e = ' + f(A.eq.e, 2) + (A.eq.thrust ? ' ,  Y = ' + f(A.eq.Y, 2) : '')),
       });
       steps.push({

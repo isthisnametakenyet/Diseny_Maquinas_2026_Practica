@@ -6,7 +6,8 @@
  * them to the value, and the value gets a red box. Arrows are straight; one only curves when another
  * red-boxed value is in its way.
  *
- *   grid tables:  picks = [{ row: <row key>, col: <column key> }, ...]
+ *   grid tables:  picks = [{ row: <row key>, col: <column key> }, ...]   (colOnly: true → no row arrow, for a value
+ *                 the column gives for every row)
  *   charts:       picks = [{ x: <x value>, y: <y value> }]        (axis units of the chart)
  *   no picks      → the plain image, with no marks
  */
@@ -41,9 +42,9 @@
     // Marin factors of the endurance limit, cut from Norton (4th ed., pp. 263 and 265)
     surfaceFactor: {
       src: 'tables/table-4-3-surface-factor-norton.png', title: 'Coeficientes del factor de superficie, Norton tabla 4-3', w: 1012, h: 437,
-      rows: { ground: 266, machined: 312, hotRolled: 357, forged: 403 },
-      cols: { A: 334, b: 530 }, maxW: 700,
-      rowLabel: { x: 125, w: 230 }, colHead: { y: 198, h: 30, w: 30 }, cell: { w: 80, h: 30 },
+      rows: { ground: 259, machined: 302, hotRolled: 345, forged: 390 },
+      cols: { A: 352, b: 565 }, colWidth: { b: 96 }, maxW: 700,
+      rowLabel: { x: 171, w: 262 }, colHead: { y: 192, h: 30, w: 30, at: { A: [349, 30], b: [547, 30] } }, cell: { w: 76, h: 32 },
     },
     reliabilityFactor: {
       src: 'tables/table-4-4-reliability-factor-norton.png', title: 'Factores de confiabilidad, Norton tabla 4-4', w: 334, h: 559, maxW: 230,
@@ -60,9 +61,9 @@
     },
     bearingXY: {
       src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24', w: 1190, h: 851,
-      rows: { '0.014': 342, '0.028': 359, '0.056': 377, '0.084': 406, '0.11': 423, '0.17': 441, '0.28': 470, '0.42': 488, '0.56': 505 },
+      rows: { '0.014': 345, '0.028': 362, '0.056': 380, '0.084': 409, '0.11': 426, '0.17': 444, '0.28': 473, '0.42': 491, '0.56': 508, block: 449 },   // block: the one value between the arrows
       cols: { V: 369, X: 540, Y: 636, e: 1130 },
-      rowLabel: { x: 185, w: 62 }, colHead: { y: 193, h: 26, w: 36 }, cell: { w: 64, h: 18 },
+      rowLabel: { x: 185, w: 62 }, colHead: { y: 193, h: 26, w: 36, at: { e: [1130, 36, 128] } }, cell: { w: 66, h: 22 },
     },
     Ka: {
       src: 'tables/table-8-17-Ka.png', title: 'Tabla 8-17, T08 p. 44', w: 1068, h: 373,
@@ -272,8 +273,20 @@
       const x = T.cols ? T.cols[p.col] : null;
       if (x == null) return;
       const w = (T.colWidth && T.colWidth[p.col]) || T.cell.w;
-      cells.push({ x, y, w, h, left: x - w / 2, top: y - h / 2, row: p.row, col: p.col });
+      cells.push({ x, y, w, h, left: x - w / 2, top: y - h / 2, row: p.row, col: p.col, colOnly: !!p.colOnly });
     });
+
+    // ---- merge: values of one column that (nearly) touch become one box, each row still pointing into it ----
+    cells.forEach(c => { c.rows = [{ row: c.row, y: c.y }]; });
+    cells.sort((a, b) => a.x - b.x || a.top - b.top);
+    for (let i = 0; i < cells.length - 1; i++) {
+      const a = cells[i], b = cells[i + 1];
+      if (a.x !== b.x || a.colOnly || b.colOnly || b.top - (a.top + a.h) > Math.min(a.h, b.h) * 0.6) continue;
+      const top = Math.min(a.top, b.top), bottom = Math.max(a.top + a.h, b.top + b.h), w = Math.max(a.w, b.w);
+      Object.assign(a, { top, h: bottom - top, y: (top + bottom) / 2, w, left: a.x - w / 2, rows: a.rows.concat(b.rows) });
+      cells.splice(i + 1, 1);
+      i--;
+    }
 
     // ---- pass 2: highlights and arrows ----
     // An arrow goes straight from the row label / column heading to its value (it may cross ordinary values).
@@ -286,17 +299,20 @@
 
     cells.forEach(c => {
       // row: highlighted label + arrow to the value
-      if (T.rowLabel) {
+      // colOnly: a value that holds for every row (drawn once, an arrow up and down marks its span): only its column points at it
+      if (T.rowLabel && !c.colOnly) c.rows.forEach(r => {
+        const ry = r.y;
         // a label may sit or reach elsewhere than the others (at: { row: [x, w] }), or span two lines (h)
-        const rl = T.rowLabel, [lx, lw2] = (rl.at && rl.at[c.row]) || [rl.x, rl.w], rx = lx - lw2 / 2, sx = rx + lw2;
-        const lh = rl.h || c.h;
-        if (!done.row[c.top]) {
-          done.row[c.top] = true;
-          marks += `<rect x="${n1(rx)}" y="${n1(c.y - lh / 2)}" width="${lw2}" height="${lh}" rx="5" class="${head}"/>`;
+        const rl = T.rowLabel, [lx, lw2] = (rl.at && rl.at[r.row]) || [rl.x, rl.w], rx = lx - lw2 / 2, sx = rx + lw2;
+        const lh = rl.h || (Array.isArray(T.rows[r.row]) ? T.rows[r.row][1] : T.cell.h);   // one row, also in a merged box
+        if (!done.row[ry]) {
+          done.row[ry] = true;
+          marks += `<rect x="${n1(rx)}" y="${n1(ry - lh / 2)}" width="${lw2}" height="${lh}" rx="5" class="${head}"/>`;
         }
-        const blockers = cells.filter(b => b !== c && c.y > b.top && c.y < b.top + b.h && b.left < c.left && b.left + b.w > sx);
+        const blockers = cells.filter(b => b !== c && ry > b.top && ry < b.top + b.h && b.left < c.left && b.left + b.w > sx);
         if (!blockers.length) {
-          marks += arrow(`M${n1(sx)},${n1(c.y)} H${n1(c.left - 5)}`);
+          // a label right next to its value needs no arrow (a shorter one would point backwards)
+          if (c.left - 5 - sx > 8) marks += arrow(`M${n1(sx)},${n1(ry)} H${n1(c.left - 5)}`);
         } else {
           // leave the row before the first red box, pass above or below it, and come into the value from that side
           const xt = Math.max(sx + rad + 1, Math.min(...blockers.map(b => b.left)) - pad);
@@ -304,17 +320,19 @@
           const level = dir => (dir > 0 ? c.top + c.h + pad : c.top - pad);
           const dir = !hitsH(level(1), xt, xe, c) ? 1 : !hitsH(level(-1), xt, xe, c) ? -1 : 1;
           const yd = level(dir), edge = dir > 0 ? c.top + c.h : c.top;
-          marks += arrow(`M${n1(sx)},${n1(c.y)} H${n1(xt - rad)} Q${n1(xt)},${n1(c.y)} ${n1(xt)},${n1(c.y + dir * rad)}`
+          marks += arrow(`M${n1(sx)},${n1(ry)} H${n1(xt - rad)} Q${n1(xt)},${n1(ry)} ${n1(xt)},${n1(ry + dir * rad)}`
                        + ` V${n1(yd - dir * rad)} Q${n1(xt)},${n1(yd)} ${n1(xt + rad)},${n1(yd)}`
                        + ` H${n1(xe - rad)} Q${n1(xe)},${n1(yd)} ${n1(xe)},${n1(yd - dir * rad)} V${n1(edge + dir * 3)}`);
         }
-      }
+      });
       // column: highlighted heading + arrow to the value
       if (T.colHead) {
-        const ch = T.colHead, cw = ch.w || c.w, hy = ch.y - ch.h / 2, hb = hy + ch.h;
+        const ch = T.colHead;
+        // a heading may be off its column's centre, or at another height ([x, w, y])
+        const [hx, hw, hyc] = (ch.at && ch.at[c.col]) || [c.x, ch.w || c.w];
+        const hy = (hyc != null ? hyc : ch.y) - ch.h / 2, hb = hy + ch.h;
         if (!done.col[c.x]) {
           done.col[c.x] = true;
-          const [hx, hw] = (ch.at && ch.at[c.col]) || [c.x, cw];   // a heading may be off its column's centre
           marks += `<rect x="${n1(hx - hw / 2)}" y="${n1(hy)}" width="${hw}" height="${ch.h}" rx="5" class="${head}"/>`;
         }
         const blockers = cells.filter(b => b !== c && c.x > b.left && c.x < b.left + b.w && b.top < c.top && b.top + b.h > hb);
