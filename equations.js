@@ -1225,6 +1225,34 @@
     return (a + b) / 2;
   };
 
+  // ---- rolling bearings (Norton 4th ed., section 7.10) ----
+  /** Reliability factor K_R of the bearing life, Table 7-5 (Weibull): L_P = K_R L10.
+   *  Between the rows the Weibull curve the table comes from, K_R = 4.48 (ln(100/R))^(2/3), is used. */
+  EQ.BEARING_KR_TABLE = { 90: 1.0, 95: 0.62, 96: 0.53, 97: 0.44, 98: 0.33, 99: 0.21 };
+  EQ.bearingReliabilityFactor = R => EQ.BEARING_KR_TABLE[R] != null ? EQ.BEARING_KR_TABLE[R]
+    : 4.48 * Math.pow(Math.log(100 / R), 2 / 3);
+  /** Fig. 7-24, single-row deep groove ball bearing, inner ring turning (V = 1): rows [F_a/C0, e, Y]; X = 0.56
+   *  when F_a / (V F_r) > e, else X = 1 and Y = 0. Values between the rows are interpolated linearly. */
+  EQ.BEARING_XY = [[0.014, 0.19, 2.30], [0.028, 0.22, 1.99], [0.056, 0.26, 1.71], [0.084, 0.28, 1.55], [0.11, 0.30, 1.45],
+                   [0.17, 0.34, 1.31], [0.28, 0.38, 1.15], [0.42, 0.42, 1.04], [0.56, 0.44, 1.00]];
+  EQ.bearingEquivalentLoad = (Fr, Fa, C0, V = 1) => {
+    const ratio = Fa / C0, T = EQ.BEARING_XY;
+    let e, Y;
+    if (ratio <= T[0][0]) { e = T[0][1]; Y = T[0][2]; }
+    else if (ratio >= T[T.length - 1][0]) { e = T[T.length - 1][1]; Y = T[T.length - 1][2]; }
+    else {
+      const i = T.findIndex(r => r[0] >= ratio), a = T[i - 1], b = T[i], u = (ratio - a[0]) / (b[0] - a[0]);
+      e = a[1] + u * (b[1] - a[1]); Y = a[2] + u * (b[2] - a[2]);
+    }
+    const thrust = Fr > 0 ? Fa / (V * Fr) > e : Fa > 0;
+    const X = thrust ? 0.56 : 1, Yu = thrust ? Y : 0;
+    return { ratio, e, X, Y: Yu, Ytab: Y, thrust, P: X * V * Fr + Yu * Fa };
+  };
+  /** Dynamic load rating a ball bearing needs for a life L (10^6 rev) at reliability factor K_R (eq. 7.20c). */
+  EQ.requiredDynamicRating = (P, L, KR) => P * Math.cbrt(L / KR);
+  /** Static equivalent load (ISO 76, deep groove ball bearings): P0 = max(F_r, 0.6 F_r + 0.5 F_a). */
+  EQ.staticEquivalentLoad = (Fr, Fa) => Math.max(Fr, 0.6 * Fr + 0.5 * Fa);
+
   // ---- export ----
   root.EQ = EQ;
   if (typeof module !== 'undefined' && module.exports) module.exports = EQ;

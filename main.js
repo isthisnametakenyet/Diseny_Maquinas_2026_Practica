@@ -314,6 +314,23 @@ const T = {
   'k.bearingA': ['Bearing A outer diameter leaves room for the rings (bore + 16 mm)', 'Diámetro exterior del rodamiento A con espacio para los aros (agujero + 16 mm)', 'Diàmetre exterior del rodament A amb espai per als anells (forat + 16 mm)'],
   'k.bearingC': ['Bearing C outer diameter leaves room for the rings (bore + 16 mm)', 'Diámetro exterior del rodamiento C con espacio para los aros (agujero + 16 mm)', 'Diàmetre exterior del rodament C amb espai per als anells (forat + 16 mm)'],
   'k.rim':      ['Gear B rim at least 1.2 × the tooth depth', 'Llanta de la rueda B de al menos 1,2 × la altura del diente', "Llanta de la roda B d'almenys 1,2 × l'alçada de la dent"],
+  'ct.brgLoads': ['Bearings: radial and axial load on A and C', 'Rodamientos: carga radial y axial en A y C', 'Rodaments: càrrega radial i axial a A i C'],
+  'ct.brgKR':    ['Bearings: reliability factor of the life', 'Rodamientos: factor de fiabilidad de la vida', 'Rodaments: factor de fiabilitat de la vida'],
+  'ct.brgP':     ['Bearings: equivalent load', 'Rodamientos: carga equivalente', 'Rodaments: càrrega equivalent'],
+  'ct.brgC':     ['Bearings: minimum ratings (bore, C and C<sub>0</sub>)', 'Rodamientos: capacidades mínimas (agujero, C y C<sub>0</sub>)', 'Rodaments: capacitats mínimes (forat, C i C<sub>0</sub>)'],
+  'ct.brgLife':  ['Bearings: life of the bearings picked', 'Rodamientos: vida de los rodamientos elegidos', 'Rodaments: vida dels rodaments triats'],
+  'brgWorst':    ['before knowing C<sub>0</sub>, with the largest Y (2.30)', 'sin conocer C<sub>0</sub>, con la Y más alta (2.30)', 'sense conèixer C<sub>0</sub>, amb la Y més alta (2.30)'],
+  'tableWord':   ['Table', 'Tabla', 'Taula'],
+  'elseWord':    ['otherwise', 'si no', 'si no'],
+  'ballWord':    ['ball bearings', 'rodamientos de bolas', 'rodaments de boles'],
+  'p.bearingA.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],
+  'p.bearingA.C0': ['Static load rating C<sub>0</sub> (kN)', 'Capacidad de carga estática C<sub>0</sub> (kN)', 'Capacitat de càrrega estàtica C<sub>0</sub> (kN)'],
+  'p.bearingC.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],
+  'p.bearingC.C0': ['Static load rating C<sub>0</sub> (kN)', 'Capacidad de carga estática C<sub>0</sub> (kN)', 'Capacitat de càrrega estàtica C<sub>0</sub> (kN)'],
+  'k.brgA':      ['Bearing A ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento A alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament A arriben als mínims (vida i càrrega estàtica)'],
+  'k.brgC':      ['Bearing C ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento C alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament C arriben als mínims (vida i càrrega estàtica)'],
+  'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the cube of the load (Norton 7.20), so the bearing needs C at least P (L / K<sub>R</sub>)<sup>1/3</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con el cubo de la carga (Norton 7.20), así que el rodamiento necesita C de al menos P (L / K<sub>R</sub>)<sup>1/3</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb el cub de la càrrega (Norton 7.20), així que el rodament necessita C d'almenys P (L / K<sub>R</sub>)<sup>1/3</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
+  'y.brgC':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the cube of the load (Norton 7.20), so the bearing needs C at least P (L / K<sub>R</sub>)<sup>1/3</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con el cubo de la carga (Norton 7.20), así que el rodamiento necesita C de al menos P (L / K<sub>R</sub>)<sup>1/3</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb el cub de la càrrega (Norton 7.20), així que el rodament necessita C d'almenys P (L / K<sub>R</sub>)<sup>1/3</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
   'k.kmChoice':  ['Km at least the value for the face width', 'Km de al menos el valor para la anchura de cara', 'Km d\'almenys el valor per a l\'amplada de cara'],
   'y.kmChoice':  ["Km grows with the face width, because a wide gear is harder to keep evenly loaded across its face. A smaller Km than the table gives for this width would underestimate the bending stress.", "Km crece con la anchura de cara, porque en una rueda ancha es más difícil repartir la carga por igual. Un Km menor que el de la tabla para esta anchura subestimaría la tensión de flexión.", "Km creix amb l'amplada de cara, perquè en una roda ampla és més difícil repartir la càrrega per igual. Un Km menor que el de la taula per a aquesta amplada subestimaria la tensió de flexió."],
   'k.stdModule': ['Standard normal module at least the module of gear B', 'Módulo normal estándar de al menos el módulo de la rueda B', 'Mòdul normal estàndard d\'almenys el mòdul de la roda B'],
@@ -510,6 +527,9 @@ const SCHEMA = [
   { id: 'bearingA', params: [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
     { key: 'w',          min: 5,  max: 60,  step: 1, def: 19 },
+    // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
+    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
+    { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -534,6 +554,9 @@ const SCHEMA = [
   { id: 'bearingC', params: [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
     { key: 'w',          min: 5,  max: 60,  step: 1, def: 19 },
+    // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
+    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
+    { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.
@@ -897,6 +920,28 @@ const seatRadius = () => P.shaft.dB / 2;
 // (gear B and bearing C, where the diameter does not change). At each one: stresses, the Goodman fatigue
 // factor, the diameter Goodman asks for, and the yield factor at the starting peak.
 // x is measured from bearing A, as in derive(). Forces in N, lengths in mm, moments in N mm, stresses in MPa.
+// Rolling bearings (Norton 7.10): the loads on each one, the life wanted, the equivalent load and the ratings
+// the bearing needs (the minimums), and whether the ratings typed in for the bearing picked reach them.
+function bearingDesign(g) {
+  const a = shaftAnalysis(g), d = P.shaft.d;
+  const L = 60 * SPEED_RPM * P.given.bearLife / 1e6;               // 10^6 rev
+  const KR = EQ.bearingReliabilityFactor(P.given.relBear);
+  const one = (id, Fr, Fa) => {
+    const C = P[id].C * 1000, C0 = P[id].C0 * 1000;
+    const P0 = EQ.staticEquivalentLoad(Fr, Fa);                     // minimum C0
+    const eq = EQ.bearingEquivalentLoad(Fr, Fa, C0);                // e and Y with the C0 of the bearing picked
+    const Creq = EQ.requiredDynamicRating(eq.P, L, KR);             // minimum C
+    // before any bearing is known: the largest Y of Fig. 7-24 (smallest F_a / C0), the safe side
+    const Pworst = Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : Fr;
+    const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR);
+    const life = KR * Math.pow(C / eq.P, 3);
+    return { id, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
+             ok: C >= Creq && C0 >= P0 };
+  };
+  // A is the located bearing: it takes the axial load of the helical gear
+  return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };
+}
+
 function shaftAnalysis(g) {
   const L = g.loads, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd, span = ab + bc, xD = span + cd;
   const r = P.gear.d / 2, Fb = L.F1 + L.F2, sh = P.shaft;
@@ -1287,6 +1332,11 @@ const CHECKS = [
     () => ({ f: 'D<sub>A</sub> ≥ d + 16 mm', s: `${P.bearingA.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
   ['bearingC', () => P.bearingC.D >= P.shaft.d + 16,
     () => ({ f: 'D<sub>C</sub> ≥ d + 16 mm', s: `${P.bearingC.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
+  ...['A', 'C'].map(k => ['brg' + k, g => bearingDesign(g)[k].ok, g => {
+    const x = bearingDesign(g)[k];
+    return { f: `C ≥ C<sub>min,${k}</sub> ,  C<sub>0</sub> ≥ C<sub>0,min,${k}</sub>`,
+             s: `${nf(x.C / 1000)} ≥ ${nf(x.Creq / 1000)} kN ,  ${nf(x.C0 / 1000)} ≥ ${nf(x.P0 / 1000)} kN` };
+  }]),
   ['rim', g => g.gear.rf - seatRadius() >= 1.2 * 2.25 * g.gear.m,
     g => ({ f: 't<sub>R</sub> ≥ 1.2 × h<sub>t</sub> ,  t<sub>R</sub> = r<sub>f</sub> − r<sub>seat</sub> ,  h<sub>t</sub> = 2.25 × m',
             s: `${nf(g.gear.rf)} − ${nf(seatRadius())} = ${nf(g.gear.rf - seatRadius())} mm ≥ 1.2 × ${nf(2.25 * g.gear.m, 2)} = ${nf(2.7 * g.gear.m, 2)} mm` })],
@@ -2180,12 +2230,83 @@ function calcSteps(g) {
         r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ` ;  N<sub>pic</sub> = ${f(a.Ny, 2)} (${a.worstY.id})`,
       });
     }
+
+    // ---- rolling bearings (Norton 7.10): loads, reliability, equivalent load, rating needed, catalogue bearing ----
+    {
+      const bd = bearingDesign(g), a = shaftAnalysis(g), A = bd.A, C = bd.C;
+      const both = fn => [A, C].map(x => fn(x, x.id === 'bearingA' ? 'A' : 'C')).join(' ;  ');
+      steps.push({
+        key: 'brgLoads',
+        f: 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
+        s: `√(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²) ,  ${f(A.Fa, 1)} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)`,
+        r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = 0 N`,
+      });
+      steps.push({
+        key: 'brgKR',
+        f: 'L<sub>P</sub> = K<sub>R</sub> × L<sub>10</sub>  (Norton 7.19, ' + t('tableWord') + ' 7-5)',
+        s: `R = ${P.given.relBear} %`,
+        r: `K<sub>R</sub> = ${f(bd.KR, 3)}`,
+      });
+      steps.push({
+        key: 'brgP',
+        f: 'F<sub>a</sub> / (V F<sub>r</sub>) > e  ⇒  P = X V F<sub>r</sub> + Y F<sub>a</sub> ,  X = 0.56 ;  ' + t('elseWord') + '  P = V F<sub>r</sub>  (V = 1 ,  Fig. 7-24)',
+        s: both((x, k) => `${k}: F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
+          + (x.eq.thrust ? ` > e → X = 0.56 ,  Y = ${f(x.eq.Y, 2)}` : ' ≤ e → X = 1 ,  Y = 0')),
+        r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
+      });
+      steps.push({
+        key: 'brgC',
+        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/3</sup>  (' + t('ballWord') + ', Norton 7.20c) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, 0.6 F<sub>r</sub> + 0.5 F<sub>a</sub>)',
+        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>1/3</sup> ,  max(${f(x.Fr, 1)}, 0.6 × ${f(x.Fr, 1)} + 0.5 × ${f(x.Fa, 1)})`),
+        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  C<sub>0,min</sub> = ${f(x.P0 / 1000, 2)} kN`)
+          + (A.Fa > 0 ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+      });
+      steps.push({
+        key: 'brgLife',
+        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>3</sup>  (Norton 7.20c)',
+        s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>3</sup>`),
+        r: both((x, k) => `L<sub>${k}</sub> = ${f(x.life, 0)} × 10<sup>6</sup> rev = ${f(x.lifeH, 0)} h`),
+      });
+    }
   }
 
   return steps;
 }
 
+// Keep the reader where they are: before the list is rebuilt, note the first step (or check) at the top of the
+// view and how far down it sits; after, scroll so that same step is back in the same place, whatever changed
+// above it (values, fixed variables, theme, language).
+function anchorOf() {
+  const list = $('#calcList');
+  if (!list || !list.offsetParent) return null;                 // the tab is hidden
+  const box = $('#tabCalc');
+  const scroller = box.scrollHeight > box.clientHeight + 1 ? box : null;   // the panel, or the page on narrow screens
+  const top = scroller ? scroller.getBoundingClientRect().top : 0;
+  const el = [...list.querySelectorAll('[data-anchor], .calc-step[id], .calc-heading')]
+    .find(e => e.getBoundingClientRect().bottom > top + 1);
+  if (!el) return null;
+  return { key: el.dataset.anchor || el.id || el.textContent, top: el.getBoundingClientRect().top };
+}
+function restoreAnchor(a) {
+  if (!a) return;
+  const list = $('#calcList');
+  const el = [...list.querySelectorAll('[data-anchor], .calc-step[id], .calc-heading')]
+    .find(e => (e.dataset.anchor || e.id || e.textContent) === a.key);
+  if (!el) return;
+  const dy = el.getBoundingClientRect().top - a.top;
+  if (Math.abs(dy) < 0.5) return;
+  const box = $('#tabCalc'), before = box.scrollTop;
+  box.scrollTop += dy;
+  if (box.scrollTop === before) window.scrollBy(0, dy);       // the page scrolls, not the panel
+}
+
 function updateCalc(g) {
+  const anchor = anchorOf();
+  renderCalc(g);
+  restoreAnchor(anchor);
+}
+
+function renderCalc(g) {
   resetLatex();
   const steps = calcSteps(g);
   readSymDefs(anyLocked() ? steps : []);
@@ -2201,7 +2322,7 @@ function updateCalc(g) {
     const why = T[vk] ? t(vk) : '';
     latexOf['step-' + k] = toLatex(st.f) + (st.s ? ' = ' + toLatex(st.s) : '') + ' \\;\\Rightarrow\\; ' + toLatex(st.r);
     return `
-    <div class="calc-step" id="step-${k}">
+    <div class="calc-step" id="step-${k}" data-anchor="${tk}">
       <div class="num">${k + 1}</div>
       <h3>${t(tk)}</h3>
       ${copyButton('step-' + k)}
@@ -2604,6 +2725,31 @@ function draw2D(g) {
     // the unit only where there is room for it, so close stations do not run their labels together
     const len = (stations[i + 1] - stations[i]).toFixed(0);
     text(xb - xa > 58 ? len + ' mm' : len, (xa + xb) / 2, yd + 13, xb - xa > 30 ? 11.5 : 10, COLORS.dim);
+  }
+
+  // diameter of each zone of the shaft, as a vertical dimension across it, where the zone is thick enough and
+  // has a stretch free of the parts mounted on it (bearings, gear, pulley) to draw it in
+  if (visible.shaft) {
+    const covered = [];
+    if (visible.bearingA) covered.push([g.xA - g.bA.w / 2, g.xA + g.bA.w / 2]);
+    if (visible.bearingC) covered.push([g.xC - g.bC.w / 2, g.xC + g.bC.w / 2]);
+    if (visible.gear) covered.push([g.xB - g.gear.w / 2, g.xB + g.gear.w / 2]);
+    if (visible.pulley) covered.push([g.pulley.x - g.pulley.w / 2 - (g.pulley.hubLen || 0), g.pulley.x + g.pulley.w / 2 + (g.pulley.hubLen || 0)]);
+    g.zones.forEach(([za, zb, r]) => {
+      const hpx = 2 * r * s;
+      if (hpx < 24) return;   // room for the two arrow heads
+      // the widest stretch of this zone that no part covers
+      let free = [[za, zb]];
+      covered.forEach(([ca, cb]) => {
+        free = free.flatMap(([fa, fb]) => (cb <= fa || ca >= fb ? [[fa, fb]] : [[fa, ca], [cb, fb]].filter(q => q[1] - q[0] > 0.5)));
+      });
+      const best = free.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0];
+      if (!best || (best[1] - best[0]) * s < 34) return;
+      const x = X((best[0] + best[1]) / 2) - 8, yt = cy - r * s, yb = cy + r * s;
+      arrow(x, cy, x, yt, COLORS.dim, 1);
+      arrow(x, cy, x, yb, COLORS.dim, 1);
+      text('Ø' + (2 * r).toFixed(0), x + 16, cy - r * s / 2, 11, COLORS.dim);
+    });
   }
 
   // gear forces
@@ -3224,12 +3370,12 @@ async function init3D(onSelect) {
 
   const g0 = derive();
   if (visible.vbelt) {
-    // stand back and to the side so the whole belt drive is in view
+    // stand back, up and to the front left (the bearing A end), so the whole belt drive is in view
     const dist = Math.max(g0.len, g0.Rmax * 2, g0.vbelt.C + g0.vbelt.R2 + g0.pulley.R) * 1.25;
-    camera.position.set((g0.x0 + g0.x1) / 2 + dist * 0.85, dist * 0.42, g0.vbelt.C / 2 + dist * 0.75);
+    camera.position.set((g0.x0 + g0.x1) / 2 - dist * 0.85, dist * 0.42, g0.vbelt.C / 2 + dist * 0.75);
   } else {
     const dist = Math.max(g0.len, g0.Rmax * 2) * 1.9;
-    camera.position.set((g0.x0 + g0.x1) / 2 + dist * 0.3, dist * 0.32, dist * 0.95);
+    camera.position.set((g0.x0 + g0.x1) / 2 - dist * 0.3, dist * 0.32, dist * 0.95);
   }
   resize();
   rebuild(g0);
@@ -3705,7 +3851,7 @@ function applyPanels() {
 let bandTimer = 0;
 function scheduleBands() {
   clearTimeout(bandTimer);
-  bandTimer = setTimeout(() => { updateBands(); annotateCalc(); }, 140);   // ranges first: the steps list them
+  bandTimer = setTimeout(() => { const a = anchorOf(); updateBands(); annotateCalc(); restoreAnchor(a); }, 140);   // ranges first: the steps list them
 }
 
 let pending = false;
