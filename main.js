@@ -322,9 +322,13 @@ const T = {
   'elseWord':    ['otherwise', 'si no', 'si no'],
   'ballWord':    ['ball bearings', 'rodamientos de bolas', 'rodaments de boles'],
   'p.bearingA.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],
-  'p.bearingA.C0': ['Static load rating C<sub>0</sub> (kN)', 'Capacidad de carga estática C<sub>0</sub> (kN)', 'Capacitat de càrrega estàtica C<sub>0</sub> (kN)'],
+  'p.bearingA.C0': ['Static load rating C₀ (kN)', 'Capacidad de carga estática C₀ (kN)', 'Capacitat de càrrega estàtica C₀ (kN)'],
+  'p.bearingA.rows': ['Rows of balls', 'Hileras de bolas', 'Fileres de boles'],
+  'p.bearingC.rows': ['Rows of balls', 'Hileras de bolas', 'Fileres de boles'],
+  'opt.singleRow': ['Single row', 'Una hilera', 'Una filera'],
+  'opt.doubleRow': ['Double row', 'Dos hileras', 'Dues fileres'],
   'p.bearingC.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],
-  'p.bearingC.C0': ['Static load rating C<sub>0</sub> (kN)', 'Capacidad de carga estática C<sub>0</sub> (kN)', 'Capacitat de càrrega estàtica C<sub>0</sub> (kN)'],
+  'p.bearingC.C0': ['Static load rating C₀ (kN)', 'Capacidad de carga estática C₀ (kN)', 'Capacitat de càrrega estàtica C₀ (kN)'],
   'k.brgA':      ['Bearing A ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento A alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament A arriben als mínims (vida i càrrega estàtica)'],
   'k.brgC':      ['Bearing C ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento C alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament C arriben als mínims (vida i càrrega estàtica)'],
   'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the cube of the load (Norton 7.20), so the bearing needs C at least P (L / K<sub>R</sub>)<sup>1/3</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con el cubo de la carga (Norton 7.20), así que el rodamiento necesita C de al menos P (L / K<sub>R</sub>)<sup>1/3</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb el cub de la càrrega (Norton 7.20), així que el rodament necessita C d'almenys P (L / K<sub>R</sub>)<sup>1/3</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
@@ -528,6 +532,8 @@ const SCHEMA = [
     // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
     { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
+    // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
+    { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -555,6 +561,8 @@ const SCHEMA = [
     // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
     { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
+    // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
+    { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.
@@ -2253,7 +2261,7 @@ function calcSteps(g) {
       steps.push({
         key: 'brgP',
         f: 'F<sub>a</sub> / (V F<sub>r</sub>) > e  ⇒  P = X V F<sub>r</sub> + Y F<sub>a</sub> ,  X = 0.56 ;  ' + t('elseWord') + '  P = V F<sub>r</sub>  (V = 1 ,  Fig. 7-24)',
-        s: both((x, k) => `${k}: F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
+        s: both((x, k) => `${k} (${t(P[x.id].rows === 1 ? 'opt.doubleRow' : 'opt.singleRow').toLowerCase()}): F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
           + (x.eq.thrust ? ` > e → X = 0.56 ,  Y = ${f(x.eq.Y, 2)}` : ' ≤ e → X = 1 ,  Y = 0')),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
         // the rows of F_a / C0 of bearing A: the one it falls on, or the two it is interpolated between
@@ -2261,8 +2269,21 @@ function calcSteps(g) {
           const T = EQ.BEARING_XY, r = A.eq.ratio;
           let rows = r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]] : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r));
           rows = rows.map(q => String(q[0]));
-          // V and X are one value for the whole block (the 1 and 0.56 between the arrows): mark that value, on its own row
-          return A.Fa > 0 ? [{ row: 'block', col: 'V', colOnly: true }, ...rows.flatMap(q => [{ row: q, col: 'e' }, ...(A.eq.thrust ? [{ row: q, col: 'Y' }] : [])]), ...(A.eq.thrust ? [{ row: 'block', col: 'X', colOnly: true }] : [])] : [];
+          if (!(A.Fa > 0)) return [];
+          // the column group: one row of balls (only F_a/VF_r > e is tabulated; at or below e, X = 1 and Y = 0),
+          // or two rows, in their F_a/VF_r <= e or > e columns. V, X and the 0 of Y are one value for the whole
+          // block (between the arrows): that value is marked, on its own row
+          const dbl = P.bearingA.rows === 1, block = col => ({ row: 'block', col, colOnly: true });
+          const picks = [block('V'), ...rows.map(q => ({ row: q, col: 'e' }))];
+          if (!dbl) {
+            picks.push({ group: 'single' });
+            if (A.eq.thrust) picks.push({ group: 'singleGt' }, block('X'), ...rows.map(q => ({ row: q, col: 'Y' })));
+          } else if (A.eq.thrust) {
+            picks.push({ group: 'double' }, { group: 'doubleGt' }, block('X2gt'), ...rows.map(q => ({ row: q, col: 'Y2gt' })));
+          } else {
+            picks.push({ group: 'double' }, { group: 'doubleLe' }, block('X2le'), block('Y2le'));
+          }
+          return picks;
         })(), 'A: e = ' + f(A.eq.e, 2) + (A.eq.thrust ? ' ,  Y = ' + f(A.eq.Y, 2) : '')),
       });
       steps.push({
