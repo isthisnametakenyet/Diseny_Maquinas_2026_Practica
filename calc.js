@@ -67,11 +67,15 @@ function calcSteps(g) {
     });
 
     const mn = EQ.normalModule(gr.m, psi), mStd = EQ.nextStandardModule(mn);
+    // the same tooth size in the US system: diametral pitch p_d = 25.4 / m_n, and the standard one (T08 p. 23)
+    const pdS = EQ.standardDiametralPitch(mn);
     steps.push({
-      f: 'm<sub>n</sub> = m<sub>t</sub> × cos β',
-      s: `${f(gr.m, 2)} mm × cos ${betaDeg}° = ${f(mn, 2)} mm`,
-      r: mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`,
-      fig: fig('modules', mStd ? [{ row: mStd, col: 'm' }] : [], 'm = ' + mStd + ' mm'),
+      f: 'm<sub>n</sub> = m<sub>t</sub> × cos β ,  p<sub>d</sub> = 25.4 / m<sub>n</sub>',
+      s: `${f(gr.m, 2)} mm × cos ${betaDeg}° = ${f(mn, 2)} mm ,  25.4 / ${f(mn, 2)} = ${f(pdS.pd, 2)} in<sup>−1</sup>`,
+      r: (mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`)
+        + (pdS.std != null ? ` ,  p<sub>d</sub> = ${f(pdS.pd, 2)} → ${pdS.std} in<sup>−1</sup> (m = ${f(25.4 / pdS.std, 2)} mm)` : ''),
+      fig: fig('modules', mStd ? [{ row: mStd, col: 'm' }] : [], 'm = ' + mStd + ' mm')
+        + fig('diametralPitches', pdS.std != null ? [{ row: pdS.row, col: pdS.column }] : [], pdS.std != null ? 'pd = ' + pdS.std : ''),
     });
 
     const Ka = EQ.applicationFactor('uniform', 'moderateShock');
@@ -99,11 +103,16 @@ function calcSteps(g) {
       fig: fig('Kv', [{ x: Vt * 196.85, y: Kv }], `Vt = ${f(Vt, 2)} m/s → Kv = ${f(Kv, 2)}`),
     });
 
-    const J = EQ.geometryFactorJ('helical25psi20tip', pn.z, gr.z);
+    // the J table that matches the pressure angle φ and helix angle ψ of gear B (the closest one when no
+    // table has exactly those angles)
+    const jt = EQ.jTableFor(P.gear.phi, P.gear.beta);
+    const J = EQ.geometryFactorJ(jt.key, pn.z, gr.z);
     steps.push({
-      f: fill(J ? 'jSel' : 'jNone', { np: pn.z, ng: gr.z, npu: J && J.NpUsed, ngu: J && J.NgUsed }),
+      f: fill('jTable', { t: jt.name, phi: jt.phi, psi: jt.psi, near: jt.exact ? '' : t('jNear') }) + ' ;  '
+        + fill(J ? 'jSel' : 'jNone', { np: pn.z, ng: gr.z, npu: J && J.NpUsed, ngu: J && J.NgUsed }),
+      sym: { φ: 'gear.phi', ψ: 'gear.beta' },
       r: J ? `J<sub>p</sub> = ${f(J.pinion, 2)} ,  J<sub>g</sub> = ${f(J.gear, 2)}` : t('jNoneR'),
-      fig: fig('helical25psi20tip',
+      fig: fig(jt.key,
         J ? [{ row: J.NgUsed, col: J.NpUsed + 'P' }, { row: J.NgUsed, col: J.NpUsed + 'G' }] : [],
         J ? `Jp = ${f(J.pinion, 2)}   Jg = ${f(J.gear, 2)}` : ''),
     });
@@ -128,7 +137,7 @@ function calcSteps(g) {
     {
       const IN = 25.4, LBF = 4.4482, HP = 745.7;
       const dD = P.pulley.D / IN, d2 = P.vbelt.D2 / IN;            // pitch diameters [in]
-      const big = Math.max(dD, d2), small = Math.min(dD, d2);
+      let big = Math.max(dD, d2), small = Math.min(dD, d2);
       const Ks = P.vbelt.Ks, Pnom = POWER_W / HP, Nd = P.vbelt.Nd, Pd = EQ.designPower(Pnom, Ks, Nd);
 
       const ksCol = P.vbelt.source === 1 ? 'highTorque' : 'normalTorque';
@@ -147,15 +156,35 @@ function calcSteps(g) {
       const auto = names.find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
       const sec = P.vbelt.section >= 1 ? names[P.vbelt.section - 1] : auto;
       const S = EQ.V_BELT_SECTIONS[sec];
+      // d and D, the smaller and the larger pulley of the belt formulas. With a diameter chosen from the
+      // rated-power table, d is that diameter and D keeps the ratio of the two pulleys (D = d × larger / smaller);
+      // otherwise they are the two pulleys themselves. Defined here, so later steps link d and D to this one.
+      const rowsS = EQ.V_BELT_POWER[sec], dTabOn = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsS.length;
+      const bigKey = dD >= d2 ? 'D_D' : 'D_2', smallKey = dD >= d2 ? 'D_2' : 'D_D';
+      const sub2 = k => k.replace(/_(\w+)/, '<sub>$1</sub>');
+      let dDef;
+      if (dTabOn) {
+        const ratio = big / small;
+        small = rowsS[P.vbelt.dTab - 1][0];
+        big = small * ratio;
+        dDef = { f: `d = d<sub>tab</sub> ,  D = d × ${sub2(bigKey)} / ${sub2(smallKey)}`,
+                 s: `d = ${f(small, 2)} in ,  D = ${f(small, 2)} × ${f(Math.max(dD, d2), 2)} / ${f(Math.min(dD, d2), 2)}` };
+      } else {
+        dDef = { f: `d = ${sub2(smallKey)} ,  D = ${sub2(bigKey)}`,
+                 s: `d = ${f(small, 2)} in ,  D = ${f(big, 2)} in` };
+      }
       steps.push({
-        f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }),
-        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm)`,
+        f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }) + ' ;  ' + dDef.f,
+        s: dDef.s,
+        sym: { d_tab: 'vbelt.dTab', D_D: 'pulley.D', D_2: 'vbelt.D2' },
+        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm) ;  d = ${f(small, 2)} in ,  D = ${f(big, 2)} in`,
         fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }], t('c.vbeltSection') + ' ' + sec),
       });
 
       const V = EQ.beltSpeedFtPerMin(dD, SPEED_RPM);
       steps.push({
-        f: 'V = π × d × n / 12',
+        f: 'V = π × D<sub>D</sub> × n / 12',
+        sym: { D_D: 'pulley.D' },
         s: `π × ${f(dD, 2)} in × ${SPEED_RPM} rpm / 12`,
         r: `V = ${f(V, 0)} ft/min  (${f(V * 0.00508, 2)} m/s)`,
       });
@@ -167,6 +196,7 @@ function calcSteps(g) {
       const Lp = EQ.vBeltPitchLength(sec, Lin);
       steps.push({
         f: 'L<sub>p</sub> = 2C + π (D + d) / 2 + (D − d)² / (4C)',
+        sym: { C: 'vbelt.C' },
         s: `2 × ${f(Cwant, 2)} + π (${f(big, 2)} + ${f(small, 2)}) / 2 + (${f(big, 2)} − ${f(small, 2)})² / (4 × ${f(Cwant, 2)}) = ${f(LpWant, 1)} in`,
         r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
         fig: fig('vbeltLengths', [{ row: sec }], sec + Lin),
@@ -174,15 +204,15 @@ function calcSteps(g) {
 
       const C = EQ.vBeltCenterDistance(Lp, big, small);
       steps.push({
-        f: 'C = 0.25 { [L<sub>p</sub> − π/2 (D + d)] + √( [L<sub>p</sub> − π/2 (D + d)]² − 2 (D − d)² ) }',
+        f: 'C<sub>r</sub> = 0.25 { [L<sub>p</sub> − π/2 (D + d)] + √( [L<sub>p</sub> − π/2 (D + d)]² − 2 (D − d)² ) }',
         s: `L<sub>p</sub> = ${f(Lp, 1)} in ,  D = ${f(big, 2)} in ,  d = ${f(small, 2)} in`,
-        r: `C = ${f(C, 2)} in = ${f(C * IN, 0)} mm`,
+        r: `C<sub>r</sub> = ${f(C, 2)} in = ${f(C * IN, 0)} mm  (${t('cWanted')} ${P.vbelt.C} mm)`,
       });
 
       // rated power: mark the cells the interpolation uses
       const rowsP = EQ.V_BELT_POWER[sec].map(r => r[0]);
       // the table row chosen with the pulley, or the smaller pulley's own diameter
-      const dT = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length ? rowsP[P.vbelt.dTab - 1] : small;
+      const dT = small;   // d of the section step: the table diameter when one is chosen
       const Ptab = EQ.vBeltTabulatedPower(sec, dT, V);
       const lo = rowsP.filter(x => x <= dT).pop(), hi = rowsP.find(x => x > dT);
       const vc = Math.min(5000, Math.max(1000, V)), s0 = Math.floor(vc / 1000) * 1000, s1 = Math.min(5000, s0 + 1000);
@@ -197,8 +227,30 @@ function calcSteps(g) {
           });
         });
       }
+      // the linear interpolation, written out: first along the speed in each diameter row used, then
+      // between the two rows (none where V or d falls right on a table value or past its last one)
+      const work = [];
+      if (Ptab != null) {
+        const cellAt = (dia, sp) => EQ.V_BELT_POWER[sec].find(r => r[0] === dia)[EQ.V_BELT_POWER_SPEEDS.indexOf(sp) + 1];
+        const lin = (y, x0, x1, p0, p1, x, v, n) =>
+          `${y} = ${f(p0, 3)} + (${f(x, n)} − ${f(x0, n)}) / (${f(x1, n)} − ${f(x0, n)}) × (${f(p1, 3)} − ${f(p0, 3)}) = ${f(v, 3)}`;
+        const atRow = dia => {
+          const v = EQ.vBeltTabulatedPower(sec, dia, V), p0 = cellAt(dia, s0), p1 = cellAt(dia, s1);
+          if (s1 > s0 && vc > s0 && p0 != null && p1 != null) {
+            work.push(lin(`P(${f(dia, 1)} in)`, s0, s1, p0, p1, vc, v, 0));
+          }
+          return v;
+        };
+        const vLo = atRow(lo);
+        if (hi != null && dT > lo) {
+          const vHi = atRow(hi);
+          work.push(lin('P<sub>tab</sub>', lo, hi, vLo, vHi, dT, Ptab, 2));
+        }
+      }
       steps.push({
-        f: fill('ptSel', { s: sec, d: f(dT, 2), V: f(V, 0) }),
+        f: fill('ptSel', { s: sec, d: f(dT, 2), V: f(V, 0) })
+          + (work.length ? ' :  P<sub>tab</sub> = P<sub>1</sub> + (x − x<sub>1</sub>) / (x<sub>2</sub> − x<sub>1</sub>) × (P<sub>2</sub> − P<sub>1</sub>)' : ''),
+        s: work.length ? work.join(' ;  ') : '',
         r: Ptab != null ? `P<sub>tab</sub> = ${f(Ptab, 2)} hp` : `P<sub>tab</sub>: ${t('ptNone')}`,
         fig: fig('vbeltPower', Ptab != null ? pPicks : [], Ptab != null ? 'Ptab = ' + f(Ptab, 2) + ' hp' : ''),
       });
@@ -206,7 +258,7 @@ function calcSteps(g) {
       const ratio = (big - small) / C, K1 = EQ.vBeltAngleFactor(big, small, C);
       const r0 = Math.min(1.5, Math.floor(ratio * 10 + 1e-9) / 10), r1 = Math.min(1.5, r0 + 0.1);
       steps.push({
-        f: '(D − d) / C',
+        f: '(D − d) / C<sub>r</sub>',
         s: `(${f(big, 2)} − ${f(small, 2)}) / ${f(C, 2)} = ${f(ratio, 3)}`,
         r: `K<sub>1</sub> = ${f(K1, 3)}`,
         fig: fig('vbeltK1', [{ row: r0.toFixed(1), col: 'VV' }].concat(ratio > r0 + 1e-6 && r1 > r0 ? [{ row: r1.toFixed(1), col: 'VV' }] : []), 'K1 = ' + f(K1, 3)),

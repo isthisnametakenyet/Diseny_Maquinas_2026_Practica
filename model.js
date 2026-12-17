@@ -106,20 +106,25 @@ export function pulleyProfile(pl) {
 export function vbeltDesign() {
   const IN = 25.4, HP = 745.7;
   const dD = P.pulley.D / IN, d2 = P.vbelt.D2 / IN;
-  const big = Math.max(dD, d2), small = Math.min(dD, d2);
+  let big = Math.max(dD, d2), small = Math.min(dD, d2);
   const Pd = P.drive.kW * 1000 / HP * P.vbelt.Ks * P.vbelt.Nd;
   // the section chosen in the V-belt card, or (Automatic) the smallest one whose power range covers Pd
   const auto = ['A', 'B', 'C', 'D', 'E'].find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
   const sec = P.vbelt.section >= 1 ? ['A', 'B', 'C', 'D', 'E'][P.vbelt.section - 1] : auto;
   const S = EQ.V_BELT_SECTIONS[sec];
+  // a diameter chosen from the rated-power table becomes d; D keeps the ratio of the two pulleys
+  const rowsP = EQ.V_BELT_POWER[sec];
+  if (P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length) {
+    const ratio = big / small;
+    small = rowsP[P.vbelt.dTab - 1][0];
+    big = small * ratio;
+  }
   const V = EQ.beltSpeedFtPerMin(dD, P.drive.n);
   const sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
   const want = EQ.vBeltPitchLengthFromCenterDistance(P.vbelt.C / IN, big, small) - EQ.V_BELT_LENGTH_ADD[sec];
   const Lin = sizes.find(x => x >= want) || sizes[sizes.length - 1];
   const C = EQ.vBeltCenterDistance(EQ.vBeltPitchLength(sec, Lin), big, small);
-  const rowsP = EQ.V_BELT_POWER[sec];
-  const dTab = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length ? rowsP[P.vbelt.dTab - 1][0] : small;
-  const Ptab = EQ.vBeltTabulatedPower(sec, dTab, V);
+  const Ptab = EQ.vBeltTabulatedPower(sec, small, V);
   let Nb = null;
   if (Ptab != null) {
     const Pa = EQ.vBeltAllowablePower(EQ.vBeltAngleFactor(big, small, C), EQ.vBeltLengthFactor(sec, Lin), Ptab);

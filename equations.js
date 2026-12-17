@@ -267,8 +267,45 @@
       55:  { 55: [0.51, 0.51], 135: [0.53, 0.56] },
       135: { 135: [0.57, 0.57] },
     },
-    // Table 9-5 (T9-14): helical, φ = 25°, ψ = 20°, tip loading.
-    // NOTE: the slide prints 0.69 for pinion 21 / gear 26 (pinion value); the neighbours suggest 0.59.
+    // Table 9-1 (Norton): helical, φ = 20°, ψ = 10°, tip loading.
+    helical20psi10tip: {
+      21:  { 21: [0.46, 0.46], 26: [0.47, 0.49], 35: [0.48, 0.52], 55: [0.49, 0.55], 135: [0.50, 0.60] },
+      26:  { 26: [0.49, 0.49], 35: [0.50, 0.53], 55: [0.52, 0.56], 135: [0.53, 0.61] },
+      35:  { 35: [0.54, 0.54], 55: [0.55, 0.57], 135: [0.57, 0.62] },
+      55:  { 55: [0.59, 0.59], 135: [0.60, 0.63] },
+      135: { 135: [0.65, 0.65] },
+    },
+    // Table 9-2 (Norton): helical, φ = 20°, ψ = 20°, tip loading.
+    helical20psi20tip: {
+      17:  { 17: [0.44, 0.44], 21: [0.45, 0.46], 26: [0.45, 0.49], 35: [0.46, 0.51], 55: [0.47, 0.54], 135: [0.48, 0.58] },
+      21:  { 21: [0.47, 0.47], 26: [0.48, 0.49], 35: [0.49, 0.52], 55: [0.50, 0.55], 135: [0.51, 0.59] },
+      26:  { 26: [0.50, 0.50], 35: [0.51, 0.53], 55: [0.52, 0.56], 135: [0.54, 0.60] },
+      35:  { 35: [0.54, 0.54], 55: [0.55, 0.57], 135: [0.57, 0.61] },
+      55:  { 55: [0.58, 0.58], 135: [0.60, 0.62] },
+      135: { 135: [0.64, 0.64] },
+    },
+    // Table 9-3 (Norton): helical, φ = 20°, ψ = 30°, tip loading.
+    helical20psi30tip: {
+      14:  { 14: [0.39, 0.39], 17: [0.39, 0.41], 21: [0.40, 0.43], 26: [0.41, 0.44], 35: [0.41, 0.46], 55: [0.42, 0.49], 135: [0.43, 0.51] },
+      17:  { 17: [0.41, 0.41], 21: [0.42, 0.43], 26: [0.43, 0.45], 35: [0.43, 0.47], 55: [0.44, 0.49], 135: [0.45, 0.52] },
+      21:  { 21: [0.44, 0.44], 26: [0.45, 0.46], 35: [0.45, 0.48], 55: [0.46, 0.50], 135: [0.47, 0.53] },
+      26:  { 26: [0.46, 0.46], 35: [0.47, 0.48], 55: [0.48, 0.50], 135: [0.49, 0.53] },
+      35:  { 35: [0.49, 0.49], 55: [0.50, 0.51], 135: [0.51, 0.54] },
+      55:  { 55: [0.52, 0.52], 135: [0.53, 0.55] },
+      135: { 135: [0.56, 0.56] },
+    },
+    // Table 9-4 (Norton): helical, φ = 25°, ψ = 10°, tip loading.
+    helical25psi10tip: {
+      14:  { 14: [0.47, 0.47], 17: [0.48, 0.51], 21: [0.48, 0.55], 26: [0.49, 0.58], 35: [0.50, 0.61], 55: [0.51, 0.65], 135: [0.52, 0.70] },
+      17:  { 17: [0.52, 0.52], 21: [0.52, 0.55], 26: [0.53, 0.58], 35: [0.54, 0.62], 55: [0.55, 0.66], 135: [0.56, 0.71] },
+      21:  { 21: [0.56, 0.56], 26: [0.57, 0.59], 35: [0.57, 0.63], 55: [0.58, 0.67], 135: [0.60, 0.72] },
+      26:  { 26: [0.60, 0.60], 35: [0.61, 0.64], 55: [0.62, 0.68], 135: [0.63, 0.73] },
+      35:  { 35: [0.64, 0.64], 55: [0.65, 0.69], 135: [0.67, 0.74] },
+      55:  { 55: [0.70, 0.70], 135: [0.71, 0.75] },
+      135: { 135: [0.76, 0.76] },
+    },
+    // Table 9-5 (Norton): helical, φ = 25°, ψ = 20°, tip loading.
+    // NOTE: the table prints 0.69 for pinion 21 / gear 26 (pinion value); the neighbours suggest 0.59.
     helical25psi20tip: {
       12:  { 12: [0.47, 0.47], 14: [0.47, 0.50], 17: [0.48, 0.53], 21: [0.48, 0.56], 26: [0.49, 0.59], 35: [0.49, 0.62], 55: [0.50, 0.66], 135: [0.51, 0.70] },
       14:  { 14: [0.50, 0.50], 17: [0.51, 0.54], 21: [0.51, 0.57], 26: [0.52, 0.60], 35: [0.53, 0.63], 55: [0.53, 0.67], 135: [0.54, 0.71] },
@@ -279,6 +316,30 @@
       55:  { 55: [0.71, 0.71], 135: [0.72, 0.75] },
       135: { 135: [0.76, 0.76] },
     },
+    // Table 9-6 (Norton): helical, φ = 25°, ψ = 30°, tip loading.
+    helical25psi30tip: {
+      12:  { 12: [0.46, 0.46], 14: [0.47, 0.49], 17: [0.47, 0.51], 21: [0.48, 0.54], 26: [0.48, 0.56], 35: [0.49, 0.58], 55: [0.49, 0.61], 135: [0.50, 0.64] },
+      14:  { 14: [0.49, 0.49], 17: [0.50, 0.52], 21: [0.50, 0.54], 26: [0.51, 0.56], 35: [0.51, 0.59], 55: [0.52, 0.61], 135: [0.53, 0.64] },
+      17:  { 17: [0.52, 0.52], 21: [0.53, 0.55], 26: [0.53, 0.57], 35: [0.54, 0.59], 55: [0.54, 0.62], 135: [0.55, 0.65] },
+      21:  { 21: [0.55, 0.55], 26: [0.56, 0.57], 35: [0.56, 0.60], 55: [0.57, 0.62], 135: [0.58, 0.66] },
+      26:  { 26: [0.58, 0.58], 35: [0.58, 0.60], 55: [0.59, 0.63], 135: [0.60, 0.66] },
+      35:  { 35: [0.61, 0.61], 55: [0.62, 0.64], 135: [0.62, 0.67] },
+      55:  { 55: [0.64, 0.64], 135: [0.65, 0.68] },
+      135: { 135: [0.68, 0.68] },
+    },
+  };
+  /** The helical J table (Norton 9-1 … 9-6) for a pressure angle φ and helix angle ψ [deg]: the tables give
+   *  φ = 20° or 25° and ψ = 10°, 20° or 30°, so the closest of each is used. ψ below 5° is a spur gear
+   *  (tables 8-8 and 8-12). Returns { key, name, phi, psi, exact }. */
+  EQ.HELICAL_J_NAMES = { helical20psi10tip: '9-1', helical20psi20tip: '9-2', helical20psi30tip: '9-3',
+                         helical25psi10tip: '9-4', helical25psi20tip: '9-5', helical25psi30tip: '9-6',
+                         spur20tip: '8-8', spur25tip: '8-12' };
+  EQ.jTableFor = (phiDeg, psiDeg) => {
+    const near = (v, opts) => opts.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+    const psiAbs = Math.abs(psiDeg);
+    const phi = near(phiDeg, [20, 25]), psi = psiAbs < 5 ? 0 : near(psiAbs, [10, 20, 30]);
+    const key = psi === 0 ? `spur${phi}tip` : `helical${phi}psi${psi}tip`;
+    return { key, name: EQ.HELICAL_J_NAMES[key], phi, psi, exact: phi === phiDeg && psi === psiAbs };
   };
   /** Largest tabulated tooth count ≤ N (the conservative row/column to read), or null if below the table. */
   EQ.tabulatedTeeth = N => {
@@ -569,6 +630,17 @@
   EQ.STANDARD_PD_FINE = [20, 24, 32, 48, 64, 72, 80, 96, 120];
   /** Smallest standard module ≥ m. */
   EQ.nextStandardModule = m => EQ.STANDARD_MODULES.find(s => s >= m);
+  /** Diametral pitch pd = 25.4 / m [teeth/in] (m in mm), and the standard pd to use for a module m: the
+   *  largest standard pd not above 25.4 / m, so the teeth are at least as large as asked (T08 p. 23).
+   *  Returns { pd, std, column: 'coarse' | 'fine', row } or std null when m is larger than pd = 1 allows. */
+  EQ.diametralPitch = m => 25.4 / m;
+  EQ.standardDiametralPitch = m => {
+    const pd = 25.4 / m, all = [...EQ.STANDARD_PD_COARSE.filter(x => x < 20), ...EQ.STANDARD_PD_FINE];
+    const std = all.filter(x => x <= pd + 1e-9).pop() ?? null;
+    if (std == null) return { pd, std: null };
+    const column = std < 20 ? 'coarse' : 'fine';
+    return { pd, std, column, row: (column === 'coarse' ? EQ.STANDARD_PD_COARSE : EQ.STANDARD_PD_FINE).indexOf(std) };
+  };
 
   /** Minimum full-depth pinion teeth to avoid interference with a full-depth rack (T8-27). */
   EQ.MIN_TEETH_VS_RACK = { 14.5: 32, 20: 18, 25: 12 };
