@@ -420,6 +420,14 @@ function calcSteps(g) {
         f: 'S<sub>e</sub> = k<sub>a</sub> × k<sub>b</sub> × k<sub>e</sub> × S′<sub>e</sub> ,  S′<sub>e</sub> = 0.5 × S<sub>ut</sub> ,  k<sub>a</sub> = 4.51 × S<sub>ut</sub><sup>−0.265</sup> ,  k<sub>b</sub> = 1.24 × d<sup>−0.107</sup>',
         s: `S′<sub>e</sub> = ${f(EQ.enduranceLimitSteel(sh.Sut), 1)} MPa ,  k<sub>a</sub> = ${f(sB.ka, 3)} ,  k<sub>e</sub> = ${f(sB.ke, 3)} ,  k<sub>b</sub> = ` + eachD(x => `${f(x.kb, 3)} (d = ${f(x.d, 0)} mm)`),
         r: eachD(x => `S<sub>e</sub> = ${f(x.Se, 1)} MPa (d = ${f(x.d, 0)} mm)`),
+        // k_a from Table 4-3 (machined), k_e from Table 4-4 (the shaft reliability; between its rows it is interpolated)
+        fig: fig('surfaceFactor', [{ row: 'machined', col: 'A' }, { row: 'machined', col: 'b' }], 'k_a = ' + f(sB.ka, 3))
+          + fig('reliabilityFactor', (() => {
+            const R = P.given.relShaft, rows = [50, 90, 95, 99, 99.9, 99.99];
+            if (rows.includes(R)) return [{ row: R, col: 'C' }];
+            const hi = rows.find(x => x > R), lo = [...rows].reverse().find(x => x < R);
+            return [lo, hi].filter(x => x != null).map(x => ({ row: x, col: 'C' }));
+          })(), 'k_e = ' + f(sB.ke, 3)),
       });
       steps.push({
         key: 'shStress',
@@ -465,6 +473,7 @@ function calcSteps(g) {
         f: 'L<sub>P</sub> = K<sub>R</sub> × L<sub>10</sub>  (Norton 7.19, ' + t('tableWord') + ' 7-5)',
         s: `R = ${P.given.relBear} %`,
         r: `K<sub>R</sub> = ${f(bd.KR, 3)}`,
+        fig: fig('bearingKR', EQ.BEARING_KR_TABLE[P.given.relBear] != null ? [{ row: P.given.relBear, col: 'KR' }] : [], 'K_R = ' + f(bd.KR, 3)),
       });
       steps.push({
         key: 'brgP',
@@ -472,6 +481,13 @@ function calcSteps(g) {
         s: both((x, k) => `${k}: F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
           + (x.eq.thrust ? ` > e → X = 0.56 ,  Y = ${f(x.eq.Y, 2)}` : ' ≤ e → X = 1 ,  Y = 0')),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
+        // the rows of F_a / C0 of bearing A: the one it falls on, or the two it is interpolated between
+        fig: fig('bearingXY', (() => {
+          const T = EQ.BEARING_XY, r = A.eq.ratio;
+          let rows = r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]] : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r));
+          rows = rows.map(q => String(q[0]));
+          return A.Fa > 0 ? [{ row: rows[0], col: 'V' }, ...rows.flatMap(q => [{ row: q, col: 'e' }, ...(A.eq.thrust ? [{ row: q, col: 'Y' }] : [])]), ...(A.eq.thrust ? [{ row: rows[0], col: 'X' }] : [])] : [];
+        })(), 'A: e = ' + f(A.eq.e, 2) + (A.eq.thrust ? ' ,  Y = ' + f(A.eq.Y, 2) : '')),
       });
       steps.push({
         key: 'brgC',

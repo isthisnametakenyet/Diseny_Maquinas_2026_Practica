@@ -38,6 +38,32 @@
   });
 
   const TABLES = {
+    // Marin factors of the endurance limit, cut from Norton (4th ed., pp. 263 and 265)
+    surfaceFactor: {
+      src: 'tables/table-4-3-surface-factor-norton.png', title: 'Coeficientes del factor de superficie, Norton tabla 4-3', w: 1012, h: 437,
+      rows: { ground: 266, machined: 312, hotRolled: 357, forged: 403 },
+      cols: { A: 334, b: 530 }, maxW: 700,
+      rowLabel: { x: 125, w: 230 }, colHead: { y: 198, h: 30, w: 30 }, cell: { w: 80, h: 30 },
+    },
+    reliabilityFactor: {
+      src: 'tables/table-4-4-reliability-factor-norton.png', title: 'Factores de confiabilidad, Norton tabla 4-4', w: 334, h: 559, maxW: 230,
+      rows: { 50: 258, 90: 295, 95: 332, 99: 369, 99.9: 406, 99.99: 443 },
+      cols: { C: 245 },
+      rowLabel: { x: 90, w: 64 }, colHead: { y: 205, h: 30, w: 60 }, cell: { w: 80, h: 28 },
+    },
+    // rolling bearings, cut from Norton (4th ed., pp. 521 and 525)
+    bearingKR: {
+      src: 'tables/table-7-5-bearing-KR-norton.png', title: 'Factores de confiabilidad K_R, Norton tabla 7-5', w: 318, h: 568, maxW: 230,
+      rows: { 50: 313, 90: 341, 95: 380, 96: 411, 97: 441, 98: 472, 99: 503 },
+      cols: { P: 62, R: 147, KR: 245 },
+      rowLabel: { x: 147, w: 46 }, colHead: { y: 246, h: 30, w: 44 }, cell: { w: 64, h: 28 },
+    },
+    bearingXY: {
+      src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24', w: 1190, h: 851,
+      rows: { '0.014': 342, '0.028': 359, '0.056': 377, '0.084': 406, '0.11': 423, '0.17': 441, '0.28': 470, '0.42': 488, '0.56': 505 },
+      cols: { V: 369, X: 540, Y: 636, e: 1130 },
+      rowLabel: { x: 185, w: 62 }, colHead: { y: 193, h: 26, w: 36 }, cell: { w: 64, h: 18 },
+    },
     Ka: {
       src: 'tables/table-8-17-Ka.png', title: 'Tabla 8-17, T08 p. 44', w: 1068, h: 373,
       rows: { uniform: 184, lightShock: 251, mediumShock: 319 },
@@ -313,7 +339,7 @@
     });
 
     return `<figure class="lookup">
-      <svg viewBox="0 0 ${T.w} ${T.h}" style="max-width:${T.w}px" role="img" aria-label="${esc(T.title)}${label ? ': ' + esc(label) : ''}">
+      <svg viewBox="0 0 ${T.w} ${T.h}" style="max-width:${T.maxW || T.w}px" role="img" aria-label="${esc(T.title)}${label ? ': ' + esc(label) : ''}">
         <defs><marker id="${marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="${RED}"/></marker></defs>
         <rect width="${T.w}" height="${T.h}" fill="#ffffff"/>
