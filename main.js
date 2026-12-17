@@ -76,7 +76,7 @@ const T = {
   // parameters
   'p.drive.kW':     ['Power (kW)', 'Potencia (kW)', 'Potència (kW)'],
   'p.drive.peak': ['Peak load (motor start), × nominal torque', 'Carga de pico (arranque del motor), × par nominal', 'Càrrega de pic (arrencada del motor), × parell nominal'],
-  'p.gear.phi':     ['Transverse pressure angle (°)', 'Ángulo de presión transversal (°)', 'Angle de pressió transversal (°)'],
+  'p.gear.phi':     ['Transverse pressure angle φ (°)', 'Ángulo de presión transversal φ (°)', 'Angle de pressió transversal φ (°)'],
   'p.vbelt.ratio':  ['Belt tension ratio F1/F2', 'Relación de tensiones F1/F2', 'Relació de tensions F1/F2'],
   'p.drive.n':      ['Shaft speed (rpm)', 'Velocidad del árbol (rpm)', "Velocitat de l'arbre (rpm)"],
   'p.shaft.d':      ['Bearing journals A and C, diameter (mm)', 'Muñones de los rodamientos A y C, diámetro (mm)', 'Monyons dels rodaments A i C, diàmetre (mm)'],
@@ -95,7 +95,7 @@ const T = {
   'p.gear.d':       ['Pitch diameter (mm)', 'Diámetro primitivo (mm)', 'Diàmetre primitiu (mm)'],
   'p.gear.w':       ['Face width (mm)', 'Anchura del dentado (mm)', 'Amplada del dentat (mm)'],
   'p.gear.z':       ['Number of teeth', 'Número de dientes', 'Nombre de dents'],
-  'p.gear.beta':    ['Helix angle (°)', 'Ángulo de hélice (°)', "Angle d'hèlix (°)"],
+  'p.gear.beta':    ['Helix angle ψ (°)', 'Ángulo de hélice ψ (°)', "Angle d'hèlix ψ (°)"],
   'p.pinion.z':     ['Number of teeth (same module as B)', 'Número de dientes (mismo módulo que B)', 'Nombre de dents (mateix mòdul que B)'],
   'p.pinion.w':     ['Face width (mm)', 'Anchura del dentado (mm)', 'Amplada del dentat (mm)'],
   'p.pulley.D':     ['Outer diameter (mm)', 'Diámetro exterior (mm)', 'Diàmetre exterior (mm)'],
@@ -281,6 +281,14 @@ const T = {
   'k.bearingA': ['Bearing A outer diameter leaves room for the rings (bore + 16 mm)', 'Diámetro exterior del rodamiento A con espacio para los aros (agujero + 16 mm)', 'Diàmetre exterior del rodament A amb espai per als anells (forat + 16 mm)'],
   'k.bearingC': ['Bearing C outer diameter leaves room for the rings (bore + 16 mm)', 'Diámetro exterior del rodamiento C con espacio para los aros (agujero + 16 mm)', 'Diàmetre exterior del rodament C amb espai per als anells (forat + 16 mm)'],
   'k.rim':      ['Gear B rim at least 1.2 × the tooth depth', 'Llanta de la rueda B de al menos 1,2 × la altura del diente', "Llanta de la roda B d'almenys 1,2 × l'alçada de la dent"],
+  'k.stdModule': ['Standard normal module at least the module of gear B', 'Módulo normal estándar de al menos el módulo de la rueda B', 'Mòdul normal estàndard d\'almenys el mòdul de la roda B'],
+  'k.stdPitch':  ['Standard diametral pitch at most the pitch of gear B', 'Paso diametral estándar como máximo el paso de la rueda B', 'Pas diametral estàndard com a màxim el pas de la roda B'],
+  'y.stdModule': ["Gears are cut with standard tools, one per standard module. The module chosen must not be smaller than the one gear B has (m<sub>t</sub> × cos ψ), or its teeth would be smaller and weaker than the ones worked out. Automatic takes the next standard size up.", "Los engranajes se tallan con herramientas estándar, una por módulo estándar. El módulo elegido no puede ser menor que el que tiene la rueda B (m<sub>t</sub> × cos ψ), o sus dientes serían más pequeños y débiles que los calculados. Automático toma el siguiente tamaño estándar hacia arriba.", "Els engranatges es tallen amb eines estàndard, una per mòdul estàndard. El mòdul triat no pot ser més petit que el que té la roda B (m<sub>t</sub> × cos ψ), o les seves dents serien més petites i febles que les calculades. Automàtic pren la següent mida estàndard cap amunt."],
+  'y.stdPitch':  ["The diametral pitch is the same tooth size in teeth per inch, p<sub>d</sub> = 25.4 / m<sub>n</sub>: a larger pitch means smaller teeth. The standard pitch chosen must not be larger than the one gear B has. Automatic takes the next standard size down.", "El paso diametral es el mismo tamaño de diente en dientes por pulgada, p<sub>d</sub> = 25,4 / m<sub>n</sub>: un paso mayor significa dientes más pequeños. El paso estándar elegido no puede ser mayor que el de la rueda B. Automático toma el siguiente tamaño estándar hacia abajo.", "El pas diametral és la mateixa mida de dent en dents per polzada, p<sub>d</sub> = 25,4 / m<sub>n</sub>: un pas més gran vol dir dents més petites. El pas estàndard triat no pot ser més gran que el de la roda B. Automàtic pren la següent mida estàndard cap avall."],
+  'p.gear.mn':   ['Standard normal module mn (mm)', 'Módulo normal estándar mn (mm)', 'Mòdul normal estàndard mn (mm)'],
+  'p.gear.pd':   ['Standard diametral pitch pd (1/in)', 'Paso diametral estándar pd (1/pulg)', 'Pas diametral estàndard pd (1/in)'],
+  'opt.autoStd': ['Automatic (next standard size)', 'Automático (siguiente tamaño estándar)', 'Automàtic (següent mida estàndard)'],
+  chosenWord:    ['chosen', 'elegido', 'triat'],
   'k.face':     ['Gear B face width between 8 and 16 modules', 'Anchura de la rueda B entre 8 y 16 módulos', 'Amplada de la roda B entre 8 i 16 mòduls'],
   'k.minTeeth': ['Pinion has at least the minimum teeth without interference', 'El piñón tiene al menos el mínimo de dientes sin interferencia', 'El pinyó té almenys el mínim de dents sense interferència'],
   'k.motor':    ['Pinion speed within 2 % of the motor speed', 'Velocidad del piñón dentro del 2 % de la velocidad del motor', 'Velocitat del pinyó dins del 2 % de la velocitat del motor'],
@@ -369,13 +377,13 @@ const T = {
   cv2: ["d<sub>B</sub> is the pitch diameter of gear B. z<sub>B</sub> is its number of teeth.", "d<sub>B</sub> es el diámetro primitivo de la rueda B. z<sub>B</sub> es su número de dientes.", "d<sub>B</sub> és el diàmetre primitiu de la roda B. z<sub>B</sub> és el seu nombre de dents."],
   cv3: ["T is the torque on the shaft. d<sub>B</sub> is the pitch diameter of gear B.", "T es el par en el árbol. d<sub>B</sub> es el diámetro primitivo de la rueda B.", "T és el parell a l'arbre. d<sub>B</sub> és el diàmetre primitiu de la roda B."],
   cv4: ["F<sub>t</sub> is the tangential force on gear B. φ<sub>t</sub> is the transverse pressure angle.", "F<sub>t</sub> es la fuerza tangencial en la rueda B. φ<sub>t</sub> es el ángulo de presión transversal.", "F<sub>t</sub> és la força tangencial a la roda B. φ<sub>t</sub> és l'angle de pressió transversal."],
-  cv5: ["F<sub>t</sub> is the tangential force on gear B. β is the helix angle.", "F<sub>t</sub> es la fuerza tangencial en la rueda B. β es el ángulo de hélice.", "F<sub>t</sub> és la força tangencial a la roda B. β és l'angle d'hèlix."],
+  cv5: ["F<sub>t</sub> is the tangential force on gear B. ψ is the helix angle.", "F<sub>t</sub> es la fuerza tangencial en la rueda B. ψ es el ángulo de hélice.", "F<sub>t</sub> és la força tangencial a la roda B. ψ és l'angle d'hèlix."],
   cv6: ["T is the torque on the shaft. D is the outer diameter of pulley D. k is the ratio of belt tensions F<sub>1</sub> / F<sub>2</sub>.", "T es el par en el árbol. D es el diámetro exterior de la polea D. k es la relación de tensiones de las correas F<sub>1</sub> / F<sub>2</sub>.", "T és el parell a l'arbre. D és el diàmetre exterior de la politja D. k és la relació de tensions de les corretges F<sub>1</sub> / F<sub>2</sub>."],
   cv7: ["m<sub>t</sub> is the transverse module. z<sub>p</sub> is the number of teeth of the pinion.", "m<sub>t</sub> es el módulo transversal. z<sub>p</sub> es el número de dientes del piñón.", "m<sub>t</sub> és el mòdul transversal. z<sub>p</sub> és el nombre de dents del pinyó."],
   cv8: ["z<sub>B</sub> and z<sub>p</sub> are the numbers of teeth of gear B and of the pinion. n is the shaft speed.", "z<sub>B</sub> y z<sub>p</sub> son los números de dientes de la rueda B y del piñón. n es la velocidad del árbol.", "z<sub>B</sub> i z<sub>p</sub> són els nombres de dents de la roda B i del pinyó. n és la velocitat de l'arbre."],
   cv9: ["e<sub>L</sub> and e<sub>R</sub> are the left and right overhangs. w<sub>A</sub> and w<sub>D</sub> are the widths of bearing A and of pulley D. AB, BC and CD are the distances between the parts.", "e<sub>L</sub> y e<sub>R</sub> son los voladizos izquierdo y derecho. w<sub>A</sub> y w<sub>D</sub> son los anchos del rodamiento A y de la polea D. AB, BC y CD son las distancias entre las piezas.", "e<sub>L</sub> i e<sub>R</sub> són els voladissos esquerre i dret. w<sub>A</sub> i w<sub>D</sub> són les amplades del rodament A i de la politja D. AB, BC i CD són les distàncies entre les peces."],
   cv10: ["φ is the transverse pressure angle.", "φ es el ángulo de presión transversal.", "φ és l'angle de pressió transversal."],
-  cv11: ["m<sub>t</sub> is the transverse module. β is the helix angle.", "m<sub>t</sub> es el módulo transversal. β es el ángulo de hélice.", "m<sub>t</sub> és el mòdul transversal. β és l'angle d'hèlix."],
+  cv11: ["m<sub>t</sub> is the transverse module. ψ is the helix angle.", "m<sub>t</sub> es el módulo transversal. ψ es el ángulo de hélice.", "m<sub>t</sub> és el mòdul transversal. ψ és l'angle d'hèlix."],
   cv12: ["K<sub>a</sub> is read from the table with the kind of driver and of driven machine.", "K<sub>a</sub> se lee en la tabla con el tipo de máquina motriz y de máquina conducida.", "K<sub>a</sub> es llegeix a la taula amb el tipus de màquina motriu i de màquina conduïda."],
   cv13: ["F is the face width of gear B. K<sub>m</sub> is read at the next tabulated width up.", "F es el ancho de cara de la rueda B. K<sub>m</sub> se lee en el siguiente ancho tabulado.", "F és l'amplada de cara de la roda B. K<sub>m</sub> es llegeix a la següent amplada tabulada."],
   cv14: ["ω is the angular speed of the shaft. d<sub>B</sub> is the pitch diameter of gear B. Q<sub>v</sub> is the gear quality index, which picks the curve of K<sub>v</sub>.", "ω es la velocidad angular del árbol. d<sub>B</sub> es el diámetro primitivo de la rueda B. Q<sub>v</sub> es el índice de calidad del engranaje, que elige la curva de K<sub>v</sub>.", "ω és la velocitat angular de l'arbre. d<sub>B</sub> és el diàmetre primitiu de la roda B. Q<sub>v</sub> és l'índex de qualitat de l'engranatge, que tria la corba de K<sub>v</sub>."],
@@ -480,6 +488,10 @@ const SCHEMA = [
     { key: 'z', min: 10, max: 200, step: 1, def: 30 },
     { key: 'beta', min: 0,    max: 40, step: 1,   def: 10 },
     { key: 'phi',  min: 14.5, max: 25, step: 0.5, def: 20 },
+    // standard normal module and diametral pitch (T08 p. 23): 0 = Automatic, the app picks the next standard
+    // size for the module the gear has; 1.. = that entry of EQ.STANDARD_MODULES / EQ.STANDARD_PITCHES
+    { key: 'mn', min: 0, max: 18, step: 1, def: 0, options: ['autoStd', '0.3', '0.4', '0.5', '0.8', '1', '1.25', '1.5', '2', '3', '4', '5', '6', '8', '10', '12', '16', '20', '25'] },
+    { key: 'pd', min: 0, max: 25, step: 1, def: 0, options: ['autoStd', '1', '1.25', '1.5', '1.75', '2', '2.5', '3', '4', '5', '6', '8', '10', '12', '14', '16', '18', '20', '24', '32', '48', '64', '72', '80', '96', '120'] },
     { key: 'mat', min: 0, max: 5, step: 1, def: 0, options: ['steel', 'malleableIron', 'nodularIron', 'castIron', 'aluminumBronze', 'tinBronze'] },
   ]},
   { id: 'bearingC', params: [
@@ -821,6 +833,15 @@ function vbeltDesign() {
 
 const nf = (x, n) => String(Math.round(x * Math.pow(10, n == null ? 1 : n)) / Math.pow(10, n == null ? 1 : n));
 const minPinionTeeth = () => EQ.MIN_TEETH_VS_RACK[P.gear.phi] || Math.ceil(EQ.minTeethNoInterference(EQ.rad(P.gear.phi)));
+// gear B's normal module m_n and the standard m_n and p_d: chosen in the gear card, or (Automatic) the next
+// standard size, so the teeth are at least as large as the gear needs. Returns { mn, mStd, mAuto, pdStd, pdAuto }.
+function gearStandards(g) {
+  const mn = EQ.normalModule(g.gear.m, g.gear.beta);
+  const mAuto = EQ.nextStandardModule(mn), pdA = EQ.standardDiametralPitch(mn);
+  const mStd = P.gear.mn >= 1 ? EQ.STANDARD_MODULES[P.gear.mn - 1] : mAuto;
+  const pdStd = P.gear.pd >= 1 ? EQ.STANDARD_PITCHES[P.gear.pd - 1] : pdA.std;
+  return { mn, pd: pdA.pd, mAuto, mStd, mChosen: P.gear.mn >= 1, pdAuto: pdA.std, pdStd, pdChosen: P.gear.pd >= 1 };
+}
 const widestGear = () => Math.max(P.gear.w, P.pinion.w);
 const seatRadius = () => P.shaft.dB / 2;
 // Shaft as a beam on bearings A and C (T01, T04): reactions, the shear force, bending moment, torque and
@@ -942,7 +963,7 @@ function forceLook(F) {
 // Only symbols that mean the same input everywhere are listed here; a check can add its own (see SYM_IN).
 const SYM = {
   'P': 'drive.kW', 'n': 'drive.n', 'n_motor': 'given.motor', 'k_pic': 'drive.peak',
-  'z_B': 'gear.z', 'z_p': 'pinion.z', 'd_B': 'gear.d', 'β': 'gear.beta', 'φ': 'gear.phi', 'φ_t': 'gear.phi',
+  'z_B': 'gear.z', 'z_p': 'pinion.z', 'd_B': 'gear.d', 'ψ': 'gear.beta', 'φ': 'gear.phi', 'φ_t': 'gear.phi',
   'w_A': 'bearingA.w', 'w_B': 'gear.w', 'w_C': 'bearingC.w', 'w_D': 'pulley.w', 'w_p': 'pinion.w',
   'D_A': 'bearingA.D', 'D_C': 'bearingC.D', 'd_s': 'shaft.ds', 'd_seat': 'shaft.dB', 'd_D': 'shaft.dD', 'e_L': 'shaft.overL', 'e_R': 'shaft.overR',
   'AB': 'layout.ab', 'BC': 'layout.bc', 'CD': 'layout.cd',
@@ -1212,6 +1233,11 @@ const CHECKS = [
             s: `${nf(g.gear.rf)} − ${nf(seatRadius())} = ${nf(g.gear.rf - seatRadius())} mm ≥ 1.2 × ${nf(2.25 * g.gear.m, 2)} = ${nf(2.7 * g.gear.m, 2)} mm` })],
   ['face', g => P.gear.w >= 8 * g.gear.m && P.gear.w <= 16 * g.gear.m,
     g => ({ f: '8 × m ≤ F ≤ 16 × m', s: `${nf(8 * g.gear.m)} mm ≤ ${P.gear.w} mm ≤ ${nf(16 * g.gear.m)} mm` })],
+  // a standard size chosen in the gear card must give teeth at least as large as the gear needs
+  ['stdModule', g => { const s = gearStandards(g); return s.mStd != null && s.mStd >= s.mn - 1e-9; },
+    g => { const s = gearStandards(g); return { f: 'm<sub>n, std</sub> ≥ m<sub>t</sub> × cos ψ', s: `${s.mStd} mm ≥ ${nf(s.mn, 2)} mm` }; }],
+  ['stdPitch', g => { const s = gearStandards(g); return s.pdStd != null && s.pdStd <= s.pd + 1e-9; },
+    g => { const s = gearStandards(g); return { f: 'p<sub>d, std</sub> ≤ 25.4 / m<sub>n</sub>', s: `${s.pdStd} ≤ ${nf(s.pd, 2)} in⁻¹` }; }],
   ['minTeeth', () => P.pinion.z >= minPinionTeeth(),
     () => ({ f: 'z<sub>p</sub> ≥ N<sub>min</sub>', s: `${P.pinion.z} ≥ ${minPinionTeeth()}` })],
   ['motor', () => Math.abs(P.drive.n * P.gear.z / P.pinion.z - P.given.motor) / P.given.motor <= 0.02,
@@ -1655,7 +1681,7 @@ function calcSteps(g) {
     { f: 'F<sub>r</sub> = F<sub>t</sub> × tan φ<sub>t</sub>',
       s: `${f(L.Ft, 1)} × tan ${P.gear.phi}°`,
       r: `F<sub>r</sub> = ${f(L.Fr, 1)} N` },
-    { f: 'F<sub>a</sub> = F<sub>t</sub> × tan β',
+    { f: 'F<sub>a</sub> = F<sub>t</sub> × tan ψ',
       s: `${f(L.Ft, 1)} × tan ${betaDeg}°`,
       r: `F<sub>a</sub> = ${f(L.Fa, 1)} N` },
     { f: 'F<sub>1</sub> − F<sub>2</sub> = 2 × T / D ,  F<sub>1</sub> / F<sub>2</sub> = k',
@@ -1688,14 +1714,16 @@ function calcSteps(g) {
       fig: fig('minTeeth', EQ.MIN_TEETH_VS_RACK[phiDeg] ? [{ row: phiDeg, col: 'N' }] : [], 'Nmin = ' + nTab),
     });
 
-    const mn = EQ.normalModule(gr.m, psi), mStd = EQ.nextStandardModule(mn);
-    // the same tooth size in the US system: diametral pitch p_d = 25.4 / m_n, and the standard one (T08 p. 23)
-    const pdS = EQ.standardDiametralPitch(mn);
+    // m_n and its US equivalent p_d = 25.4 / m_n, each rounded to a standard size (T08 p. 23) or as chosen
+    // in the gear card
+    const gs = gearStandards(g), mn = gs.mn, mStd = gs.mStd;
+    const pdS = gs.pdStd != null ? Object.assign({ pd: gs.pd, std: gs.pdStd }, EQ.pitchCell(gs.pdStd)) : { pd: gs.pd, std: null };
+    const chosenTag = on => (on ? ` (${t('chosenWord')})` : '');
     steps.push({
-      f: 'm<sub>n</sub> = m<sub>t</sub> × cos β ,  p<sub>d</sub> = 25.4 / m<sub>n</sub>',
+      f: 'm<sub>n</sub> = m<sub>t</sub> × cos ψ ,  p<sub>d</sub> = 25.4 / m<sub>n</sub>',
       s: `${f(gr.m, 2)} mm × cos ${betaDeg}° = ${f(mn, 2)} mm ,  25.4 / ${f(mn, 2)} = ${f(pdS.pd, 2)} in<sup>−1</sup>`,
-      r: (mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`)
-        + (pdS.std != null ? ` ,  p<sub>d</sub> = ${f(pdS.pd, 2)} → ${pdS.std} in<sup>−1</sup> (m = ${f(25.4 / pdS.std, 2)} mm)` : ''),
+      r: (mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm${chosenTag(gs.mChosen)}` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`)
+        + (pdS.std != null ? ` ,  p<sub>d</sub> = ${f(pdS.pd, 2)} → ${pdS.std} in<sup>−1</sup>${chosenTag(gs.pdChosen)} (m = ${f(25.4 / pdS.std, 2)} mm)` : ''),
       fig: fig('modules', mStd ? [{ row: mStd, col: 'm' }] : [], 'm = ' + mStd + ' mm')
         + fig('diametralPitches', pdS.std != null ? [{ row: pdS.row, col: pdS.column }] : [], pdS.std != null ? 'pd = ' + pdS.std : ''),
     });
