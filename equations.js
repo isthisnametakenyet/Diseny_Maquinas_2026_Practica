@@ -1248,8 +1248,44 @@
     const X = thrust ? 0.56 : 1, Yu = thrust ? Y : 0;
     return { ratio, e, X, Y: Yu, Ytab: Y, thrust, P: X * V * Fr + Yu * Fa };
   };
+  /** Bearing types of Fig. 7-24, in its order. */
+  EQ.BEARING_TYPES = ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'];
+  /** Angular contact ball bearings, Fig. 7-24: [single row X, Y; two rows F_a/VF_r <= e: Y (X = 1); two rows > e: X, Y; e]. */
+  EQ.BEARING_ANGULAR = { 20: [0.43, 1.00, 1.09, 0.70, 1.63, 0.57], 25: [0.41, 0.87, 0.92, 0.67, 1.44, 0.68],
+    30: [0.39, 0.76, 0.78, 0.63, 1.24, 0.80], 35: [0.37, 0.66, 0.66, 0.60, 1.07, 0.95], 40: [0.35, 0.57, 0.55, 0.57, 0.93, 1.14] };
+  /** Self-aligning ball and tapered roller bearings, Fig. 7-24, as multiples of cot α (Y) and tan α (e). */
+  EQ.BEARING_ALPHA = { selfAligning: { X1: 0.40, Y1: 0.4, Yle: 0.42, X2: 0.65, Y2: 0.65 },
+                       taperedRoller: { X1: 0.40, Y1: 0.4, Yle: 0.45, X2: 0.67, Y2: 0.67 } };
+  /** X, Y and e of a bearing (V = 1, inner ring turning) and its equivalent load P = X V F_r + Y F_a (7.22).
+   *  rows: 1 or 2; C0 only matters for deep groove bearings; alphaDeg only for self-aligning and tapered. */
+  EQ.bearingFactors = (type, rows, Fr, Fa, C0, alphaDeg) => {
+    if (type === 'deepGroove') {
+      const q = EQ.bearingEquivalentLoad(Fr, Fa, C0);
+      return Object.assign(q, { roller: false });
+    }
+    let e, X1, Y1, Yle, X2, Y2, ratio = null;
+    const ang = /^angular(\d+)$/.exec(type);
+    if (ang) {
+      const v = EQ.BEARING_ANGULAR[ang[1]];
+      [X1, Y1, Yle, X2, Y2, e] = [v[0], v[1], v[2], v[3], v[4], v[5]];
+    } else {
+      const a = EQ.rad(alphaDeg), cot = 1 / Math.tan(a), k = EQ.BEARING_ALPHA[type];
+      X1 = k.X1; Y1 = k.Y1 * cot; Yle = k.Yle * cot; X2 = k.X2; Y2 = k.Y2 * cot; e = 1.5 * Math.tan(a);
+    }
+    const thrust = Fr > 0 ? Fa / Fr > e : Fa > 0;
+    let X, Y;
+    if (rows === 2) { X = thrust ? X2 : 1; Y = thrust ? Y2 : Yle; }
+    else { X = thrust ? X1 : 1; Y = thrust ? Y1 : 0; }           // one row at or below e: X = 1, Y = 0 (note 1)
+    return { ratio, e, X, Y, thrust, P: X * Fr + Y * Fa, roller: type === 'taperedRoller' };
+  };
+  /** Static equivalent load P0 = max(F_r, X0 F_r + Y0 F_a), ISO 76 factors of a single row bearing of each type. */
+  EQ.bearingStaticLoad = (type, Fr, Fa, alphaDeg) => {
+    const Y0ang = { 20: 0.42, 25: 0.38, 30: 0.33, 35: 0.29, 40: 0.26 }, ang = /^angular(\d+)$/.exec(type);
+    const [X0, Y0] = type === 'deepGroove' ? [0.6, 0.5] : ang ? [0.5, Y0ang[ang[1]]] : [0.5, 0.22 / Math.tan(EQ.rad(alphaDeg))];
+    return Math.max(Fr, X0 * Fr + Y0 * Fa);
+  };
   /** Dynamic load rating a ball bearing needs for a life L (10^6 rev) at reliability factor K_R (eq. 7.20c). */
-  EQ.requiredDynamicRating = (P, L, KR) => P * Math.cbrt(L / KR);
+  EQ.requiredDynamicRating = (P, L, KR, roller) => P * Math.pow(L / KR, roller ? 0.3 : 1 / 3);   // roller bearings: 10/3 (7.20b)
   /** Static equivalent load (ISO 76, deep groove ball bearings): P0 = max(F_r, 0.6 F_r + 0.5 F_a). */
   EQ.staticEquivalentLoad = (Fr, Fa) => Math.max(Fr, 0.6 * Fr + 0.5 * Fa);
 

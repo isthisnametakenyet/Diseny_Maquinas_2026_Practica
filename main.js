@@ -292,7 +292,7 @@ const T = {
   'y.rim': ["The rim is the material between the tooth roots and the bore. If it is thin, the gear cracks through the rim instead of at the tooth root, and the bending stress formula no longer holds. AGMA keeps its rim factor at 1 (no penalty) only while the rim is at least 1.2 times the whole tooth depth, which is 2.25 modules.", "La llanta es el material entre el pie de los dientes y el agujero. Si es delgada, la rueda se agrieta a través de la llanta en lugar de por el pie del diente, y la fórmula de la tensión de flexión deja de valer. AGMA mantiene su factor de llanta en 1 (sin penalización) solo mientras la llanta sea al menos 1,2 veces la altura total del diente, que es 2,25 módulos.", "La llanta és el material entre el peu de les dents i el forat. Si és prima, la roda s'esquerda a través de la llanta en lloc de pel peu de la dent, i la fórmula de la tensió de flexió deixa de valdre. AGMA manté el seu factor de llanta en 1 (sense penalització) només mentre la llanta sigui almenys 1,2 vegades l'alçada total de la dent, que és 2,25 mòduls."],
   'y.face': ["The face width F shares the tooth load along its length. Too narrow (under 8 modules) and the load per millimetre, and so the stress, is high. Too wide (over 16 modules) and the shaft's bending and misalignment stop the load from spreading evenly, so one end of the tooth carries most of it and the extra width is wasted. That is why the limits are multiples of the module: they scale with the tooth size.", "El ancho de cara F reparte la carga del diente a lo largo de su longitud. Demasiado estrecho (menos de 8 módulos) y la carga por milímetro, y por tanto la tensión, es alta. Demasiado ancho (más de 16 módulos) y la flexión del árbol y la desalineación impiden que la carga se reparta por igual, de modo que un extremo del diente soporta casi todo y el ancho extra no sirve. Por eso los límites son múltiplos del módulo: crecen con el tamaño del diente.", "L'amplada de cara F reparteix la càrrega de la dent al llarg de la seva longitud. Massa estreta (menys de 8 mòduls) i la càrrega per mil·límetre, i per tant la tensió, és alta. Massa ampla (més de 16 mòduls) i la flexió de l'arbre i la desalineació impedeixen que la càrrega es reparteixi per igual, de manera que un extrem de la dent ho suporta gairebé tot i l'amplada extra no serveix. Per això els límits són múltiples del mòdul: creixen amb la mida de la dent."],
   'y.minTeeth': ["With too few teeth, the tip of the mating tooth reaches below the base circle of the pinion and digs into the flank near its root (interference). Cutting the gear then removes that material (undercut) and weakens the tooth. The minimum number depends only on the pressure angle: a larger angle allows fewer teeth.", "Con muy pocos dientes, la punta del diente conjugado llega por debajo de la circunferencia base del piñón y se clava en el flanco cerca del pie (interferencia). Al tallar la rueda ese material se elimina (socavado) y el diente queda debilitado. El número mínimo depende solo del ángulo de presión: un ángulo mayor permite menos dientes.", "Amb massa poques dents, la punta de la dent conjugada arriba per sota de la circumferència base del pinyó i es clava al flanc prop del peu (interferència). En tallar la roda aquest material s'elimina (soscavat) i la dent queda debilitada. El nombre mínim depèn només de l'angle de pressió: un angle més gran permet menys dents."],
-  'y.motor': ["The pinion is on the motor shaft, so it turns at the motor speed. The ratio of teeth is what turns that speed into the speed the shaft needs: n × zB / zp has to equal the motor speed. Teeth are whole numbers, so the exact ratio is rarely possible; the 2 % allowed is a tolerance chosen by the app.", "El piñón está en el eje del motor, así que gira a la velocidad del motor. La relación de dientes es la que convierte esa velocidad en la que necesita el árbol: n × zB / zp debe ser igual a la velocidad del motor. Los dientes son números enteros, por lo que la relación exacta rara vez es posible; el 2 % admitido es una tolerancia elegida por la app.", "El pinyó és a l'eix del motor, de manera que gira a la velocitat del motor. La relació de dents és la que converteix aquesta velocitat en la que necessita l'arbre: n × zB / zp ha de ser igual a la velocitat del motor. Les dents són nombres enters, per això la relació exacta poques vegades és possible; el 2 % admès és una tolerància triada per l'app."],
+  'y.motor': ["The pinion is on the motor shaft, so it turns at the motor speed. The ratio of teeth is what turns that speed into the speed the shaft needs: {in:drive.n|n} × {in:gear.z|z<sub>B</sub>} / {in:pinion.z|z<sub>p</sub>} has to equal the motor speed. Teeth are whole numbers, so the exact ratio is rarely possible; the 2 % allowed is a tolerance chosen by the app.", "El piñón está en el eje del motor, así que gira a la velocidad del motor. La relación de dientes es la que convierte esa velocidad en la que necesita el árbol: {in:drive.n|n} × {in:gear.z|z<sub>B</sub>} / {in:pinion.z|z<sub>p</sub>} debe ser igual a la velocidad del motor. Los dientes son números enteros, por lo que la relación exacta rara vez es posible; el 2 % admitido es una tolerancia elegida por la app.", "El pinyó és a l'eix del motor, de manera que gira a la velocitat del motor. La relació de dents és la que converteix aquesta velocitat en la que necessita l'arbre: {in:drive.n|n} × {in:gear.z|z<sub>B</sub>} / {in:pinion.z|z<sub>p</sub>} ha de ser igual a la velocitat del motor. Les dents són nombres enters, per això la relació exacta poques vegades és possible; el 2 % admès és una tolerància triada per l'app."],
   'y.pinionW': ["The pinion is usually made a little wider than the gear so that the whole face of the gear stays in mesh even if the two are not perfectly aligned along the shaft. The pinion is also the cheaper part to widen. This is common practice, not a value from the statement.", "El piñón suele hacerse algo más ancho que la rueda para que toda la cara de la rueda siga engranando aunque no estén perfectamente alineados a lo largo del árbol. Además el piñón es la pieza más barata de ensanchar. Es práctica habitual, no un dato del enunciado.", "El pinyó se sol fer una mica més ample que la roda perquè tota la cara de la roda continuï engranant encara que no estiguin perfectament alineats al llarg de l'arbre. A més, el pinyó és la peça més barata d'eixamplar. És pràctica habitual, no una dada de l'enunciat."],
   'y.groove': ["A V-belt grips by wedging its sides into the groove. The groove must be at least as deep as the belt section (b), or the belt sits on the bottom and loses the wedge effect. Under the groove there must still be material above the hub; the 5 mm is the app's own margin.", "Una correa trapezoidal agarra al acuñarse por sus flancos en la canal. La canal debe ser al menos tan profunda como la sección de la correa (b); si no, la correa apoya en el fondo y pierde el efecto cuña. Bajo la canal debe quedar material por encima del cubo; los 5 mm son un margen propio de la app.", "Una corretja trapezoïdal agafa en falcar-se pels flancs dins la canal. La canal ha de ser almenys tan fonda com la secció de la corretja (b); si no, la corretja recolza al fons i perd l'efecte falca. Sota la canal ha de quedar material per sobre del cub; els 5 mm són un marge propi de l'app."],
   'y.pitch': ["Each groove has to be at least as wide as the top of the belt section (a, Table 12-5), or the belts do not fit side by side. The wall between grooves is not included: the course material gives no value for it.", "Cada canal debe ser al menos tan ancho como la parte superior de la sección de la correa (a, tabla 12-5), o las correas no caben una junto a otra. La pared entre canales no se incluye: el material del curso no da ningún valor para ella.", "Cada canal ha de ser almenys tan ample com la part superior de la secció de la corretja (a, taula 12-5), o les corretges no hi caben una al costat de l'altra. La paret entre canals no s'hi inclou: el material del curs no en dona cap valor."],
@@ -302,8 +302,8 @@ const T = {
   'y.fillet': ["The fillet is the rounded corner where the shaft changes diameter. Its radius cannot be larger than the height of the step, (D − d) / 2, or the rounding would take up the whole shoulder and leave nothing for the bearing or the gear to rest against. A larger fillet lowers K<sub>t</sub>, so the best one is the largest that still fits (the bore of the part resting on it needs a chamfer at least as large).",
                 "El acuerdo es la esquina redondeada donde el árbol cambia de diámetro. Su radio no puede ser mayor que la altura del escalón, (D − d) / 2, o el redondeo ocuparía todo el resalte y no quedaría donde apoyar el rodamiento o la rueda. Un acuerdo mayor reduce K<sub>t</sub>, así que el mejor es el mayor que aún cabe (el agujero de la pieza que apoya necesita un chaflán al menos igual).",
                 "L'acord és la cantonada arrodonida on l'arbre canvia de diàmetre. El seu radi no pot ser més gran que l'alçada de l'esglaó, (D − d) / 2, o l'arrodoniment ocuparia tot el ressalt i no quedaria on recolzar el rodament o la roda. Un acord més gran redueix K<sub>t</sub>, així que el millor és el més gran que encara hi cap (el forat de la peça que hi recolza necessita un xamfrà almenys igual)."],
-  'y.fatigue': ["The loads keep their direction while the shaft turns, so every point of its surface goes from tension to compression once per turn: millions of cycles. A stress far below the yield strength can then start a crack. Every change of diameter multiplies the stress there by K<sub>f</sub>, so each shoulder is checked as well as the places of largest moment. The Goodman factor compares the stresses with what the steel endures for an unlimited number of cycles, and the statement asks for at least 2.0.", "Las cargas mantienen su dirección mientras el árbol gira, así que cada punto de su superficie pasa de tracción a compresión una vez por vuelta: millones de ciclos. Una tensión muy inferior al límite elástico puede entonces iniciar una grieta. Cada cambio de diámetro multiplica allí la tensión por K<sub>f</sub>, así que se comprueba cada resalte además de los puntos de momento máximo. El coeficiente de Goodman compara las tensiones con lo que el acero aguanta durante un número ilimitado de ciclos, y el enunciado pide al menos 2,0.", "Les càrregues mantenen la seva direcció mentre l'arbre gira, de manera que cada punt de la seva superfície passa de tracció a compressió un cop per volta: milions de cicles. Una tensió molt inferior al límit elàstic pot llavors iniciar una esquerda. Cada canvi de diàmetre multiplica allà la tensió per K<sub>f</sub>, així que es comprova cada ressalt a més dels punts de moment màxim. El coeficient de Goodman compara les tensions amb el que l'acer aguanta durant un nombre il·limitat de cicles, i l'enunciat demana almenys 2,0."],
-  'y.peak': ["When the motor starts it gives 2.5 times the nominal torque for a moment. That happens too few times to cause fatigue, but a single peak can bend the shaft permanently if the stress reaches the yield strength. So the largest stress at the peak is compared with the yield strength, and the statement asks for a factor of at least 1.5.", "Al arrancar, el motor da 2,5 veces el par nominal durante un instante. Eso ocurre muy pocas veces para causar fatiga, pero un solo pico puede doblar el árbol de forma permanente si la tensión alcanza el límite elástico. Por eso la tensión máxima en el pico se compara con el límite elástico, y el enunciado pide un coeficiente de al menos 1,5.", "En arrencar, el motor dona 2,5 vegades el parell nominal durant un instant. Això passa massa poques vegades per causar fatiga, però un sol pic pot doblegar l'arbre de manera permanent si la tensió arriba al límit elàstic. Per això la tensió màxima al pic es compara amb el límit elàstic, i l'enunciat demana un coeficient d'almenys 1,5."],
+  'y.fatigue': ["The loads keep their direction while the shaft turns, so every point of its surface goes from tension to compression once per turn: millions of cycles. A stress far below the yield strength can then start a crack. Every change of diameter multiplies the stress there by {step:ct.shKf|K<sub>f</sub>}, so each shoulder is checked as well as the places of largest moment. The Goodman factor compares the stresses with what the steel endures for an unlimited number of cycles, and the statement asks for at least {in:given.nf}.", "Las cargas mantienen su dirección mientras el árbol gira, así que cada punto de su superficie pasa de tracción a compresión una vez por vuelta: millones de ciclos. Una tensión muy inferior al límite elástico puede entonces iniciar una grieta. Cada cambio de diámetro multiplica allí la tensión por {step:ct.shKf|K<sub>f</sub>}, así que se comprueba cada resalte además de los puntos de momento máximo. El coeficiente de Goodman compara las tensiones con lo que el acero aguanta durante un número ilimitado de ciclos, y el enunciado pide al menos {in:given.nf}.", "Les càrregues mantenen la seva direcció mentre l'arbre gira, de manera que cada punt de la seva superfície passa de tracció a compressió un cop per volta: milions de cicles. Una tensió molt inferior al límit elàstic pot llavors iniciar una esquerda. Cada canvi de diàmetre multiplica allà la tensió per {step:ct.shKf|K<sub>f</sub>}, així que es comprova cada ressalt a més dels punts de moment màxim. El coeficient de Goodman compara les tensions amb el que l'acer aguanta durant un nombre il·limitat de cicles, i l'enunciat demana almenys {in:given.nf}."],
+  'y.peak': ["When the motor starts it gives {in:drive.peak} times the nominal torque for a moment. That happens too few times to cause fatigue, but a single peak can bend the shaft permanently if the stress reaches the yield strength. So the largest stress at the peak is compared with the yield strength, and the statement asks for a factor of at least {in:given.npeak}.", "Al arrancar, el motor da {in:drive.peak} veces el par nominal durante un instante. Eso ocurre muy pocas veces para causar fatiga, pero un solo pico puede doblar el árbol de forma permanente si la tensión alcanza el límite elástico. Por eso la tensión máxima en el pico se compara con el límite elástico, y el enunciado pide un coeficiente de al menos {in:given.npeak}.", "En arrencar, el motor dona {in:drive.peak} vegades el parell nominal durant un instant. Això passa massa poques vegades per causar fatiga, però un sol pic pot doblegar l'arbre de manera permanent si la tensió arriba al límit elàstic. Per això la tensió màxima al pic es compara amb el límit elàstic, i l'enunciat demana un coeficient d'almenys {in:given.npeak}."],
   'y.belts': ["One belt can only carry a limited power (its table value, corrected for wrap angle and length). The number of belts is the design power divided by that, rounded up, and every belt needs its own groove on the pulley.", "Una correa solo puede transmitir una potencia limitada (su valor de tabla, corregido por el ángulo de contacto y la longitud). El número de correas es la potencia de diseño dividida por ese valor, redondeado hacia arriba, y cada correa necesita su propia canal en la polea.", "Una corretja només pot transmetre una potència limitada (el seu valor de taula, corregit per l'angle de contacte i la longitud). El nombre de corretges és la potència de disseny dividida per aquest valor, arrodonit cap amunt, i cada corretja necessita la seva pròpia canal a la politja."],
   'y.bearingC': ["Between the bore and the outer diameter a ball bearing has to fit the inner ring, the balls and the outer ring. The 16 mm is a rough minimum chosen by the app so the drawing is a possible bearing; the real outer diameter comes from the catalogue once the bearing is selected.", "Entre el agujero y el diámetro exterior un rodamiento de bolas debe alojar el anillo interior, las bolas y el anillo exterior. Los 16 mm son un mínimo aproximado elegido por la app para que el dibujo sea un rodamiento posible; el diámetro exterior real sale del catálogo al seleccionar el rodamiento.", "Entre el forat i el diàmetre exterior un rodament de boles ha d'allotjar l'anell interior, les boles i l'anell exterior. Els 16 mm són un mínim aproximat triat per l'app perquè el dibuix sigui un rodament possible; el diàmetre exterior real surt del catàleg en seleccionar el rodament."],
   'y.roomAB': ["The statement fixes the distance between the centres of the two parts. Half the width of each has to fit in that distance, plus 2 mm so they do not touch (the gap is the app's choice). Otherwise the parts would occupy the same space.", "El enunciado fija la distancia entre los centros de las dos piezas. La mitad del ancho de cada una debe caber en esa distancia, más 2 mm para que no se toquen (la holgura la elige la app). De lo contrario las piezas ocuparían el mismo espacio.", "L'enunciat fixa la distància entre els centres de les dues peces. La meitat de l'amplada de cadascuna ha de cabre en aquesta distància, més 2 mm perquè no es toquin (el joc el tria l'app). Altrament les peces ocuparien el mateix espai."],
@@ -320,25 +320,39 @@ const T = {
   'brgWorst':    ['before knowing C<sub>0</sub>, with the largest Y (2.30)', 'sin conocer C<sub>0</sub>, con la Y más alta (2.30)', 'sense conèixer C<sub>0</sub>, amb la Y més alta (2.30)'],
   'tableWord':   ['Table', 'Tabla', 'Taula'],
   'elseWord':    ['otherwise', 'si no', 'si no'],
+  'rollerWord':  ['roller bearings', 'rodamientos de rodillos', 'rodaments de corrons'],
+  'brgOneRowLe': ['with one row: X = 1 , Y = 0', 'con una hilera: X = 1 , Y = 0', 'amb una filera: X = 1 , Y = 0'],
   'ballWord':    ['ball bearings', 'rodamientos de bolas', 'rodaments de boles'],
   'p.bearingA.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],
   'p.bearingA.C0': ['Static load rating C₀ (kN)', 'Capacidad de carga estática C₀ (kN)', 'Capacitat de càrrega estàtica C₀ (kN)'],
-  'p.bearingA.rows': ['Rows of balls', 'Hileras de bolas', 'Fileres de boles'],
-  'p.bearingC.rows': ['Rows of balls', 'Hileras de bolas', 'Fileres de boles'],
+  'p.bearingA.type': ['Bearing type (Fig. 7-24)', 'Tipo de rodamiento (fig. 7-24)', 'Tipus de rodament (fig. 7-24)'],
+  'p.bearingA.alpha': ['Contact angle α (°), self-aligning and tapered only', 'Ángulo de contacto α (°), solo autoalineación y cónicos', 'Angle de contacte α (°), només autoalineació i cònics'],
+  'p.bearingC.type': ['Bearing type (Fig. 7-24)', 'Tipo de rodamiento (fig. 7-24)', 'Tipus de rodament (fig. 7-24)'],
+  'p.bearingC.alpha': ['Contact angle α (°), self-aligning and tapered only', 'Ángulo de contacto α (°), solo autoalineación y cónicos', 'Angle de contacte α (°), només autoalineació i cònics'],
+  'opt.deepGroove': ['Deep groove ball (radial contact)', 'Bolas de ranura, contacto radial', 'Boles de ranura, contacte radial'],
+  'opt.angular20': ['Angular contact ball, 20°', 'Bolas de contacto angular, 20°', 'Boles de contacte angular, 20°'],
+  'opt.angular25': ['Angular contact ball, 25°', 'Bolas de contacto angular, 25°', 'Boles de contacte angular, 25°'],
+  'opt.angular30': ['Angular contact ball, 30°', 'Bolas de contacto angular, 30°', 'Boles de contacte angular, 30°'],
+  'opt.angular35': ['Angular contact ball, 35°', 'Bolas de contacto angular, 35°', 'Boles de contacte angular, 35°'],
+  'opt.angular40': ['Angular contact ball, 40°', 'Bolas de contacto angular, 40°', 'Boles de contacte angular, 40°'],
+  'opt.selfAligning': ['Self-aligning ball', 'Bolas de autoalineación', "Boles d'autoalineació"],
+  'opt.taperedRoller': ['Tapered roller', 'Rodillos cónicos', 'Corrons cònics'],
+  'p.bearingA.rows': ['Rows', 'Hileras', 'Fileres'],
+  'p.bearingC.rows': ['Rows', 'Hileras', 'Fileres'],
   'opt.singleRow': ['Single row', 'Una hilera', 'Una filera'],
   'opt.doubleRow': ['Double row', 'Dos hileras', 'Dues fileres'],
   'p.bearingC.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],
   'p.bearingC.C0': ['Static load rating C₀ (kN)', 'Capacidad de carga estática C₀ (kN)', 'Capacitat de càrrega estàtica C₀ (kN)'],
   'k.brgA':      ['Bearing A ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento A alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament A arriben als mínims (vida i càrrega estàtica)'],
   'k.brgC':      ['Bearing C ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento C alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament C arriben als mínims (vida i càrrega estàtica)'],
-  'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the cube of the load (Norton 7.20), so the bearing needs C at least P (L / K<sub>R</sub>)<sup>1/3</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con el cubo de la carga (Norton 7.20), así que el rodamiento necesita C de al menos P (L / K<sub>R</sub>)<sup>1/3</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb el cub de la càrrega (Norton 7.20), així que el rodament necessita C d'almenys P (L / K<sub>R</sub>)<sup>1/3</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
-  'y.brgC':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the cube of the load (Norton 7.20), so the bearing needs C at least P (L / K<sub>R</sub>)<sup>1/3</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con el cubo de la carga (Norton 7.20), así que el rodamiento necesita C de al menos P (L / K<sub>R</sub>)<sup>1/3</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb el cub de la càrrega (Norton 7.20), així que el rodament necessita C d'almenys P (L / K<sub>R</sub>)<sup>1/3</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
+  'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power p, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada a p, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a p, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
+  'y.brgC':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power p, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada a p, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a p, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
   'k.kmChoice':  ['Km at least the value for the face width', 'Km de al menos el valor para la anchura de cara', 'Km d\'almenys el valor per a l\'amplada de cara'],
   'y.kmChoice':  ["Km grows with the face width, because a wide gear is harder to keep evenly loaded across its face. A smaller Km than the table gives for this width would underestimate the bending stress.", "Km crece con la anchura de cara, porque en una rueda ancha es más difícil repartir la carga por igual. Un Km menor que el de la tabla para esta anchura subestimaría la tensión de flexión.", "Km creix amb l'amplada de cara, perquè en una roda ampla és més difícil repartir la càrrega per igual. Un Km menor que el de la taula per a aquesta amplada subestimaria la tensió de flexió."],
   'k.stdModule': ['Standard normal module at least the module of gear B', 'Módulo normal estándar de al menos el módulo de la rueda B', 'Mòdul normal estàndard d\'almenys el mòdul de la roda B'],
   'k.stdPitch':  ['Standard diametral pitch at most the pitch of gear B', 'Paso diametral estándar como máximo el paso de la rueda B', 'Pas diametral estàndard com a màxim el pas de la roda B'],
-  'y.stdModule': ["Gears are cut with standard tools, one per standard module. The module chosen must not be smaller than the one gear B has (m<sub>t</sub> × cos ψ), or its teeth would be smaller and weaker than the ones worked out. Automatic takes the next standard size up.", "Los engranajes se tallan con herramientas estándar, una por módulo estándar. El módulo elegido no puede ser menor que el que tiene la rueda B (m<sub>t</sub> × cos ψ), o sus dientes serían más pequeños y débiles que los calculados. Automático toma el siguiente tamaño estándar hacia arriba.", "Els engranatges es tallen amb eines estàndard, una per mòdul estàndard. El mòdul triat no pot ser més petit que el que té la roda B (m<sub>t</sub> × cos ψ), o les seves dents serien més petites i febles que les calculades. Automàtic pren la següent mida estàndard cap amunt."],
-  'y.stdPitch':  ["The diametral pitch is the same tooth size in teeth per inch, p<sub>d</sub> = 25.4 / m<sub>n</sub>: a larger pitch means smaller teeth. The standard pitch chosen must not be larger than the one gear B has. Automatic takes the next standard size down.", "El paso diametral es el mismo tamaño de diente en dientes por pulgada, p<sub>d</sub> = 25,4 / m<sub>n</sub>: un paso mayor significa dientes más pequeños. El paso estándar elegido no puede ser mayor que el de la rueda B. Automático toma el siguiente tamaño estándar hacia abajo.", "El pas diametral és la mateixa mida de dent en dents per polzada, p<sub>d</sub> = 25,4 / m<sub>n</sub>: un pas més gran vol dir dents més petites. El pas estàndard triat no pot ser més gran que el de la roda B. Automàtic pren la següent mida estàndard cap avall."],
+  'y.stdModule': ["Gears are cut with standard tools, one per standard module. The module chosen must not be smaller than the one gear B has ({step:ct2|m<sub>t</sub>} × cos {in:gear.beta|ψ}), or its teeth would be smaller and weaker than the ones worked out. Automatic takes the next standard size up.", "Los engranajes se tallan con herramientas estándar, una por módulo estándar. El módulo elegido no puede ser menor que el que tiene la rueda B ({step:ct2|m<sub>t</sub>} × cos {in:gear.beta|ψ}), o sus dientes serían más pequeños y débiles que los calculados. Automático toma el siguiente tamaño estándar hacia arriba.", "Els engranatges es tallen amb eines estàndard, una per mòdul estàndard. El mòdul triat no pot ser més petit que el que té la roda B ({step:ct2|m<sub>t</sub>} × cos {in:gear.beta|ψ}), o les seves dents serien més petites i febles que les calculades. Automàtic pren la següent mida estàndard cap amunt."],
+  'y.stdPitch':  ["The diametral pitch is the same tooth size in teeth per inch, p<sub>d</sub> = 25.4 / {step:ct11|m<sub>n</sub>}: a larger pitch means smaller teeth. The standard pitch chosen must not be larger than the one gear B has. Automatic takes the next standard size down.", "El paso diametral es el mismo tamaño de diente en dientes por pulgada, p<sub>d</sub> = 25,4 / {step:ct11|m<sub>n</sub>}: un paso mayor significa dientes más pequeños. El paso estándar elegido no puede ser mayor que el de la rueda B. Automático toma el siguiente tamaño estándar hacia abajo.", "El pas diametral és la mateixa mida de dent en dents per polzada, p<sub>d</sub> = 25,4 / {step:ct11|m<sub>n</sub>}: un pas més gran vol dir dents més petites. El pas estàndard triat no pot ser més gran que el de la roda B. Automàtic pren la següent mida estàndard cap avall."],
   'p.gear.mn':   ['Standard normal module mn (mm)', 'Módulo normal estándar mn (mm)', 'Mòdul normal estàndard mn (mm)'],
   'p.gear.pd':   ['Standard diametral pitch pd (1/in)', 'Paso diametral estándar pd (1/pulg)', 'Pas diametral estàndard pd (1/in)'],
   'opt.autoStd': ['Automatic (next standard size)', 'Automático (siguiente tamaño estándar)', 'Automàtic (següent mida estàndard)'],
@@ -534,6 +548,10 @@ const SCHEMA = [
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
     // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
     { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
+    // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
+    { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
+    // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -563,6 +581,10 @@ const SCHEMA = [
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
     // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
     { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
+    // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
+    { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
+    // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.
@@ -934,14 +956,16 @@ function bearingDesign(g) {
   const KR = EQ.bearingReliabilityFactor(P.given.relBear);
   const one = (id, Fr, Fa) => {
     const C = P[id].C * 1000, C0 = P[id].C0 * 1000;
-    const P0 = EQ.staticEquivalentLoad(Fr, Fa);                     // minimum C0
-    const eq = EQ.bearingEquivalentLoad(Fr, Fa, C0);                // e and Y with the C0 of the bearing picked
-    const Creq = EQ.requiredDynamicRating(eq.P, L, KR);             // minimum C
-    // before any bearing is known: the largest Y of Fig. 7-24 (smallest F_a / C0), the safe side
-    const Pworst = Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : Fr;
-    const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR);
-    const life = KR * Math.pow(C / eq.P, 3);
-    return { id, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
+    const type = EQ.BEARING_TYPES[P[id].type] || 'deepGroove', rows = P[id].rows === 1 ? 2 : 1, alpha = P[id].alpha;
+    const P0 = EQ.bearingStaticLoad(type, Fr, Fa, alpha);           // minimum C0
+    const eq = EQ.bearingFactors(type, rows, Fr, Fa, C0, alpha);    // X, Y, e (deep groove: with the C0 of the bearing picked)
+    const roller = eq.roller, p = roller ? 10 / 3 : 3;               // life exponent (7.20a, b)
+    const Creq = EQ.requiredDynamicRating(eq.P, L, KR, roller);     // minimum C
+    // deep groove, before any bearing is known: the largest Y of Fig. 7-24 (smallest F_a / C0), the safe side
+    const Pworst = type === 'deepGroove' && Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : eq.P;
+    const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR, roller);
+    const life = KR * Math.pow(C / eq.P, p);
+    return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
              ok: C >= Creq && C0 >= P0 };
   };
   // A is the located bearing: it takes the axial load of the helical gear
@@ -1074,7 +1098,12 @@ const SYM_IN = {
   face: { F: 'gear.w' }, centre: { C: 'vbelt.C', D: 'step:ct19', d: 'step:ct19' },
   fillet: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
   speed: { d: 'step:ct20', V: 'step:ct20' },   // d: the pulley the belt speed is worked out on
-  groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section belts: { grooves: 'pulley.n' },
+  groove: { depth: 'pulley.depth', D: 'pulley.D' },
+  pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section
+  belts: { grooves: 'pulley.n' },
+  // the ratings typed in for each bearing, against the minimums worked out
+  brgA: { C: 'bearingA.C', C_0: 'bearingA.C0', 'C_0,min,A': 'step:ct.brgC', 'C_min,A': 'step:ct.brgC' },
+  brgC: { C: 'bearingC.C', C_0: 'bearingC.C0', 'C_0,min,C': 'step:ct.brgC', 'C_min,C': 'step:ct.brgC' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
 // ("Ft = 636.6 N" defines Ft). A calculated symbol in a later equation links to the nearest step before
@@ -1098,6 +1127,22 @@ const definingStep = (key, before) => {
   symDefs.forEach(d => { if (d.key === key && d.k < before) found = d.k; });
   return symDefs.some(d => d.key === key && d.k === before) ? -1 : found;   // a step does not link to itself
 };
+
+// Links in prose (the explanations of the checks): {in:comp.key} is the input's current value, linked to it;
+// {in:comp.key|label} and {step:titleKey|label} link the label to an input or to a step.
+function linkProse(html) {
+  return html.replace(/\{(in|step):([^|}]+)(?:\|([^}]*))?\}/g, (m, kind, key, label) => {
+    if (kind === 'step') {
+      const k = stepTitle.indexOf(key);
+      if (k < 0) return label || m;
+      const title = (t(stepTitle[k]) || '').replace(/<[^>]+>/g, '');
+      return `<button type="button" class="sym calc" data-step="${k}" title="${k + 1}. ${title}">${label}</button>`;
+    }
+    const [c, p] = key.split('.');
+    const shown = label != null ? label : String(P[c][p]);
+    return `<button type="button" class="sym" data-var="${key}" title="${t('p.' + key)}">${shown}</button>`;
+  });
+}
 
 // wrap every known symbol of a formula (HTML) in a button; tags and unknown symbols are left as they are.
 // `at` is the index of the step the formula belongs to (checks come after every step).
@@ -1416,7 +1461,7 @@ function checksHtml(g) {
       ${known ? `<div class="subst known">${stackFractions(known)}</div>` : ''}
       <div class="subst">${stackFractions(d.s)}</div>
       <div class="result">${t(ok ? 'met' : 'notMet')}</div>
-      ${T['y.' + c[0]] ? `<details class="check-why"><summary>${ICON.info}<span>${t('whyRule')}</span></summary><p>${t('y.' + c[0])}</p></details>` : ''}
+      ${T['y.' + c[0]] ? `<details class="check-why"><summary>${ICON.info}<span>${t('whyRule')}</span></summary><p>${linkProse(t('y.' + c[0]))}</p></details>` : ''}
     </div>`;
   }).join('');
   return `<h2 class="calc-heading">${t('checksTitle')}</h2>${items}`;
@@ -1793,6 +1838,33 @@ function shaftDiagramsSvg(g, a, tr) {
 
 
 let noFigs = false;   // true while the steps are recomputed only to compare their numbers
+// The marks on Fig. 7-24 for a bearing: its type (row), the column group of its rows and case, and the cells read.
+function bearingPicks(x) {
+  if (!(x.Fa > 0)) return [];
+  const dbl = x.rows === 2, gt = x.eq.thrust;
+  const groups = dbl ? [{ group: 'double' }, { group: gt ? 'doubleGt' : 'doubleLe' }] : [{ group: 'single' }, ...(gt ? [{ group: 'singleGt' }] : [])];
+  const cols = dbl ? (gt ? ['X2gt', 'Y2gt'] : ['X2le', 'Y2le']) : (gt ? ['X', 'Y'] : []);
+  if (x.type === 'deepGroove') {
+    // the rows of F_a / C0: the one it falls on, or the two it is interpolated between. V, X and the 0 of Y are
+    // one value for the whole block (between the arrows): that value is marked, on its own row
+    const T = EQ.BEARING_XY, r = x.eq.ratio;
+    const rows = (r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]]
+      : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r))).map(q => String(q[0]));
+    const block = col => ({ row: 'block', col, colOnly: true });
+    const perRow = c => (c === 'Y' || c === 'Y2gt');
+    return [{ group: 'deepGroove' }, block('V'), ...rows.map(q => ({ row: q, col: 'e' })), ...groups,
+      ...cols.flatMap(c => (perRow(c) ? rows.map(q => ({ row: q, col: c })) : [block(c)]))];
+  }
+  const ang = /^angular(\d+)$/.exec(x.type);
+  if (ang) {
+    // one row per angle; V and the X = 1 of two rows at or below e are printed once for the block (on the 30° row)
+    const mid = col => ({ row: '30', col, colOnly: true }), row = ang[1];
+    return [mid('V'), { row, col: 'e' }, ...groups, ...cols.map(c => (c === 'X2le' ? mid(c) : { row, col: c }))];
+  }
+  const row = x.type === 'selfAligning' ? 'selfAlign' : 'taper';
+  return [{ row, col: 'V' }, { row, col: 'e' }, ...groups, ...cols.map(c => ({ row, col: c }))];
+}
+
 function calcSteps(g) {
   const L = g.loads, gr = g.gear, pn = g.pinion, s = P.shaft;
   const f = (v, n) => Number(v).toFixed(n == null ? 1 : n);
@@ -1818,7 +1890,7 @@ function calcSteps(g) {
     { f: 'F<sub>a</sub> = F<sub>t</sub> × tan ψ',
       s: `${f(L.Ft, 1)} × tan ${betaDeg}°`,
       r: `F<sub>a</sub> = ${f(L.Fa, 1)} N` },
-    { f: 'F<sub>1</sub> − F<sub>2</sub> = 2 × T / D ,  F<sub>1</sub> / F<sub>2</sub> = k',
+    { f: 'F<sub>1</sub> − F<sub>2</sub> = 2 × T / D ,  F<sub>1</sub> / F<sub>2</sub> = k', sym: { D: 'pulley.D' },
       s: `2 × ${f(L.torque * 1000, 0)} N mm / ${f(P.pulley.D, 0)} mm = ${f(L.belt, 1)} N ,  k = ${P.vbelt.ratio}`,
       r: `F<sub>1</sub> = ${f(L.F1, 1)} N ,  F<sub>2</sub> = ${f(L.F2, 1)} N` },
     { f: 'd<sub>p</sub> = m<sub>t</sub> × z<sub>p</sub>',
@@ -1920,6 +1992,7 @@ function calcSteps(g) {
     const sb = Jx => EQ.bendingStressSI(L.Ft, gr.m, F, Jx, Ka, Km, Kv);
     steps.push({
       f: 'σ<sub>b</sub> = F<sub>t</sub> / (F × m × J) × K<sub>a</sub> K<sub>m</sub> / K<sub>v</sub>',
+      sym: { F: 'gear.w' },   // F: the face width of gear B
       s: J ? `${f(L.Ft, 1)} / (${f(F, 0)} × ${f(gr.m, 2)} × J) × ${f(Ka, 2)} × ${f(Km, 1)} / ${f(Kv, 3)}` : '',
       r: J ? `σ<sub>b</sub> = ${f(sb(J.pinion), 1)} MPa (${t('pinionWord')}) ,  ${f(sb(J.gear), 1)} MPa (${t('gearWord')})`
            : `σ<sub>b</sub>: ${t('noJ')}`,
@@ -1990,7 +2063,7 @@ function calcSteps(g) {
       const Lp = EQ.vBeltPitchLength(sec, Lin);
       steps.push({
         f: 'L<sub>p</sub> = 2C + π (D + d) / 2 + (D − d)² / (4C)',
-        sym: { C: 'vbelt.C', L_p: 'vbelt.len' },
+        sym: { C: 'vbelt.C', L_p: false },   // L_p: the length worked out here (the standard belt is picked from it)
         s: `2 × ${f(Cwant, 2)} + π (${f(big, 2)} + ${f(small, 2)}) / 2 + (${f(big, 2)} − ${f(small, 2)})² / (4 × ${f(Cwant, 2)}) = ${f(LpWant, 1)} in`,
         r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}${lenOn ? ` (${t('chosenWord')})` : ''}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
         fig: fig('vbeltLengths', [{ row: sec }], sec + Lin),
@@ -2095,6 +2168,7 @@ function calcSteps(g) {
       const sci = x => { const e = Math.floor(Math.log10(x)); return `${f(x / Math.pow(10, e), 2)} × 10<sup>${e}</sup>`; };
       steps.push({
         f: 'N = 60 × n × h',
+        sym: { n: false, h: 'design.life' },   // n: the speed of each wheel (pinion or gear), not only the shaft's
         s: `${t('pinionWord')}: 60 × ${f(nPinion, 0)} rpm × ${hours} h ,  ${t('gearWord')}: 60 × ${SPEED_RPM} rpm × ${hours} h`,
         r: `N<sub>p</sub> = ${sci(Np)} ,  N<sub>g</sub> = ${sci(Ng)}`,
       });
@@ -2118,12 +2192,14 @@ function calcSteps(g) {
       const Tc = P.given.temp, KT = EQ.temperatureFactorFromCelsius(Tc);
       steps.push({
         f: 'K<sub>T</sub> = 1  (T < 120 °C) ,  K<sub>T</sub> = (460 + T<sub>F</sub>) / 620  (T > 120 °C)',
+        sym: { T: 'given.temp', T_F: false },   // T: the working temperature, not the torque
         s: `T = ${Tc} °C = ${f(EQ.celsiusToFahrenheit(Tc), 0)} °F`,
         r: `K<sub>T</sub> = ${f(KT, 3)}`,
       });
       const Lrev = 60 * SPEED_RPM * P.given.bearLife / 1e6;
       steps.push({
         f: 'L = 60 × n × h / 10<sup>6</sup>',
+        sym: { h: 'given.bearLife' },
         s: `60 × ${SPEED_RPM} rpm × ${P.given.bearLife} h / 10<sup>6</sup>`,
         r: `L = ${f(Lrev, 0)} × 10<sup>6</sup> rev`,
       });
@@ -2137,11 +2213,13 @@ function calcSteps(g) {
       const eachD = fn => [...new Map(a.sections.map(x => [f(x.d, 3), x])).values()].map(fn).join(' ;  ');
       steps.push({
         f: 'R<sub>Cy</sub> = (F<sub>r</sub> × AB + F<sub>a</sub> × d<sub>B</sub> / 2) / (AB + BC) ,  R<sub>Ay</sub> = F<sub>r</sub> − R<sub>Cy</sub>',
+        sym: { F_a: 'step:ct5' },   // the axial force on gear B
         s: `(${f(L.Fr, 1)} × ${ab} + ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)}) / ${ab + bc} ,  ${f(L.Fr, 1)} − ${f(a.RCy, 1)}`,
         r: `R<sub>Cy</sub> = ${f(a.RCy, 1)} N ,  R<sub>Ay</sub> = ${f(a.RAy, 1)} N ,  R<sub>Ax</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N`,
       });
       steps.push({
         f: 'R<sub>Cz</sub> = (F<sub>t</sub> × AB + (F<sub>1</sub> + F<sub>2</sub>) × AD) / (AB + BC) ,  R<sub>Az</sub> = F<sub>t</sub> + F<sub>1</sub> + F<sub>2</sub> − R<sub>Cz</sub>',
+        sym: { F_1: 'step:ct6', F_2: 'step:ct6' },   // the belt forces on pulley D, the ones the shaft carries
         s: `(${f(L.Ft, 1)} × ${ab} + ${f(a.Fb, 1)} × ${ab + bc + cd}) / ${ab + bc} ,  ${f(L.Ft, 1)} + ${f(a.Fb, 1)} − ${f(a.RCz, 1)}`,
         r: `R<sub>Cz</sub> = ${f(a.RCz, 1)} N ,  R<sub>Az</sub> = ${f(a.RAz, 1)} N ,  R<sub>A</sub> = ${f(a.RA, 1)} N ,  R<sub>C</sub> = ${f(a.RC, 1)} N`,
       });
@@ -2214,7 +2292,7 @@ function calcSteps(g) {
       });
       steps.push({
         key: 'shStress',
-        sym: { d: false },   // d: the shaft diameter at each section
+        sym: { d: false, F_a: 'step:ct5' },   // d: the shaft diameter at each section; F_a: the axial force on gear B
         f: 'σ<sub>a</sub> = K<sub>f</sub> × 32 M / (π d³) ,  τ<sub>m</sub> = K<sub>fs</sub> × 16 T / (π d³) ,  σ<sub>m, axial</sub> = K<sub>f</sub> × 4 F<sub>a</sub> / (π d²)',
         s: each(x => `${x.id}: K<sub>f</sub> = ${f(x.Kf, 2)}, K<sub>fs</sub> = ${f(x.Kfs, 2)}, d = ${f(x.d, 0)} mm, M = ${f(x.M / 1000, 2)} N m, T = ${f(x.T / 1000, 2)} N m, F = ${f(x.N, 0)} N`),
         r: each(x => `${x.id}: σ<sub>a</sub> = ${f(x.sa, 1)} MPa, τ<sub>m</sub> = ${f(x.tm, 1)} MPa, σ<sub>m, axial</sub> = ${f(x.sax, 2)} MPa`),
@@ -2228,6 +2306,7 @@ function calcSteps(g) {
       // ---- the diameter Goodman asks for at each section (T04 p. 21) ----
       steps.push({
         key: 'shDmin',
+        sym: { d: false },   // d: the diameter worked out here
         f: 'd = ( 32 N<sub>f</sub> / π × ( √((K<sub>f</sub> M<sub>a</sub>)² + 3/4 (K<sub>fs</sub> T<sub>a</sub>)²) / S<sub>e</sub> + √((K<sub>f</sub> M<sub>m</sub>)² + 3/4 (K<sub>fs</sub> T<sub>m</sub>)²) / S<sub>ut</sub> ) )<sup>1/3</sup>',
         s: `M<sub>a</sub> = M ,  T<sub>m</sub> = T ,  M<sub>m</sub> = T<sub>a</sub> = 0 ,  N<sub>f</sub> = ${P.given.nf} ;  `
           + each(x => `${x.id}: ( 32 × ${P.given.nf} / π × ( ${f(x.Kf, 2)} × ${f(x.M, 0)} / ${f(x.Se, 1)} + √(3/4) × ${f(x.Kfs, 2)} × ${f(x.T, 0)} / ${sh.Sut} ) )<sup>1/3</sup>`),
@@ -2247,6 +2326,7 @@ function calcSteps(g) {
       const both = fn => [A, C].map(x => fn(x, x.id === 'bearingA' ? 'A' : 'C')).join(' ;  ');
       steps.push({
         key: 'brgLoads',
+        sym: { F_a: 'step:ct5' },   // the axial force on gear B, taken by A
         f: 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
         s: `√(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²) ,  ${f(A.Fa, 1)} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)`,
         r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = 0 N`,
@@ -2258,45 +2338,43 @@ function calcSteps(g) {
         r: `K<sub>R</sub> = ${f(bd.KR, 3)}`,
         fig: fig('bearingKR', EQ.BEARING_KR_TABLE[P.given.relBear] != null ? [{ row: P.given.relBear, col: 'KR' }] : [], 'K_R = ' + f(bd.KR, 3)),
       });
+      // what each bearing is: its type (row of Fig. 7-24) and rows
+      const kind = x => `${t('opt.' + x.type)}, ${t(x.rows === 2 ? 'opt.doubleRow' : 'opt.singleRow').toLowerCase()}`;
+      const hasAlpha = x => x.type === 'selfAligning' || x.type === 'taperedRoller';
+      const cotOf = (x, y) => (hasAlpha(x) && y ? ` (${f(y * Math.tan(EQ.rad(x.alpha)), 2)} cot α)` : '');
+      // how e, X and Y were found, then which case applies
+      const factors = x => {
+        const q = x.eq, fr = x.Fr ? x.Fa / x.Fr : 0;
+        const head = x.type === 'deepGroove' ? `F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(q.ratio, 3)} → e = ${f(q.e, 2)}`
+          : hasAlpha(x) ? `α = ${x.alpha}° → e = 1.5 tan α = ${f(q.e, 2)}` : `e = ${f(q.e, 2)}`;
+        return `${head} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(fr, 3)} ${q.thrust ? '>' : '≤'} e → X = ${f(q.X, 2)} ,  Y = ${f(q.Y, 2)}${cotOf(x, q.Y)}`;
+      };
       steps.push({
         key: 'brgP',
-        f: 'F<sub>a</sub> / (V F<sub>r</sub>) > e  ⇒  P = X V F<sub>r</sub> + Y F<sub>a</sub> ,  X = 0.56 ;  ' + t('elseWord') + '  P = V F<sub>r</sub>  (V = 1 ,  Fig. 7-24)',
-        s: both((x, k) => `${k} (${t(P[x.id].rows === 1 ? 'opt.doubleRow' : 'opt.singleRow').toLowerCase()}): F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
-          + (x.eq.thrust ? ` > e → X = 0.56 ,  Y = ${f(x.eq.Y, 2)}` : ' ≤ e → X = 1 ,  Y = 0')),
+        sym: { P: false, V: false, F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads', C_0: false },   // the bearing's own loads; P is worked out here; V: the rotation factor (1), not the belt speed
+        f: 'P = X V F<sub>r</sub> + Y F<sub>a</sub>  (V = 1 ,  Norton 7.22 ,  Fig. 7-24) ;  F<sub>a</sub> / (V F<sub>r</sub>) ≤ e ' + t('brgOneRowLe'),
+        s: both((x, k) => `${k} (${kind(x)}): ${factors(x)}`),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
-        // the rows of F_a / C0 of bearing A: the one it falls on, or the two it is interpolated between
-        fig: fig('bearingXY', (() => {
-          const T = EQ.BEARING_XY, r = A.eq.ratio;
-          let rows = r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]] : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r));
-          rows = rows.map(q => String(q[0]));
-          if (!(A.Fa > 0)) return [];
-          // the column group: one row of balls (only F_a/VF_r > e is tabulated; at or below e, X = 1 and Y = 0),
-          // or two rows, in their F_a/VF_r <= e or > e columns. V, X and the 0 of Y are one value for the whole
-          // block (between the arrows): that value is marked, on its own row
-          const dbl = P.bearingA.rows === 1, block = col => ({ row: 'block', col, colOnly: true });
-          const picks = [block('V'), ...rows.map(q => ({ row: q, col: 'e' }))];
-          if (!dbl) {
-            picks.push({ group: 'single' });
-            if (A.eq.thrust) picks.push({ group: 'singleGt' }, block('X'), ...rows.map(q => ({ row: q, col: 'Y' })));
-          } else if (A.eq.thrust) {
-            picks.push({ group: 'double' }, { group: 'doubleGt' }, block('X2gt'), ...rows.map(q => ({ row: q, col: 'Y2gt' })));
-          } else {
-            picks.push({ group: 'double' }, { group: 'doubleLe' }, block('X2le'), block('Y2le'));
-          }
-          return picks;
-        })(), 'A: e = ' + f(A.eq.e, 2) + (A.eq.thrust ? ' ,  Y = ' + f(A.eq.Y, 2) : '')),
+        fig: fig('bearingXY', bearingPicks(A), 'A: e = ' + f(A.eq.e, 2) + ' ,  X = ' + f(A.eq.X, 2) + ' ,  Y = ' + f(A.eq.Y, 2)),
       });
+      const X0Y0 = x => {
+        const ang = /^angular(\d+)$/.exec(x.type);
+        return x.type === 'deepGroove' ? [0.6, 0.5] : ang ? [0.5, { 20: 0.42, 25: 0.38, 30: 0.33, 35: 0.29, 40: 0.26 }[ang[1]]] : [0.5, 0.22 / Math.tan(EQ.rad(x.alpha))];
+      };
       steps.push({
         key: 'brgC',
-        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/3</sup>  (' + t('ballWord') + ', Norton 7.20c) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, 0.6 F<sub>r</sub> + 0.5 F<sub>a</sub>)',
-        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>1/3</sup> ,  max(${f(x.Fr, 1)}, 0.6 × ${f(x.Fr, 1)} + 0.5 × ${f(x.Fa, 1)})`),
+        sym: { P: 'step:ct.brgP', F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads' },   // P: the equivalent load, not the power; F: the bearing's loads
+        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, X<sub>0</sub> F<sub>r</sub> + Y<sub>0</sub> F<sub>a</sub>)  (ISO 76)',
+        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup> ,  max(${f(x.Fr, 1)}, ${X0Y0(x)[0]} × ${f(x.Fr, 1)} + ${f(X0Y0(x)[1], 2)} × ${f(x.Fa, 1)})`),
         r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  C<sub>0,min</sub> = ${f(x.P0 / 1000, 2)} kN`)
-          + (A.Fa > 0 ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+          + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
       });
       steps.push({
         key: 'brgLife',
-        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>3</sup>  (Norton 7.20c)',
-        s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>3</sup>`),
+        // C: the rating of the bearing picked, typed in on each bearing card (C_A, C_C link to those inputs)
+        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>p</sup>  (Norton 7.20) ;  C = C<sub>A</sub> , C<sub>C</sub>',
+        sym: { C: false, C_A: 'bearingA.C', C_C: 'bearingC.C', P: 'step:ct.brgP' },   // P: the equivalent load, not the power
+        s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>${x.roller ? '10/3' : '3'}</sup>`),
         r: both((x, k) => `L<sub>${k}</sub> = ${f(x.life, 0)} × 10<sup>6</sup> rev = ${f(x.lifeH, 0)} h`),
       });
     }

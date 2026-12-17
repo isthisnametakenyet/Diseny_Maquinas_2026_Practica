@@ -55,17 +55,22 @@
     // rolling bearings, cut from Norton (4th ed., pp. 521 and 525)
     bearingKR: {
       src: 'tables/table-7-5-bearing-KR-norton.png', title: 'Factores de confiabilidad K_R, Norton tabla 7-5', w: 318, h: 568, maxW: 230,
-      rows: { 50: 313, 90: 341, 95: 380, 96: 411, 97: 441, 98: 472, 99: 503 },
+      rows: { 50: 303, 90: 341, 95: 379, 96: 417, 97: 455, 98: 493, 99: 531 },
       cols: { P: 62, R: 147, KR: 245 },
       rowLabel: { x: 147, w: 46 }, colHead: { y: 246, h: 30, w: 44 }, cell: { w: 64, h: 28 },
     },
     bearingXY: {
       src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24', w: 1190, h: 851,
-      rows: { '0.014': 345, '0.028': 362, '0.056': 380, '0.084': 409, '0.11': 426, '0.17': 444, '0.28': 473, '0.42': 491, '0.56': 508, block: 449 },   // block: the one value between the arrows
+      // measured on the image: each row between its F_a/C0 label and its values (the scan slopes ~6 px across)
+      rows: { '0.014': 346, '0.028': 367, '0.056': 388, '0.084': 430, '0.11': 451, '0.17': 472, '0.28': 514, '0.42': 534, '0.56': 555, block: 449,
+              20: 597, 25: 618, 30: 639, 35: 660, 40: 681, selfAlign: 724, taper: 788 },   // block: the one value between the arrows
       cols: { V: 369, X: 540, Y: 636, X2le: 729, Y2le: 806, X2gt: 917, Y2gt: 1017, e: 1130 },
       // headings of the column groups: one row (F_a/VF_r > e), two rows, and the two cases of two rows
-      groups: { single: [607, 60, 150, 52], singleGt: [607, 135, 120, 50], double: [869, 72, 270, 30], doubleLe: [768, 135, 132, 50], doubleGt: [960, 135, 120, 50] },
-      rowLabel: { x: 185, w: 62 }, colHead: { y: 193, h: 26, w: 36, at: { e: [1130, 36, 147] } }, cell: { w: 66, h: 22 },
+      groups: { deepGroove: [72, 352, 128, 128], single: [607, 60, 150, 52], singleGt: [607, 135, 120, 50], double: [869, 72, 270, 30], doubleLe: [768, 135, 132, 50], doubleGt: [960, 135, 120, 50] },
+      rowLabel: { x: 185, w: 62, at: { 20: [42, 52], 25: [42, 52], 30: [42, 52], 35: [42, 52], 40: [42, 52],
+        selfAlign: [132, 250, 732, 52], taper: [140, 266, 800, 52] } },
+      inkPad: 0.12,
+      cellW: { 'selfAlign:Y': 96, 'taper:Y': 96, 'selfAlign:Y2le': 100, 'taper:Y2le': 100, 'selfAlign:Y2gt': 104, 'taper:Y2gt': 104, 'selfAlign:e': 90, 'taper:e': 90 }, colHead: { y: 193, h: 26, w: 36, at: { e: [1130, 36, 147] } }, cell: { w: 66, h: 22 },
     },
     Ka: {
       src: 'tables/table-8-17-Ka.png', title: 'Tabla 8-17, T08 p. 44', w: 1068, h: 373,
@@ -273,11 +278,18 @@
       const k = (y * I.w + x) * 4, d = I.d;
       return d[k + 3] > 128 && 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2] < 120;
     };
-    const X0 = Math.round(c.left - c.w * 0.3), X1 = Math.round(c.left + c.w * 1.3);
+    // inkPad: how far past the cell it looks sideways (less where a dotted column rule runs close to the values)
+    const side = (TABLES[id] && TABLES[id].inkPad != null ? TABLES[id].inkPad : 0.3) * c.w;
+    const X0 = Math.round(c.left - side), X1 = Math.round(c.left + c.w + side);
     const Y0 = Math.round(c.y - c.h * 1.5), Y1 = Math.round(c.y + c.h * 1.5);
     // columns and rows of the window that are a line (inked nearly all along) are not part of any number
     const lineX = {}, lineY = {};
-    for (let x = X0; x <= X1; x++) { let n = 0; for (let y = Y0; y <= Y1; y++) n += dark(x, y); if (n > 0.7 * (Y1 - Y0)) lineX[x] = 1; }
+    // (a column rule also when it only runs through part of the window: one unbroken stroke taller than any digit)
+    for (let x = X0; x <= X1; x++) {
+      let n = 0, run = 0, best = 0;
+      for (let y = Y0; y <= Y1; y++) { const k = dark(x, y); n += k; run = k ? run + 1 : 0; best = Math.max(best, run); }
+      if (n > 0.7 * (Y1 - Y0) || best > 0.8 * c.h) lineX[x] = 1;
+    }
     for (let y = Y0; y <= Y1; y++) { let n = 0; for (let x = X0; x <= X1; x++) n += dark(x, y); if (n > 0.7 * (X1 - X0)) lineY[y] = 1; }
     const ink = (x, y) => !lineX[x] && !lineY[y] && dark(x, y);
     const rowInk = y => { for (let x = X0; x <= X1; x++) if (ink(x, y)) return true; return false; };
@@ -286,7 +298,16 @@
     if (yc == null) return c;
     let ya = yc, yb = yc;
     // a value printed on several lines (2 300 over (191)): every line the given box reaches is part of it
-    for (let y = Math.round(c.top); y <= c.top + c.h; y++) if (y >= Y0 && y <= Y1 && rowInk(y)) { ya = Math.min(ya, y); yb = Math.max(yb, y); }
+    // (only lines centred inside it: a neighbour row printed close by only grazes its edge)
+    for (let y = Math.max(Y0, Math.round(c.top)); y <= Math.min(Y1, c.top + c.h); y++) {
+      if (!rowInk(y)) continue;
+      let la = y, lb = y;
+      while (la > Y0 && rowInk(la - 1)) la--;
+      while (lb < Y1 && rowInk(lb + 1)) lb++;
+      const mid = (la + lb) / 2;
+      if (mid >= c.top && mid <= c.top + c.h) { ya = Math.min(ya, la); yb = Math.max(yb, lb); }
+      y = lb;
+    }
     while (ya > Y0 && (rowInk(ya - 1) || lineY[ya - 1])) ya--;
     while (yb < Y1 && (rowInk(yb + 1) || lineY[yb + 1])) yb++;
     while (lineY[ya]) ya++;
@@ -303,7 +324,102 @@
     const pad = Math.max(3, Math.min(c.h, c.w) * 0.18);
     const w = Math.max(c.w, xb - xa + 2 * pad), h = Math.max(c.h, yb - ya + 2 * pad);
     const x = (xa + xb) / 2, y = (ya + yb) / 2;
-    return Object.assign(c, { x, y, w, h, left: x - w / 2, top: y - h / 2 });
+    // and it stops halfway to the printed line above and below, so it never runs into a neighbour's digits
+    let up = null, dn = null;
+    for (let yy = ya - 1; yy >= Y0 && up == null; yy--) if (rowInk(yy)) up = yy;
+    for (let yy = yb + 1; yy <= Y1 && dn == null; yy++) if (rowInk(yy)) dn = yy;
+    let top = y - h / 2, bottom = y + h / 2;
+    if (up != null) top = Math.max(top, Math.min(ya - 1, (up + ya) / 2));
+    if (dn != null) bottom = Math.min(bottom, Math.max(yb + 1, (yb + dn) / 2));
+    return Object.assign(c, { x, y: (top + bottom) / 2, w, h: bottom - top, left: x - w / 2, top });
+  }
+
+  // Fit a heading highlight { x, y, w, h } (centre, size) to the text printed in it: every text line that the
+  // given box reaches (at least a third of the line's height inside it), then each of those lines out to the
+  // end of its words, so a word the box only half covers is taken whole. Rules are left out. The box grows or
+  // shrinks to that text plus a margin, and is centred on it.
+  function fitHead(id, b) {
+    const I = INK[id];
+    if (!I) return b;
+    let dark = (x, y) => {
+      x = Math.round(x * I.sx); y = Math.round(y * I.sy);
+      if (x < 0 || y < 0 || x >= I.w || y >= I.h) return false;
+      const k = (y * I.w + x) * 4, d = I.d;
+      return d[k + 3] > 128 && 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2] < 120;
+    };
+    const T = TABLES[id], L = b.x - b.w / 2, R = b.x + b.w / 2, Tp = b.y - b.h / 2, Bt = b.y + b.h / 2;
+    const X0 = Math.max(0, Math.round(L - b.w - 60)), X1 = Math.min(T.w, Math.round(R + b.w + 60));   // room for a phrase the box only starts
+    const Y0 = Math.max(0, Math.round(Tp - 12)), Y1 = Math.min(T.h, Math.round(Bt + 12));
+    // text is whatever stands out from the paper behind the heading: dark on white, white on the pink headings
+    const px = (x, y) => {
+      x = Math.round(x * I.sx); y = Math.round(y * I.sy);
+      if (x < 0 || y < 0 || x >= I.w || y >= I.h) return null;
+      const k = (y * I.w + x) * 4;
+      return [I.d[k], I.d[k + 1], I.d[k + 2]];
+    };
+    const tally = {};
+    for (let y = Math.round(Tp); y <= Bt; y += 2) for (let x = Math.round(L); x <= R; x += 2) {
+      const p = px(x, y); if (!p) continue;
+      const key = p.map(v => v >> 5).join();
+      tally[key] = (tally[key] || 0) + 1;
+    }
+    const bgKey = Object.keys(tally).sort((a, b2) => tally[b2] - tally[a])[0];
+    if (bgKey) {
+      const bg = bgKey.split(',').map(v => (+v << 5) + 16);
+      const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+      const bgL = lum(bg);
+      dark = (x, y) => {
+        const p = px(x, y); if (!p) return false;
+        // on paper: darker; on a coloured band: far from its colour and on the other side of its brightness
+        return bgL > 170 ? lum(p) < 120 : Math.abs(p[0] - bg[0]) + Math.abs(p[1] - bg[1]) + Math.abs(p[2] - bg[2]) > 150 && Math.abs(lum(p) - bgL) > 60;
+      };
+    }
+    // rules: a row or column inked nearly all along, or an unbroken stroke taller than a capital letter
+    const lineX = {}, lineY = {};
+    for (let x = X0; x <= X1; x++) {
+      let run = 0, best = 0;
+      // (a scanned rule wobbles: a pixel either side still counts as the same stroke)
+      for (let y = Y0; y <= Y1; y++) { run = dark(x - 1, y) || dark(x, y) || dark(x + 1, y) ? run + 1 : 0; best = Math.max(best, run); }
+      if (best > 26) lineX[x] = 1;
+    }
+    for (let y = Y0; y <= Y1; y++) {
+      let run = 0, best = 0;
+      for (let x = X0; x <= X1; x++) { run = !lineX[x] && (dark(x, y - 1) || dark(x, y) || dark(x, y + 1)) ? run + 1 : 0; best = Math.max(best, run); }
+      if (best > 40) lineY[y] = 1;
+    }
+    const ink = (x, y) => !lineX[x] && !lineY[y] && dark(x, y);
+    const rowIn = (y, a, z) => { for (let x = a; x <= z; x++) if (ink(x, y)) return true; return false; };
+    // the text lines across the box's own width
+    const lines = [];
+    for (let y = Y0, st = null; y <= Y1 + 1; y++) {
+      const on = y <= Y1 && rowIn(y, Math.round(L), Math.round(R));
+      if (on && st == null) st = y;
+      if (!on && st != null) { if (y - st >= 4) lines.push([st, y - 1]); st = null; }   // (thinner: a short rule)
+    }
+    let take = lines.filter(([a, z]) => Math.min(z, Bt) - Math.max(a, Tp) >= (z - a + 1) / 2);
+    // a box that sits between lines: the line nearest its centre
+    if (!take.length && lines.length) take = [lines.slice().sort((p, q) => Math.abs((p[0] + p[1]) / 2 - b.y) - Math.abs((q[0] + q[1]) / 2 - b.y))[0]];
+    if (!take.length) return b;
+    let xa = Infinity, xb = -Infinity, ya = Infinity, yb = -Infinity;
+    take.forEach(([a, z]) => {
+      const colIn = x => { for (let y = a; y <= z; y++) if (ink(x, y)) return true; return false; };
+      // from the printed text nearest the heading's centre, out along the line through the spaces between
+      // its words; the wider gap to the next heading, or a rule, ends it
+      let xc = null;
+      for (let dx = 0; dx <= b.w / 2 + 2 && xc == null; dx++) xc = colIn(Math.round(b.x + dx)) ? Math.round(b.x + dx) : colIn(Math.round(b.x - dx)) ? Math.round(b.x - dx) : null;
+      if (xc == null) return;
+      let la = xc, lb = xc;
+      const gap = Math.max(4, (z - a + 1) * 0.9);
+      for (let x = xc - 1, miss = 0; x >= X0 && miss <= gap && !lineX[x]; x--) { if (colIn(x)) { la = x; miss = 0; } else miss++; }
+      for (let x = xc + 1, miss = 0; x <= X1 && miss <= gap && !lineX[x]; x++) { if (colIn(x)) { lb = x; miss = 0; } else miss++; }
+      xa = Math.min(xa, la); xb = Math.max(xb, lb); ya = Math.min(ya, a); yb = Math.max(yb, z);
+    });
+    if (xa > xb) return b;
+    // a margin round the text, the same on both sides (so it stays centred), but never across a rule
+    const room = (from, step, lim, isRule) => { let n = 0; for (let v = from + step; n < 6 && v !== lim && !isRule(v); v += step) n++; return n; };
+    const px2 = Math.max(1, Math.min(5, room(xa, -1, X0 - 1, v => lineX[v]), room(xb, 1, X1 + 1, v => lineX[v])));
+    const py2 = Math.max(1, Math.min(5, room(ya, -1, Y0 - 1, v => lineY[v]), room(yb, 1, Y1 + 1, v => lineY[v])));
+    return { x: (xa + xb) / 2, y: (ya + yb) / 2, w: xb - xa + 2 * px2, h: yb - ya + 2 * py2 };
   }
 
   function render(id, picks, label) {
@@ -336,7 +452,7 @@
       }
       // a heading of a group of columns (which case of the table is read): highlighted, no arrow
       if (p.group && T.groups && T.groups[p.group]) {
-        const [gx, gy, gw, gh] = T.groups[p.group];
+        const g0 = T.groups[p.group], { x: gx, y: gy, w: gw, h: gh } = fitHead(id, { x: g0[0], y: g0[1], w: g0[2], h: g0[3] });
         marks += `<rect x="${n1(gx - gw / 2)}" y="${n1(gy - gh / 2)}" width="${gw}" height="${gh}" rx="6" class="${head}"/>`;
         return;
       }
@@ -351,12 +467,12 @@
       }
       const x = T.cols ? T.cols[p.col] : null;
       if (x == null) return;
-      const w = (T.colWidth && T.colWidth[p.col]) || T.cell.w;
-      cells.push(fitInk(id, { x, y, w, h, left: x - w / 2, top: y - h / 2, row: p.row, col: p.col, colOnly: !!p.colOnly }));
+      const w = (T.cellW && T.cellW[p.row + ':' + p.col]) || (T.colWidth && T.colWidth[p.col]) || T.cell.w;   // cellW: one wider value
+      cells.push(fitInk(id, { x, y, w, h, left: x - w / 2, top: y - h / 2, row: p.row, col: p.col, colOnly: !!p.colOnly, rowY: y }));
     });
 
     // ---- merge: values of one column that (nearly) touch become one box, each row still pointing into it ----
-    cells.forEach(c => { c.rows = [{ row: c.row, y: c.y }]; });
+    cells.forEach(c => { c.rows = [{ row: c.row, y: c.rowY }]; });   // the row's own height, not the fitted box's centre
     cells.sort((a, b) => a.col < b.col ? -1 : a.col > b.col ? 1 : a.top - b.top);
     for (let i = 0; i < cells.length - 1; i++) {
       const a = cells[i], b = cells[i + 1];
@@ -382,11 +498,14 @@
       if (T.rowLabel && !c.colOnly) c.rows.forEach(r => {
         const ry = r.y;
         // a label may sit or reach elsewhere than the others (at: { row: [x, w] }), or span two lines (h)
-        const rl = T.rowLabel, [lx, lw2] = (rl.at && rl.at[r.row]) || [rl.x, rl.w], rx = lx - lw2 / 2, sx = rx + lw2;
-        const lh = rl.h || (Array.isArray(T.rows[r.row]) ? T.rows[r.row][1] : T.cell.h);   // one row, also in a merged box
+        // at: { row: [x, w] } for a label off the column of the others, [x, w, y, h] for one at its own height or taller
+        const rl = T.rowLabel, [lx, lw0, ly, lhAt] = (rl.at && rl.at[r.row]) || [rl.x, rl.w];
+        const lh0 = lhAt || rl.h || (Array.isArray(T.rows[r.row]) ? T.rows[r.row][1] : T.cell.h);   // one row, also in a merged box
+        // fitted to the printed label; the arrow leaves from its right edge
+        const L = fitHead(id, { x: lx, y: ly != null ? ly : ry, w: lw0, h: lh0 }), rx = L.x - L.w / 2, sx = rx + L.w;
         if (!done.row[ry]) {
           done.row[ry] = true;
-          marks += `<rect x="${n1(rx)}" y="${n1(ry - lh / 2)}" width="${lw2}" height="${lh}" rx="5" class="${head}"/>`;
+          marks += `<rect x="${n1(rx)}" y="${n1(L.y - L.h / 2)}" width="${n1(L.w)}" height="${n1(L.h)}" rx="5" class="${head}"/>`;
         }
         // several values on one row: the arrow runs on from the previous one of that row, not again from the label
         const prev = cells.filter(b => b !== c && b.rows.some(q => q.row === r.row) && b.left + b.w <= c.left)
@@ -414,11 +533,13 @@
       if (T.colHead) {
         const ch = T.colHead;
         // a heading may be off its column's centre, or at another height ([x, w, y])
-        const [hx, hw, hyc] = (ch.at && ch.at[c.col]) || [c.x, ch.w || c.w];
-        const hy = (hyc != null ? hyc : ch.y) - ch.h / 2, hb = hy + ch.h;
+        const colX = Array.isArray(T.cols[c.col]) ? T.cols[c.col][0] : T.cols[c.col];   // the column's own centre (the red box may sit off it)
+        const [hx0, hw0, hyc] = (ch.at && ch.at[c.col]) || [colX != null ? colX : c.x, ch.w || c.w];
+        // fitted to the printed heading; the arrow leaves from its bottom edge
+        const H = fitHead(id, { x: hx0, y: hyc != null ? hyc : ch.y, w: hw0, h: ch.h }), hy = H.y - H.h / 2, hb = hy + H.h;
         if (!done.col[c.x]) {
           done.col[c.x] = true;
-          marks += `<rect x="${n1(hx - hw / 2)}" y="${n1(hy)}" width="${hw}" height="${ch.h}" rx="5" class="${head}"/>`;
+          marks += `<rect x="${n1(H.x - H.w / 2)}" y="${n1(hy)}" width="${n1(H.w)}" height="${n1(H.h)}" rx="5" class="${head}"/>`;
         }
         const blockers = cells.filter(b => b !== c && c.x > b.left && c.x < b.left + b.w && b.top < c.top && b.top + b.h > hb);
         if (!blockers.length) {
@@ -454,5 +575,5 @@
   }
 
   root.TABLES = TABLES;
-  root.TableFigure = { render };
+  root.TableFigure = { render, fitHead };   // fitHead: also for checking the highlights
 })(typeof globalThis !== 'undefined' ? globalThis : this);
