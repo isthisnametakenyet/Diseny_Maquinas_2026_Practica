@@ -1278,12 +1278,29 @@
     else { X = thrust ? X1 : 1; Y = thrust ? Y1 : 0; }           // one row at or below e: X = 1, Y = 0 (note 1)
     return { ratio, e, X, Y, thrust, P: X * Fr + Y * Fa, roller: type === 'taperedRoller' };
   };
-  /** Static equivalent load P0 = max(F_r, X0 F_r + Y0 F_a), ISO 76 factors of a single row bearing of each type. */
-  EQ.bearingStaticLoad = (type, Fr, Fa, alphaDeg) => {
-    const Y0ang = { 20: 0.42, 25: 0.38, 30: 0.33, 35: 0.29, 40: 0.26 }, ang = /^angular(\d+)$/.exec(type);
-    const [X0, Y0] = type === 'deepGroove' ? [0.6, 0.5] : ang ? [0.5, Y0ang[ang[1]]] : [0.5, 0.22 / Math.tan(EQ.rad(alphaDeg))];
-    return Math.max(Fr, X0 * Fr + Y0 * Fa);
+  /** X0 and Y0 of the static equivalent load (T07 p. 42): deep groove, angular contact at 20 to 40°, self-aligning
+   *  ball bearings, one row or two. Tapered roller bearings are not in that table: ISO 76 gives them the same
+   *  factors as self-aligning ones (0.5 and 0.22 cot α, one row; 1 and 0.44 cot α, two). */
+  EQ.BEARING_X0Y0 = { deepGroove: [0.6, 0.5, 0.6, 0.5], 20: [0.5, 0.42, 1, 0.84], 25: [0.5, 0.38, 1, 0.76],
+    30: [0.5, 0.33, 1, 0.66], 35: [0.5, 0.29, 1, 0.58], 40: [0.5, 0.26, 1, 0.52] };
+  EQ.bearingStaticFactors = (type, rows, alphaDeg) => {
+    const ang = /^angular(\d+)$/.exec(type), two = rows === 2;
+    if (type === 'deepGroove' || ang) { const v = EQ.BEARING_X0Y0[ang ? ang[1] : type]; return two ? { X0: v[2], Y0: v[3] } : { X0: v[0], Y0: v[1] }; }
+    const cot = 1 / Math.tan(EQ.rad(alphaDeg));
+    return two ? { X0: 1, Y0: 0.44 * cot } : { X0: 0.5, Y0: 0.22 * cot };
   };
+  /** Static equivalent load F0 = X0 F_r + Y0 F_a (T07 p. 42). */
+  EQ.bearingStaticLoad = (type, rows, Fr, Fa, alphaDeg) => {
+    const k = EQ.bearingStaticFactors(type, rows, alphaDeg);
+    return k.X0 * Fr + k.Y0 * Fa;
+  };
+  /** Static safety factor s0 a rotating bearing needs (T07 p. 35, SKF): by the kind of running (smooth, normal, with
+   *  pronounced shock) and the running requirements (unimportant, normal, high), for ball and roller bearings.
+   *  With shock the table gives minimums (≥). */
+  EQ.STATIC_S0 = { smooth: [0.5, 1, 1, 1.5, 2, 3], normal: [0.5, 1, 1, 1.5, 2, 3.5], shock: [1.5, 2.5, 1.5, 3, 2, 4] };
+  EQ.S0_DUTY = ['smooth', 'normal', 'shock'];
+  EQ.S0_REQ = ['none', 'normal', 'high'];
+  EQ.staticSafetyNeeded = (duty, req, roller) => EQ.STATIC_S0[EQ.S0_DUTY[duty]][2 * req + (roller ? 1 : 0)];
   /** Dynamic load rating a ball bearing needs for a life L (10^6 rev) at reliability factor K_R (eq. 7.20c). */
   EQ.requiredDynamicRating = (P, L, KR, roller) => P * Math.pow(L / KR, roller ? 0.3 : 1 / 3);   // roller bearings: 10/3 (7.20b)
   /** Static equivalent load (ISO 76, deep groove ball bearings): P0 = max(F_r, 0.6 F_r + 0.5 F_a). */

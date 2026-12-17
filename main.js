@@ -315,7 +315,10 @@ const T = {
   'ct.brgLoads': ['Bearings: radial and axial load on A and C', 'Rodamientos: carga radial y axial en A y C', 'Rodaments: càrrega radial i axial a A i C'],
   'ct.brgKR':    ['Bearings: reliability factor of the life', 'Rodamientos: factor de fiabilidad de la vida', 'Rodaments: factor de fiabilitat de la vida'],
   'ct.brgP':     ['Bearings: equivalent load', 'Rodamientos: carga equivalente', 'Rodaments: càrrega equivalent'],
-  'ct.brgC':     ['Bearings: minimum ratings (bore, C and C<sub>0</sub>)', 'Rodamientos: capacidades mínimas (agujero, C y C<sub>0</sub>)', 'Rodaments: capacitats mínimes (forat, C i C<sub>0</sub>)'],
+  'ct.brgC':      ['Bearings: minimum dynamic rating (bore and C)', 'Rodamientos: capacidad dinámica mínima (agujero y C)', 'Rodaments: capacitat dinàmica mínima (forat i C)'],
+  'ct.brgF0':     ['Bearings: static equivalent load F₀', 'Rodamientos: carga estática equivalente F₀', 'Rodaments: càrrega estàtica equivalent F₀'],
+  'ct.brgStatic': ['Bearings: static safety factor and minimum C₀', 'Rodamientos: factor de seguridad estático y C₀ mínima', 'Rodaments: factor de seguretat estàtic i C₀ mínima'],
+  'brgTaperX0':   ['not in the T07 table: ISO 76 values', 'no está en la tabla de T07: valores de la ISO 76', 'no és a la taula de T07: valors de la ISO 76'],
   'ct.brgLife':  ['Bearings: life of the bearings picked', 'Rodamientos: vida de los rodamientos elegidos', 'Rodaments: vida dels rodaments triats'],
   'brgWorst':    ['before knowing C<sub>0</sub>, with the largest Y (2.30)', 'sin conocer C<sub>0</sub>, con la Y más alta (2.30)', 'sense conèixer C<sub>0</sub>, amb la Y més alta (2.30)'],
   'tableWord':   ['Table', 'Tabla', 'Taula'],
@@ -345,8 +348,8 @@ const T = {
   'p.bearingC.C0': ['Static load rating C₀ (kN)', 'Capacidad de carga estática C₀ (kN)', 'Capacitat de càrrega estàtica C₀ (kN)'],
   'k.brgA':      ['Bearing A ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento A alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament A arriben als mínims (vida i càrrega estàtica)'],
   'k.brgC':      ['Bearing C ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento C alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament C arriben als mínims (vida i càrrega estàtica)'],
-  'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power p, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada a p, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a p, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
-  'y.brgC':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power p, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada a p, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a p, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes."],
+  'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power p, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> has to reach the s<sub>0</sub> of the T07 table for how the bearing runs.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada a p, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> tiene que llegar al s<sub>0</sub> de la tabla de T07 según cómo funciona el rodamiento.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a p, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> ha d'arribar a l's<sub>0</sub> de la taula de T07 segons com funciona el rodament."],
+  'y.brgC':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power p, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> has to reach the s<sub>0</sub> of the T07 table for how the bearing runs.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada a p, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> tiene que llegar al s<sub>0</sub> de la tabla de T07 según cómo funciona el rodamiento.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a p, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/p</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> ha d'arribar a l's<sub>0</sub> de la taula de T07 segons com funciona el rodament."],
   'k.kmChoice':  ['Km at least the value for the face width', 'Km de al menos el valor para la anchura de cara', 'Km d\'almenys el valor per a l\'amplada de cara'],
   'y.kmChoice':  ["Km grows with the face width, because a wide gear is harder to keep evenly loaded across its face. A smaller Km than the table gives for this width would underestimate the bending stress.", "Km crece con la anchura de cara, porque en una rueda ancha es más difícil repartir la carga por igual. Un Km menor que el de la tabla para esta anchura subestimaría la tensión de flexión.", "Km creix amb l'amplada de cara, perquè en una roda ampla és més difícil repartir la càrrega per igual. Un Km menor que el de la taula per a aquesta amplada subestimaria la tensió de flexió."],
   'k.stdModule': ['Standard normal module at least the module of gear B', 'Módulo normal estándar de al menos el módulo de la rueda B', 'Mòdul normal estàndard d\'almenys el mòdul de la roda B'],
@@ -384,6 +387,14 @@ const T = {
   'p.given.npeak': ['Peak safety factor, minimum (Npic)', 'Coeficiente de seguridad de pico, mínimo (Npic)', 'Coeficient de seguretat de pic, mínim (Npic)'],
   'p.given.bearLife': ['Bearing life (h)', 'Vida de los rodamientos (h)', 'Vida dels rodaments (h)'],
   'p.given.relBear':  ['Bearing reliability (%)', 'Fiabilidad de los rodamientos (%)', 'Fiabilitat dels rodaments (%)'],
+  'p.given.s0Duty': ['Bearings: kind of running (for s₀)', 'Rodamientos: tipo de funcionamiento (para s₀)', 'Rodaments: tipus de funcionament (per a s₀)'],
+  'p.given.s0Req':  ['Bearings: running requirements, quiet or vibration free (for s₀)', 'Rodamientos: requisitos de funcionamiento, silencioso o sin vibraciones (para s₀)', 'Rodaments: requisits de funcionament, silenciós o sense vibracions (per a s₀)'],
+  'opt.s0Smooth':   ['Smooth, no vibration', 'Suave, sin vibración', 'Suau, sense vibració'],
+  'opt.s0Normal':   ['Normal', 'Normal', 'Normal'],
+  'opt.s0Shock':    ['Pronounced shock loads', 'Cargas de choque pronunciadas', 'Càrregues de xoc pronunciades'],
+  'opt.s0ReqNone':  ['Unimportant', 'Sin importancia', 'Sense importància'],
+  'opt.s0ReqNormal':['Normal', 'Normal', 'Normal'],
+  'opt.s0ReqHigh':  ['High', 'Elevados', 'Elevats'],
   'p.given.temp':     ['Working temperature (°C)', 'Temperatura de trabajo (°C)', 'Temperatura de treball (°C)'],
   ct31: ['Temperature factor K<sub>T</sub>', 'Factor de temperatura K<sub>T</sub>', 'Factor de temperatura K<sub>T</sub>'],
   ct32: ['Bearings: required life in revolutions', 'Rodamientos: vida requerida en revoluciones', 'Rodaments: vida requerida en revolucions'],
@@ -595,6 +606,9 @@ const SCHEMA = [
     { key: 'npeak',    min: 1,    max: 5,      step: 0.1,  def: 1.5, solve: 'max' },
     { key: 'bearLife', min: 1000, max: 100000, step: 500,  def: 20000 },
     { key: 'relBear',  min: 90,   max: 99,     step: 1,    def: 90 },
+    // the static safety factor s0 the bearings need (T07 p. 35): how they run, and how quietly they must run
+    { key: 's0Duty',   min: 0, max: 2, step: 1, def: 1, options: ['s0Smooth', 's0Normal', 's0Shock'] },
+    { key: 's0Req',    min: 0, max: 2, step: 1, def: 1, options: ['s0ReqNone', 's0ReqNormal', 's0ReqHigh'] },
     { key: 'temp',     min: -20,  max: 200,    step: 1,    def: 20 },
   ]},
   { id: 'pulley', params: [
@@ -957,7 +971,8 @@ function bearingDesign(g) {
   const one = (id, Fr, Fa) => {
     const C = P[id].C * 1000, C0 = P[id].C0 * 1000;
     const type = EQ.BEARING_TYPES[P[id].type] || 'deepGroove', rows = P[id].rows === 1 ? 2 : 1, alpha = P[id].alpha;
-    const P0 = EQ.bearingStaticLoad(type, Fr, Fa, alpha);           // minimum C0
+    // static load (T07): F0 = X0 F_r + Y0 F_a, and N_s = C0 / F0 must reach the s0 of the table
+    const st0 = EQ.bearingStaticFactors(type, rows, alpha), F0 = EQ.bearingStaticLoad(type, rows, Fr, Fa, alpha);
     const eq = EQ.bearingFactors(type, rows, Fr, Fa, C0, alpha);    // X, Y, e (deep groove: with the C0 of the bearing picked)
     const roller = eq.roller, p = roller ? 10 / 3 : 3;               // life exponent (7.20a, b)
     const Creq = EQ.requiredDynamicRating(eq.P, L, KR, roller);     // minimum C
@@ -965,8 +980,9 @@ function bearingDesign(g) {
     const Pworst = type === 'deepGroove' && Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : eq.P;
     const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR, roller);
     const life = KR * Math.pow(C / eq.P, p);
-    return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
-             ok: C >= Creq && C0 >= P0 };
+    const s0 = EQ.staticSafetyNeeded(P.given.s0Duty, P.given.s0Req, roller), Ns = F0 > 0 ? C0 / F0 : Infinity;
+    return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, X0: st0.X0, Y0: st0.Y0, F0, s0, Ns, C0min: s0 * F0, eq, Creq, Pworst, CreqWorst,
+             life, lifeH: life * 1e6 / (60 * SPEED_RPM), ok: C >= Creq && Ns >= s0 };
   };
   // A is the located bearing: it takes the axial load of the helical gear
   return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };
@@ -1102,8 +1118,8 @@ const SYM_IN = {
   pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section
   belts: { grooves: 'pulley.n' },
   // the ratings typed in for each bearing, against the minimums worked out
-  brgA: { C: 'bearingA.C', C_0: 'bearingA.C0', 'C_0,min,A': 'step:ct.brgC', 'C_min,A': 'step:ct.brgC' },
-  brgC: { C: 'bearingC.C', C_0: 'bearingC.C0', 'C_0,min,C': 'step:ct.brgC', 'C_min,C': 'step:ct.brgC' },
+  brgA: { C: 'bearingA.C', C_0: 'bearingA.C0', 'C_min,A': 'step:ct.brgC', 'F_0,A': 'step:ct.brgF0', N_s: 'step:ct.brgStatic', s_0: 'step:ct.brgStatic' },
+  brgC: { C: 'bearingC.C', C_0: 'bearingC.C0', 'C_min,C': 'step:ct.brgC', 'F_0,C': 'step:ct.brgF0', N_s: 'step:ct.brgStatic', s_0: 'step:ct.brgStatic' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
 // ("Ft = 636.6 N" defines Ft). A calculated symbol in a later equation links to the nearest step before
@@ -1380,8 +1396,8 @@ const CHECKS = [
     () => ({ f: 'D<sub>C</sub> ≥ d + 16 mm', s: `${P.bearingC.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
   ...['A', 'C'].map(k => ['brg' + k, g => bearingDesign(g)[k].ok, g => {
     const x = bearingDesign(g)[k];
-    return { f: `C ≥ C<sub>min,${k}</sub> ,  C<sub>0</sub> ≥ C<sub>0,min,${k}</sub>`,
-             s: `${nf(x.C / 1000)} ≥ ${nf(x.Creq / 1000)} kN ,  ${nf(x.C0 / 1000)} ≥ ${nf(x.P0 / 1000)} kN` };
+    return { f: `C ≥ C<sub>min,${k}</sub> ,  N<sub>s</sub> = C<sub>0</sub> / F<sub>0,${k}</sub> ≥ s<sub>0</sub>`,
+             s: `${nf(x.C / 1000)} ≥ ${nf(x.Creq / 1000)} kN ,  ${nf(x.C0 / 1000)} / ${nf(x.F0 / 1000, 3)} = ${isFinite(x.Ns) ? nf(x.Ns) : '∞'} ≥ ${nf(x.s0)}` };
   }]),
   ['rim', g => g.gear.rf - seatRadius() >= 1.2 * 2.25 * g.gear.m,
     g => ({ f: 't<sub>R</sub> ≥ 1.2 × h<sub>t</sub> ,  t<sub>R</sub> = r<sub>f</sub> − r<sub>seat</sub> ,  h<sub>t</sub> = 2.25 × m',
@@ -2357,17 +2373,42 @@ function calcSteps(g) {
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
         fig: fig('bearingXY', bearingPicks(A), 'A: e = ' + f(A.eq.e, 2) + ' ,  X = ' + f(A.eq.X, 2) + ' ,  Y = ' + f(A.eq.Y, 2)),
       });
-      const X0Y0 = x => {
-        const ang = /^angular(\d+)$/.exec(x.type);
-        return x.type === 'deepGroove' ? [0.6, 0.5] : ang ? [0.5, { 20: 0.42, 25: 0.38, 30: 0.33, 35: 0.29, 40: 0.26 }[ang[1]]] : [0.5, 0.22 / Math.tan(EQ.rad(x.alpha))];
-      };
       steps.push({
         key: 'brgC',
-        sym: { P: 'step:ct.brgP', F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads' },   // P: the equivalent load, not the power; F: the bearing's loads
-        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, X<sub>0</sub> F<sub>r</sub> + Y<sub>0</sub> F<sub>a</sub>)  (ISO 76)',
-        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup> ,  max(${f(x.Fr, 1)}, ${X0Y0(x)[0]} × ${f(x.Fr, 1)} + ${f(X0Y0(x)[1], 2)} × ${f(x.Fa, 1)})`),
-        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  C<sub>0,min</sub> = ${f(x.P0 / 1000, 2)} kN`)
+        sym: { P: 'step:ct.brgP' },   // P: the equivalent load, not the power
+        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
+        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
+        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN`)
           + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+      });
+      // static load (T07 p. 42): X0 and Y0 from the table, by bearing type and rows
+      const x0row = x => (x.type === 'deepGroove' ? 'radial' : /^angular/.test(x.type) ? x.type.slice(7) : x.type === 'selfAligning' ? 'self' : null);
+      const x0picks = x => {
+        const row = x0row(x);
+        if (!row) return [];   // tapered roller bearings are not in the table
+        const two = x.rows === 2;
+        return [{ group: two ? 'double' : 'single' }, { row, col: two ? 'X0d' : 'X0s' }, { row, col: two ? 'Y0d' : 'Y0s' }];
+      };
+      steps.push({
+        key: 'brgF0',
+        sym: { F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads', F_0: false },
+        f: 'F<sub>0</sub> = X<sub>0</sub> F<sub>r</sub> + Y<sub>0</sub> F<sub>a</sub>  (T07 p. 42)',
+        s: both((x, k) => `${k} (${kind(x)}): X<sub>0</sub> = ${f(x.X0, 2)} ,  Y<sub>0</sub> = ${f(x.Y0, 2)}${x.type === 'taperedRoller' ? ' (' + t('brgTaperX0') + ')' : ''} ;  ${f(x.X0, 2)} × ${f(x.Fr, 1)} + ${f(x.Y0, 2)} × ${f(x.Fa, 1)}`),
+        r: both((x, k) => `F<sub>0,${k}</sub> = ${f(x.F0, 1)} N`),
+        fig: fig('staticX0Y0', x0picks(A), 'A: X0 = ' + f(A.X0, 2) + ' ,  Y0 = ' + f(A.Y0, 2)),
+      });
+      // static safety factor (T07 p. 35): s0 from the table, N_s = C0 / F0 must reach it
+      const s0col = x => ['none', 'normal', 'high'][P.given.s0Req] + (x.roller ? 'Roller' : 'Ball');
+      const s0row = ['smooth', 'normal', 'shock'][P.given.s0Duty];
+      steps.push({
+        key: 'brgStatic',
+        sym: { C_0: false, F_0: 'step:ct.brgF0', N_s: false, s_0: false },
+        f: 'N<sub>s</sub> = C<sub>0</sub> / F<sub>0</sub> ≥ s<sub>0</sub>  ⇒  C<sub>0,min</sub> = s<sub>0</sub> × F<sub>0</sub>  (T07 p. 35)',
+        s: `${t('opt.' + ['s0Smooth', 's0Normal', 's0Shock'][P.given.s0Duty])} ,  ${t('opt.' + ['s0ReqNone', 's0ReqNormal', 's0ReqHigh'][P.given.s0Req]).toLowerCase()} → `
+          + both((x, k) => `s<sub>0,${k}</sub> = ${f(x.s0, 1)} (${x.roller ? t('rollerWord') : t('ballWord')}) ,  N<sub>s,${k}</sub> = ${f(x.C0, 0)} / ${f(x.F0, 1)} = ${isFinite(x.Ns) ? f(x.Ns, 1) : '∞'}`),
+        r: both((x, k) => `${k}: C<sub>0,min</sub> = ${f(x.s0, 1)} × ${f(x.F0, 1)} N = ${f(x.C0min / 1000, 2)} kN`),
+        fig: fig('staticS0', [{ group: 'rotating' }, { group: ['none', 'normal', 'high'][P.given.s0Req] },
+          ...[...new Set([A, C].map(s0col))].map(col => ({ row: s0row, col }))], 's0 = ' + [...new Set([A, C].map(x => f(x.s0, 1)))].join(' , ')),
       });
       steps.push({
         key: 'brgLife',
