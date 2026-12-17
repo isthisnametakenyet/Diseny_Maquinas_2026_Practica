@@ -139,11 +139,19 @@ const T = {
   ct11: ['Normal module and next standard module', 'Módulo normal y siguiente módulo estándar', 'Mòdul normal i següent mòdul estàndard'],
   stdNone: ['above the largest standard module', 'por encima del mayor módulo estándar', 'per sobre del mòdul estàndard més gran'],
   ct12: ['Application factor K<sub>a</sub>', 'Factor de aplicación K<sub>a</sub>', "Factor d'aplicació K<sub>a</sub>"],
-  kaSel: ['Driver: electric motor (uniform); Driven machine: moderate shock',
-          'Máquina impulsora: motor eléctrico (uniforme); Máquina impulsada: impacto moderado',
-          'Màquina impulsora: motor elèctric (uniforme); Màquina impulsada: impacte moderat'],
+  kaSel: ['Driver: {drv} (row) ; driven machine: {dn} (column)',
+          'Máquina impulsora: {drv} (fila) ; máquina impulsada: {dn} (columna)',
+          'Màquina impulsora: {drv} (fila) ; màquina impulsada: {dn} (columna)'],
+  'p.design.kaDriver': ['Ka driving machine', 'Ka máquina impulsora', 'Ka màquina impulsora'],
+  'p.design.kaDriven': ['Ka driven machine', 'Ka máquina impulsada', 'Ka màquina impulsada'],
+  'opt.kaDrvUniform': ['Uniform (electric motor)', 'Uniforme (motor eléctrico)', 'Uniforme (motor elèctric)'],
+  'opt.kaDrvLight':   ['Light shock (multi-cylinder engine)', 'Impacto ligero (motor multicilindro)', 'Impacte lleuger (motor multicilindre)'],
+  'opt.kaDrvMedium':  ['Medium shock (single-cylinder engine)', 'Impacto medio (motor monocilindro)', 'Impacte mitjà (motor monocilindre)'],
+  'opt.kaDnUniform':  ['Uniform', 'Uniforme', 'Uniforme'],
+  'opt.kaDnModerate': ['Moderate shock', 'Impacto moderado', 'Impacte moderat'],
+  'opt.kaDnHeavy':    ['Heavy shock', 'Impacto fuerte', 'Impacte fort'],
   ct13: ['Load distribution factor K<sub>m</sub>', 'Factor de distribución de carga K<sub>m</sub>', 'Factor de distribució de càrrega K<sub>m</sub>'],
-  kmSel: ['Face width F = {F} mm → row "{row} mm"', 'Anchura de cara F = {F} mm → fila «{row} mm»', 'Amplada de cara F = {F} mm → fila «{row} mm»'],
+  kmSel: ['{F} mm (face width of gear B) ;  {range} → row "{row} mm" of the table', '{F} mm (anchura de cara de la rueda B) ;  {range} → fila «{row} mm» de la tabla', '{F} mm (amplada de cara de la roda B) ;  {range} → fila «{row} mm» de la taula'],
   ct14: ['Pitch-line velocity and dynamic factor K<sub>v</sub>', 'Velocidad en la línea de paso y factor dinámico K<sub>v</sub>', 'Velocitat a la línia de pas i factor dinàmic K<sub>v</sub>'],
   ct15: ['Bending geometry factor J', 'Factor geométrico de flexión J', 'Factor geomètric de flexió J'],
   jTable: ['Table {t} (φ = {phi}°, ψ = {psi}°{near})', 'Tabla {t} (φ = {phi}°, ψ = {psi}°{near})', 'Taula {t} (φ = {phi}°, ψ = {psi}°{near})'],
@@ -166,6 +174,20 @@ const T = {
   'opt.aluminumBronze': ['Aluminum bronze', 'Bronce al aluminio', "Bronze d'alumini"],
   'opt.tinBronze':      ['Tin bronze', 'Bronce al estaño', 'Bronze a l\'estany'],
   'p.vbelt.dTab': ['Rated-power table diameter (T12-10)', 'Diámetro en la tabla de potencia (T12-10)', 'Diàmetre a la taula de potència (T12-10)'],
+  'opt.j_spur20tip': ['Table 8-8 (spur, φ 20°)', 'Tabla 8-8 (spur, φ 20°)', 'Taula 8-8 (spur, φ 20°)'],
+  'opt.j_spur25tip': ['Table 8-12 (spur, φ 25°)', 'Tabla 8-12 (spur, φ 25°)', 'Taula 8-12 (spur, φ 25°)'],
+  'opt.j_helical20psi10tip': ['Table 9-1 (φ 20°, ψ 10°)', 'Tabla 9-1 (φ 20°, ψ 10°)', 'Taula 9-1 (φ 20°, ψ 10°)'],
+  'opt.j_helical20psi20tip': ['Table 9-2 (φ 20°, ψ 20°)', 'Tabla 9-2 (φ 20°, ψ 20°)', 'Taula 9-2 (φ 20°, ψ 20°)'],
+  'opt.j_helical20psi30tip': ['Table 9-3 (φ 20°, ψ 30°)', 'Tabla 9-3 (φ 20°, ψ 30°)', 'Taula 9-3 (φ 20°, ψ 30°)'],
+  'opt.j_helical25psi10tip': ['Table 9-4 (φ 25°, ψ 10°)', 'Tabla 9-4 (φ 25°, ψ 10°)', 'Taula 9-4 (φ 25°, ψ 10°)'],
+  'opt.j_helical25psi20tip': ['Table 9-5 (φ 25°, ψ 20°)', 'Tabla 9-5 (φ 25°, ψ 20°)', 'Taula 9-5 (φ 25°, ψ 20°)'],
+  'opt.j_helical25psi30tip': ['Table 9-6 (φ 25°, ψ 30°)', 'Tabla 9-6 (φ 25°, ψ 30°)', 'Taula 9-6 (φ 25°, ψ 30°)'],
+  'opt.autoJ':   ['Automatic (closest to φ and ψ)', 'Automático (la más cercana a φ y ψ)', 'Automàtic (la més propera a φ i ψ)'],
+  'opt.autoKm':  ['Automatic (from the face width)', 'Automático (según la anchura de cara)', 'Automàtic (segons l\'amplada de cara)'],
+  'opt.lenAuto': ['Automatic (next standard length)', 'Automático (siguiente longitud estándar)', 'Automàtic (següent longitud estàndard)'],
+  'p.gear.jTab': ['J table', 'Tabla de J', 'Taula de J'],
+  'p.design.Km': ['Load distribution factor Km', 'Factor de distribución de carga Km', 'Factor de distribució de càrrega Km'],
+  'p.vbelt.len': ['Standard belt length', 'Longitud estándar de la correa', 'Longitud estàndard de la corretja'],
   'opt.dauto':    ['Automatic (smaller pulley)', 'Automático (polea menor)', 'Automàtic (politja menor)'],
   ct17: ['Bending stress at the tooth root', 'Tensión de flexión en la raíz del diente', "Tensió de flexió a l'arrel de la dent"],
   noJ:  ['needs J, which is not tabulated for this tooth count', 'requiere J, no tabulado para este número de dientes', 'requereix J, no tabulat per a aquest nombre de dents'],
@@ -281,6 +303,8 @@ const T = {
   'k.bearingA': ['Bearing A outer diameter leaves room for the rings (bore + 16 mm)', 'Diámetro exterior del rodamiento A con espacio para los aros (agujero + 16 mm)', 'Diàmetre exterior del rodament A amb espai per als anells (forat + 16 mm)'],
   'k.bearingC': ['Bearing C outer diameter leaves room for the rings (bore + 16 mm)', 'Diámetro exterior del rodamiento C con espacio para los aros (agujero + 16 mm)', 'Diàmetre exterior del rodament C amb espai per als anells (forat + 16 mm)'],
   'k.rim':      ['Gear B rim at least 1.2 × the tooth depth', 'Llanta de la rueda B de al menos 1,2 × la altura del diente', "Llanta de la roda B d'almenys 1,2 × l'alçada de la dent"],
+  'k.kmChoice':  ['Km at least the value for the face width', 'Km de al menos el valor para la anchura de cara', 'Km d\'almenys el valor per a l\'amplada de cara'],
+  'y.kmChoice':  ["Km grows with the face width, because a wide gear is harder to keep evenly loaded across its face. A smaller Km than the table gives for this width would underestimate the bending stress.", "Km crece con la anchura de cara, porque en una rueda ancha es más difícil repartir la carga por igual. Un Km menor que el de la tabla para esta anchura subestimaría la tensión de flexión.", "Km creix amb l'amplada de cara, perquè en una roda ampla és més difícil repartir la càrrega per igual. Un Km menor que el de la taula per a aquesta amplada subestimaria la tensió de flexió."],
   'k.stdModule': ['Standard normal module at least the module of gear B', 'Módulo normal estándar de al menos el módulo de la rueda B', 'Mòdul normal estàndard d\'almenys el mòdul de la roda B'],
   'k.stdPitch':  ['Standard diametral pitch at most the pitch of gear B', 'Paso diametral estándar como máximo el paso de la rueda B', 'Pas diametral estàndard com a màxim el pas de la roda B'],
   'y.stdModule': ["Gears are cut with standard tools, one per standard module. The module chosen must not be smaller than the one gear B has (m<sub>t</sub> × cos ψ), or its teeth would be smaller and weaker than the ones worked out. Automatic takes the next standard size up.", "Los engranajes se tallan con herramientas estándar, una por módulo estándar. El módulo elegido no puede ser menor que el que tiene la rueda B (m<sub>t</sub> × cos ψ), o sus dientes serían más pequeños y débiles que los calculados. Automático toma el siguiente tamaño estándar hacia arriba.", "Els engranatges es tallen amb eines estàndard, una per mòdul estàndard. El mòdul triat no pot ser més petit que el que té la roda B (m<sub>t</sub> × cos ψ), o les seves dents serien més petites i febles que les calculades. Automàtic pren la següent mida estàndard cap amunt."],
@@ -491,6 +515,8 @@ const SCHEMA = [
     // standard normal module and diametral pitch (T08 p. 23): 0 = Automatic, the app picks the next standard
     // size for the module the gear has; 1.. = that entry of EQ.STANDARD_MODULES / EQ.STANDARD_PITCHES
     { key: 'mn', min: 0, max: 18, step: 1, def: 0, options: ['autoStd', '0.3', '0.4', '0.5', '0.8', '1', '1.25', '1.5', '2', '3', '4', '5', '6', '8', '10', '12', '16', '20', '25'] },
+    // J table (Norton 8-8, 8-12, 9-1 … 9-6): 0 = Automatic, the one closest to φ and ψ
+    { key: 'jTab', min: 0, max: 8, step: 1, def: 0, options: ['autoJ', 'j_spur20tip', 'j_spur25tip', 'j_helical20psi10tip', 'j_helical20psi20tip', 'j_helical20psi30tip', 'j_helical25psi10tip', 'j_helical25psi20tip', 'j_helical25psi30tip'] },
     { key: 'pd', min: 0, max: 25, step: 1, def: 0, options: ['autoStd', '1', '1.25', '1.5', '1.75', '2', '2.5', '3', '4', '5', '6', '8', '10', '12', '14', '16', '18', '20', '24', '32', '48', '64', '72', '80', '96', '120'] },
     { key: 'mat', min: 0, max: 5, step: 1, def: 0, options: ['steel', 'malleableIron', 'nodularIron', 'castIron', 'aluminumBronze', 'tinBronze'] },
   ]},
@@ -522,6 +548,11 @@ const SCHEMA = [
   ]},
   { id: 'design', noToggle: true, params: [
     { key: 'Qv', min: 5, max: 11, step: 1, def: 6 },
+    // application factor Ka (Table 8-17): the driving machine (row) and the driven machine (column)
+    // load distribution factor Km (T08 p. 45): 0 = Automatic, the row for the face width
+    { key: 'Km', min: 0, max: 4, step: 1, def: 0, options: ['autoKm', '1.6', '1.7', '1.8', '2.0'] },
+    { key: 'kaDriver', min: 0, max: 2, step: 1, def: 0, options: ['kaDrvUniform', 'kaDrvLight', 'kaDrvMedium'] },
+    { key: 'kaDriven', min: 0, max: 2, step: 1, def: 1, options: ['kaDnUniform', 'kaDnModerate', 'kaDnHeavy'] },
     { key: 'life', min: 1000, max: 100000, step: 500, def: 20000 },
   ]},
   { id: 'vbelt', params: [
@@ -531,6 +562,8 @@ const SCHEMA = [
     // small-sheave diameter row of the rated-power table (T12-10): 0 = from the pulleys' own diameter;
     // 1.. = the rows of the current section. The list is rebuilt when the section changes (ui.js).
     { key: 'dTab', min: 0, max: 8, step: 1, def: 0, options: ['dauto'], dynamic: true },
+    // standard belt length (T12 lengths of the section): 0 = Automatic, the next one up from the wanted length
+    { key: 'len', min: 0, max: 40, step: 1, def: 0, options: ['lenAuto'], dynamic: true },
     { key: 'D2', min: 50,  max: 600,  step: 1,    def: 300 },
     { key: 'C',  min: 150, max: 2000, step: 10,   def: 500 },
     // power source of the Ks table (T12-13): the column Ks is read in
@@ -552,7 +585,8 @@ const HOME = {
   'given.npeak': 'shaft',
   'vbelt.ratio': 'pulley',
   'vbelt.section': 'pulley',     // belt section and rated-power table row, chosen with the pulley
-  'vbelt.dTab': 'pulley',        // belt tensions act on pulley D
+  'vbelt.dTab': 'pulley',
+  'vbelt.len': 'pulley',        // belt tensions act on pulley D
   'layout.ab': 'shaft',           // where the parts sit along the shaft
   'layout.bc': 'shaft',
   'layout.cd': 'shaft',
@@ -820,7 +854,9 @@ function vbeltDesign() {
   const V = EQ.beltSpeedFtPerMin(dD, P.drive.n);
   const sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
   const want = EQ.vBeltPitchLengthFromCenterDistance(P.vbelt.C / IN, big, small) - EQ.V_BELT_LENGTH_ADD[sec];
-  const Lin = sizes.find(x => x >= want) || sizes[sizes.length - 1];
+  // the standard length chosen in the V-belt card, or (Automatic) the next one up from the wanted length
+  const LinAuto = sizes.find(x => x >= want) || sizes[sizes.length - 1];
+  const Lin = P.vbelt.len >= 1 && P.vbelt.len <= sizes.length ? sizes[P.vbelt.len - 1] : LinAuto;
   const C = EQ.vBeltCenterDistance(EQ.vBeltPitchLength(sec, Lin), big, small);
   const Ptab = EQ.vBeltTabulatedPower(sec, small, V);
   let Nb = null;
@@ -828,7 +864,7 @@ function vbeltDesign() {
     const Pa = EQ.vBeltAllowablePower(EQ.vBeltAngleFactor(big, small, C), EQ.vBeltLengthFactor(sec, Lin), Ptab);
     Nb = EQ.vBeltCount(Pd, Pa);
   }
-  return { sec, auto, chosen: P.vbelt.section >= 1, S, Pd, big, small, V, C, Ptab, Nb };
+  return { sec, auto, chosen: P.vbelt.section >= 1, S, Pd, big, small, V, C, Ptab, Nb, Lin, LinAuto, lenChosen: Lin !== LinAuto || P.vbelt.len >= 1 };
 }
 
 const nf = (x, n) => String(Math.round(x * Math.pow(10, n == null ? 1 : n)) / Math.pow(10, n == null ? 1 : n));
@@ -1238,6 +1274,9 @@ const CHECKS = [
     g => { const s = gearStandards(g); return { f: 'm<sub>n, std</sub> ≥ m<sub>t</sub> × cos ψ', s: `${s.mStd} mm ≥ ${nf(s.mn, 2)} mm` }; }],
   ['stdPitch', g => { const s = gearStandards(g); return s.pdStd != null && s.pdStd <= s.pd + 1e-9; },
     g => { const s = gearStandards(g); return { f: 'p<sub>d, std</sub> ≤ 25.4 / m<sub>n</sub>', s: `${s.pdStd} ≤ ${nf(s.pd, 2)} in⁻¹` }; }],
+  // a Km chosen in the Gear check card must not be below the one the face width asks for
+  ['kmChoice', () => !(P.design.Km >= 1) || EQ.KM_VALUES[P.design.Km - 1] >= EQ.loadDistributionFactorSI(P.gear.w),
+    () => ({ f: 'K<sub>m</sub> ≥ K<sub>m</sub>(F)', s: `${P.design.Km >= 1 ? EQ.KM_VALUES[P.design.Km - 1] : EQ.loadDistributionFactorSI(P.gear.w)} ≥ ${EQ.loadDistributionFactorSI(P.gear.w)}` })],
   ['minTeeth', () => P.pinion.z >= minPinionTeeth(),
     () => ({ f: 'z<sub>p</sub> ≥ N<sub>min</sub>', s: `${P.pinion.z} ≥ ${minPinionTeeth()}` })],
   ['motor', () => Math.abs(P.drive.n * P.gear.z / P.pinion.z - P.given.motor) / P.given.motor <= 0.02,
@@ -1728,18 +1767,26 @@ function calcSteps(g) {
         + fig('diametralPitches', pdS.std != null ? [{ row: pdS.row, col: pdS.column }] : [], pdS.std != null ? 'pd = ' + pdS.std : ''),
     });
 
-    const Ka = EQ.applicationFactor('uniform', 'moderateShock');
+    const kaRow = ['uniform', 'lightShock', 'mediumShock'][P.design.kaDriver];
+    const kaCol = ['uniform', 'moderateShock', 'heavyShock'][P.design.kaDriven];
+    const Ka = EQ.applicationFactor(kaRow, kaCol);
     steps.push({
-      f: t('kaSel'),
+      f: fill('kaSel', { drv: t('opt.' + ['kaDrvUniform', 'kaDrvLight', 'kaDrvMedium'][P.design.kaDriver]),
+                         dn: t('opt.' + ['kaDnUniform', 'kaDnModerate', 'kaDnHeavy'][P.design.kaDriven]) }),
       r: `K<sub>a</sub> = ${f(Ka, 2)}`,
-      fig: fig('Ka', [{ row: 'uniform', col: 'moderateShock' }], 'Ka = ' + f(Ka, 2)),
+      fig: fig('Ka', [{ row: kaRow, col: kaCol }], 'Ka = ' + f(Ka, 2)),
     });
 
-    const Km = EQ.loadDistributionFactorSI(F);
-    const kmRow = F <= 50 ? 50 : F <= 150 ? 150 : F <= 250 ? 250 : 500;
+    const kmAutoRow = F <= 50 ? 50 : F <= 150 ? 150 : F <= 250 ? 250 : 500;
+    const kmOn = P.design.Km >= 1;   // a Km chosen in the Gear check card
+    const kmRow = kmOn ? [50, 150, 250, 500][P.design.Km - 1] : kmAutoRow;
+    const Km = kmOn ? EQ.KM_VALUES[P.design.Km - 1] : EQ.loadDistributionFactorSI(F);
     steps.push({
-      f: fill('kmSel', { F: f(F, 0), row: kmRow }),
-      r: `K<sub>m</sub> = ${f(Km, 1)}`,
+      f: 'K<sub>m</sub> = f(F) ,  F = w<sub>B</sub>',
+      s: fill('kmSel', { F: f(F, 0), row: kmAutoRow === 50 ? '< 50' : kmAutoRow,
+                         range: kmAutoRow === 50 ? `F ≤ 50 mm` : `${{ 150: 50, 250: 150, 500: 250 }[kmAutoRow]} mm < F ≤ ${kmAutoRow} mm` }),
+      r: `K<sub>m</sub> = ${f(Km, 1)}` + (kmOn ? ` (${t('chosenWord')})` : ''),
+      sym: { F: 'gear.w', w_B: 'gear.w' },
       fig: fig('Km', [{ row: kmRow, col: 'Km' }], 'Km = ' + f(Km, 1)),
     });
 
@@ -1755,10 +1802,10 @@ function calcSteps(g) {
 
     // the J table that matches the pressure angle φ and helix angle ψ of gear B (the closest one when no
     // table has exactly those angles)
-    const jt = EQ.jTableFor(P.gear.phi, P.gear.beta);
+    const jt = EQ.jTableChosen(P.gear.jTab, P.gear.phi, P.gear.beta);
     const J = EQ.geometryFactorJ(jt.key, pn.z, gr.z);
     steps.push({
-      f: fill('jTable', { t: jt.name, phi: jt.phi, psi: jt.psi, near: jt.exact ? '' : t('jNear') }) + ' ;  '
+      f: fill('jTable', { t: jt.name, phi: jt.phi, psi: jt.psi, near: jt.chosen ? ', ' + t('chosenWord') : jt.exact ? '' : t('jNear') }) + ' ;  '
         + fill(J ? 'jSel' : 'jNone', { np: pn.z, ng: gr.z, npu: J && J.NpUsed, ngu: J && J.NgUsed }),
       sym: { φ: 'gear.phi', ψ: 'gear.beta' },
       r: J ? `J<sub>p</sub> = ${f(J.pinion, 2)} ,  J<sub>g</sub> = ${f(J.gear, 2)}` : t('jNoneR'),
@@ -1842,13 +1889,14 @@ function calcSteps(g) {
       const Cwant = P.vbelt.C / IN;
       const LpWant = EQ.vBeltPitchLengthFromCenterDistance(Cwant, big, small);
       const add = EQ.V_BELT_LENGTH_ADD[sec], sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
-      const Lin = sizes.find(x => x >= LpWant - add) || sizes[sizes.length - 1];
+      const lenOn = P.vbelt.len >= 1 && P.vbelt.len <= sizes.length;
+      const Lin = lenOn ? sizes[P.vbelt.len - 1] : (sizes.find(x => x >= LpWant - add) || sizes[sizes.length - 1]);
       const Lp = EQ.vBeltPitchLength(sec, Lin);
       steps.push({
         f: 'L<sub>p</sub> = 2C + π (D + d) / 2 + (D − d)² / (4C)',
-        sym: { C: 'vbelt.C' },
+        sym: { C: 'vbelt.C', L_p: 'vbelt.len' },
         s: `2 × ${f(Cwant, 2)} + π (${f(big, 2)} + ${f(small, 2)}) / 2 + (${f(big, 2)} − ${f(small, 2)})² / (4 × ${f(Cwant, 2)}) = ${f(LpWant, 1)} in`,
-        r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
+        r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}${lenOn ? ` (${t('chosenWord')})` : ''}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
         fig: fig('vbeltLengths', [{ row: sec }], sec + Lin),
       });
 
@@ -3325,12 +3373,33 @@ function syncTableDiameters() {
   i.range.value = String(P.vbelt.dTab);
 }
 
+let lenSec = null;
+function syncBeltLengths() {
+  const i = inputs.find(x => x.comp === 'vbelt' && x.key === 'len');
+  if (!i) return;
+  const { sec } = vbeltDesign();
+  const sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
+  if (P.vbelt.len > sizes.length) P.vbelt.len = 0;
+  if (sec !== lenSec) {
+    lenSec = sec;
+    const o0 = document.createElement('option');
+    o0.value = '0'; o0.dataset.i18n = 'opt.lenAuto'; o0.textContent = t('opt.lenAuto');
+    i.range.replaceChildren(o0, ...sizes.map((L, k) => {
+      const o = document.createElement('option');
+      o.value = String(k + 1); o.textContent = sec + L;
+      return o;
+    }));
+  }
+  i.range.value = String(P.vbelt.len);
+}
+
 function syncInputs() {
   inputs.forEach(i => { i.range.value = i.number.value = P[i.comp][i.key]; });
 }
 
 function updateReadout(g) {
   syncTableDiameters();
+  syncBeltLengths();
   $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n);
   const L = g.loads;
   const rows = [
