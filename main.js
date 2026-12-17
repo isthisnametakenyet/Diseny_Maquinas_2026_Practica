@@ -30,6 +30,9 @@ function scheduleBands() {
   bandTimer = setTimeout(() => { const a = anchorOf(); updateBands(); annotateCalc(); restoreAnchor(a); }, 140);   // ranges first: the steps list them
 }
 
+// the table figures fit their boxes to the printed numbers once their images are read: draw them again then
+window.addEventListener('tablefigs-ready', () => redrawAll());
+
 let pending = false;
 function redrawAll() {
   if (pending) return;

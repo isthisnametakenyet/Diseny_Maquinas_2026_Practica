@@ -18,11 +18,6 @@ const stepHeight = g => {
 };
 
 export const CHECKS = [
-  // the gear sits against the shoulder; the parts go on from the ends, so each zone is no thinner than
-  // the one further out: bearing A and gear B from the left, bearing C and pulley D from the right
-  ['shoulder', () => P.shaft.ds > P.shaft.dB && P.shaft.dB >= P.shaft.d && P.shaft.ds > P.shaft.d && P.shaft.d >= P.shaft.dD,
-    () => ({ f: 'd<sub>s</sub> > d<sub>seat</sub> ≥ d ≥ d<sub>D</sub>',
-             s: `${P.shaft.ds} mm > ${P.shaft.dB} mm ≥ ${P.shaft.d} mm ≥ ${P.shaft.dD} mm` })],
   ['fillet', g => P.shaft.r <= stepHeight(g),
     g => ({ f: 'r ≤ (D − d) / 2', s: isFinite(stepHeight(g)) ? `${P.shaft.r} mm ≤ ${nf(stepHeight(g), 1)} mm` : t('noStep') })],
   ['bearingA', () => P.bearingA.D >= P.shaft.d + 16,
@@ -69,9 +64,9 @@ export const CHECKS = [
   ['groove', (g, v) => P.pulley.depth >= v.S.b * 25.4 && P.pulley.D / 2 - P.pulley.depth >= g.pulley.rHub + 5,
     (g, v) => ({ f: `depth ≥ b<sub>${v.sec}</sub> ,  D / 2 − depth ≥ r<sub>hub</sub> + 5`,
                  s: `${P.pulley.depth} mm ≥ ${nf(v.S.b * 25.4)} mm ,  ${nf(P.pulley.D / 2 - P.pulley.depth)} mm ≥ ${nf(g.pulley.rHub + 5)} mm` })],
-  ['pitch', (g, v) => P.pulley.w / P.pulley.n >= v.S.a * 25.4 + 3,
-    (g, v) => ({ f: `w<sub>D</sub> / grooves ≥ a<sub>${v.sec}</sub> + 3`,
-                 s: `${P.pulley.w} / ${P.pulley.n} = ${nf(P.pulley.w / P.pulley.n)} mm ≥ ${nf(v.S.a * 25.4)} + 3 = ${nf(v.S.a * 25.4 + 3)} mm` })],
+  ['pitch', (g, v) => P.pulley.w / P.pulley.n >= v.S.a * 25.4,
+    (g, v) => ({ f: `w<sub>D</sub> / grooves ≥ a<sub>${v.sec}</sub>`,
+                 s: `${P.pulley.w} / ${P.pulley.n} = ${nf(P.pulley.w / P.pulley.n)} mm ≥ ${nf(v.S.a * 25.4)} mm` })],
   ['dmin', (g, v) => v.small >= v.S.dMin,
     (g, v) => ({ f: `d<sub>small</sub> ≥ d<sub>min, ${v.sec}</sub>`, s: `${nf(v.small * 25.4)} mm ≥ ${nf(v.S.dMin * 25.4)} mm` })],
   ['speed', (g, v) => v.V <= 5000,

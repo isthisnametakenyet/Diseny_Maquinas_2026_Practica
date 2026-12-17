@@ -185,7 +185,8 @@ function calcSteps(g) {
       }
       steps.push({
         f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }) + ' ;  ' + dDef.f,
-        s: dDef.s,
+        // d_min and a are read from the section table (T12 p. 5, in inches, a as printed there) and turned into mm
+        s: dDef.s + ` ;  ${t('tableWord')} T12-5, ${sec}: d<sub>min</sub> = ${f(S.dMin, 1)} in × 25.4 = ${f(S.dMin * IN, 0)} mm ,  a<sub>${sec}</sub> = ${{ A: '1/2', B: '21/32', C: '7/8', D: '1 1/4', E: '1 1/2' }[sec]} in = ${f(S.a, 3)} in × 25.4 = ${f(S.a * IN, 1)} mm`,
         sym: { d_tab: 'vbelt.dTab', D_D: 'pulley.D', D_2: 'vbelt.D2' },
         r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm ,  a<sub>${sec}</sub> = ${f(S.a, 3)} in = ${f(S.a * IN, 1)} mm) ;  d = ${f(small, 2)} in ,  D = ${f(big, 2)} in`,
         fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }, { row: sec, col: 'a' }], t('c.vbeltSection') + ' ' + sec),

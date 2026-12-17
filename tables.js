@@ -63,7 +63,7 @@
       src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24', w: 1190, h: 851,
       rows: { '0.014': 345, '0.028': 362, '0.056': 380, '0.084': 409, '0.11': 426, '0.17': 444, '0.28': 473, '0.42': 491, '0.56': 508, block: 449 },   // block: the one value between the arrows
       cols: { V: 369, X: 540, Y: 636, e: 1130 },
-      rowLabel: { x: 185, w: 62 }, colHead: { y: 193, h: 26, w: 36, at: { e: [1130, 36, 128] } }, cell: { w: 66, h: 22 },
+      rowLabel: { x: 185, w: 62 }, colHead: { y: 193, h: 26, w: 36, at: { e: [1130, 36, 147] } }, cell: { w: 66, h: 22 },
     },
     Ka: {
       src: 'tables/table-8-17-Ka.png', title: 'Tabla 8-17, T08 p. 44', w: 1068, h: 373,
@@ -233,6 +233,77 @@
   const n1 = v => Math.round(v * 10) / 10;
   let uid = 0;
 
+  // ---- the ink of every grid table: a red box is fitted to the number printed there, so it never cuts it ----
+  // The images are read once into a canvas; until they are, the boxes use the positions given above, and
+  // 'tablefigs-ready' is sent on window when they are, so the page can draw the figures again.
+  const INK = {};
+  (function loadInk() {
+    if (typeof document === 'undefined') return;
+    const ids = Object.keys(TABLES).filter(id => TABLES[id].rows && TABLES[id].cols);
+    let left = ids.length;
+    const done = () => { if (--left === 0) root.dispatchEvent(new Event('tablefigs-ready')); };
+    ids.forEach(id => {
+      const T = TABLES[id], img = new Image();
+      img.onload = () => {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+          const cx = cv.getContext('2d', { willReadFrequently: true });
+          cx.drawImage(img, 0, 0);
+          INK[id] = { w: cv.width, h: cv.height, sx: cv.width / T.w, sy: cv.height / T.h, d: cx.getImageData(0, 0, cv.width, cv.height).data };
+        } catch (e) { /* no pixels (file:// pages): keep the given positions */ }
+        done();
+      };
+      img.onerror = done;
+      img.src = T.src;
+    });
+  })();
+
+  // Fit a box { x, y, w, h, left, top } to the printed value around its centre: the text line through it,
+  // then the characters along that line. Table rules and the arrows of the tables (long straight lines) are
+  // left out. The box only grows: it is at least the given size, centred on the ink.
+  function fitInk(id, c) {
+    const I = INK[id];
+    if (!I) return c;
+    const dark = (x, y) => {
+      x = Math.round(x * I.sx); y = Math.round(y * I.sy);
+      if (x < 0 || y < 0 || x >= I.w || y >= I.h) return false;
+      const k = (y * I.w + x) * 4, d = I.d;
+      return d[k + 3] > 128 && 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2] < 120;
+    };
+    const X0 = Math.round(c.left - c.w * 0.3), X1 = Math.round(c.left + c.w * 1.3);
+    const Y0 = Math.round(c.y - c.h * 1.5), Y1 = Math.round(c.y + c.h * 1.5);
+    // columns and rows of the window that are a line (inked nearly all along) are not part of any number
+    const lineX = {}, lineY = {};
+    for (let x = X0; x <= X1; x++) { let n = 0; for (let y = Y0; y <= Y1; y++) n += dark(x, y); if (n > 0.7 * (Y1 - Y0)) lineX[x] = 1; }
+    for (let y = Y0; y <= Y1; y++) { let n = 0; for (let x = X0; x <= X1; x++) n += dark(x, y); if (n > 0.7 * (X1 - X0)) lineY[y] = 1; }
+    const ink = (x, y) => !lineX[x] && !lineY[y] && dark(x, y);
+    const rowInk = y => { for (let x = X0; x <= X1; x++) if (ink(x, y)) return true; return false; };
+    let yc = null;
+    for (let dy = 0; dy <= c.h * 0.6 && yc == null; dy++) yc = rowInk(Math.round(c.y + dy)) ? Math.round(c.y + dy) : rowInk(Math.round(c.y - dy)) ? Math.round(c.y - dy) : null;
+    if (yc == null) return c;
+    let ya = yc, yb = yc;
+    // a value printed on several lines (2 300 over (191)): every line the given box reaches is part of it
+    for (let y = Math.round(c.top); y <= c.top + c.h; y++) if (y >= Y0 && y <= Y1 && rowInk(y)) { ya = Math.min(ya, y); yb = Math.max(yb, y); }
+    while (ya > Y0 && (rowInk(ya - 1) || lineY[ya - 1])) ya--;
+    while (yb < Y1 && (rowInk(yb + 1) || lineY[yb + 1])) yb++;
+    while (lineY[ya]) ya++;
+    while (lineY[yb]) yb--;
+    const colInk = x => { for (let y = ya; y <= yb; y++) if (ink(x, y)) return true; return false; };
+    let xc = null;
+    for (let dx = 0; dx <= c.w * 0.8 && xc == null; dx++) xc = colInk(Math.round(c.x + dx)) ? Math.round(c.x + dx) : colInk(Math.round(c.x - dx)) ? Math.round(c.x - dx) : null;
+    if (xc == null) return c;
+    // along the line, characters are a gap of at most about half the text height apart
+    const gap = Math.max(4, (yb - ya) * 0.7);
+    let xa = xc, xb = xc;
+    for (let x = xc - 1, miss = 0; x >= X0 && miss <= gap; x--) { if (colInk(x)) { xa = x; miss = 0; } else miss++; }
+    for (let x = xc + 1, miss = 0; x <= X1 && miss <= gap; x++) { if (colInk(x)) { xb = x; miss = 0; } else miss++; }
+    const pad = Math.max(3, Math.min(c.h, c.w) * 0.18);
+    const w = Math.max(c.w, xb - xa + 2 * pad), h = Math.max(c.h, yb - ya + 2 * pad);
+    const x = (xa + xb) / 2, y = (ya + yb) / 2;
+    return Object.assign(c, { x, y, w, h, left: x - w / 2, top: y - h / 2 });
+  }
+
   function render(id, picks, label) {
     const T = TABLES[id];
     if (!T) return '';
@@ -273,15 +344,15 @@
       const x = T.cols ? T.cols[p.col] : null;
       if (x == null) return;
       const w = (T.colWidth && T.colWidth[p.col]) || T.cell.w;
-      cells.push({ x, y, w, h, left: x - w / 2, top: y - h / 2, row: p.row, col: p.col, colOnly: !!p.colOnly });
+      cells.push(fitInk(id, { x, y, w, h, left: x - w / 2, top: y - h / 2, row: p.row, col: p.col, colOnly: !!p.colOnly }));
     });
 
     // ---- merge: values of one column that (nearly) touch become one box, each row still pointing into it ----
     cells.forEach(c => { c.rows = [{ row: c.row, y: c.y }]; });
-    cells.sort((a, b) => a.x - b.x || a.top - b.top);
+    cells.sort((a, b) => a.col < b.col ? -1 : a.col > b.col ? 1 : a.top - b.top);
     for (let i = 0; i < cells.length - 1; i++) {
       const a = cells[i], b = cells[i + 1];
-      if (a.x !== b.x || a.colOnly || b.colOnly || b.top - (a.top + a.h) > Math.min(a.h, b.h) * 0.6) continue;
+      if (Math.abs(a.x - b.x) > Math.min(a.w, b.w) / 2 || a.colOnly || b.colOnly || b.top - (a.top + a.h) > Math.min(a.h, b.h) * 0.6) continue;
       const top = Math.min(a.top, b.top), bottom = Math.max(a.top + a.h, b.top + b.h), w = Math.max(a.w, b.w);
       Object.assign(a, { top, h: bottom - top, y: (top + bottom) / 2, w, left: a.x - w / 2, rows: a.rows.concat(b.rows) });
       cells.splice(i + 1, 1);

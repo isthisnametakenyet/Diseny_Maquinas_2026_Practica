@@ -20,7 +20,7 @@ const SYM = {
 };
 // symbols whose meaning depends on the check they appear in
 export const SYM_IN = {
-  shoulder: { d: 'shaft.d' }, bearingA: { d: 'shaft.d' }, bearingC: { d: 'shaft.d' },
+  bearingA: { d: 'shaft.d' }, bearingC: { d: 'shaft.d' },
   face: { F: 'gear.w' }, centre: { C: 'vbelt.C', D: 'step:ct19', d: 'step:ct19' },
   fillet: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
   speed: { d: 'step:ct20', V: 'step:ct20' },   // d: the pulley the belt speed is worked out on
