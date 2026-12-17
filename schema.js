@@ -57,6 +57,9 @@ export const SCHEMA = [
   { id: 'bearingA', params: [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
     { key: 'w',          min: 5,  max: 60,  step: 1, def: 19 },
+    // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
+    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
+    { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -81,6 +84,9 @@ export const SCHEMA = [
   { id: 'bearingC', params: [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
     { key: 'w',          min: 5,  max: 60,  step: 1, def: 19 },
+    // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
+    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
+    { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.

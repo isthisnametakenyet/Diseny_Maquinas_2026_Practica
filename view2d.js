@@ -208,6 +208,31 @@ export function draw2D(g) {
     text(xb - xa > 58 ? len + ' mm' : len, (xa + xb) / 2, yd + 13, xb - xa > 30 ? 11.5 : 10, COLORS.dim);
   }
 
+  // diameter of each zone of the shaft, as a vertical dimension across it, where the zone is thick enough and
+  // has a stretch free of the parts mounted on it (bearings, gear, pulley) to draw it in
+  if (visible.shaft) {
+    const covered = [];
+    if (visible.bearingA) covered.push([g.xA - g.bA.w / 2, g.xA + g.bA.w / 2]);
+    if (visible.bearingC) covered.push([g.xC - g.bC.w / 2, g.xC + g.bC.w / 2]);
+    if (visible.gear) covered.push([g.xB - g.gear.w / 2, g.xB + g.gear.w / 2]);
+    if (visible.pulley) covered.push([g.pulley.x - g.pulley.w / 2 - (g.pulley.hubLen || 0), g.pulley.x + g.pulley.w / 2 + (g.pulley.hubLen || 0)]);
+    g.zones.forEach(([za, zb, r]) => {
+      const hpx = 2 * r * s;
+      if (hpx < 24) return;   // room for the two arrow heads
+      // the widest stretch of this zone that no part covers
+      let free = [[za, zb]];
+      covered.forEach(([ca, cb]) => {
+        free = free.flatMap(([fa, fb]) => (cb <= fa || ca >= fb ? [[fa, fb]] : [[fa, ca], [cb, fb]].filter(q => q[1] - q[0] > 0.5)));
+      });
+      const best = free.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0];
+      if (!best || (best[1] - best[0]) * s < 34) return;
+      const x = X((best[0] + best[1]) / 2) - 8, yt = cy - r * s, yb = cy + r * s;
+      arrow(x, cy, x, yt, COLORS.dim, 1);
+      arrow(x, cy, x, yb, COLORS.dim, 1);
+      text('Ø' + (2 * r).toFixed(0), x + 16, cy - r * s / 2, 11, COLORS.dim);
+    });
+  }
+
   // gear forces
   if (opts.forces && visible.gear) {
     // with the pinion shown the forces act at the pitch point of the mesh

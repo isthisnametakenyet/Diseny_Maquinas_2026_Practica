@@ -154,6 +154,28 @@ export const seatRadius = () => P.shaft.dB / 2;
 // (gear B and bearing C, where the diameter does not change). At each one: stresses, the Goodman fatigue
 // factor, the diameter Goodman asks for, and the yield factor at the starting peak.
 // x is measured from bearing A, as in derive(). Forces in N, lengths in mm, moments in N mm, stresses in MPa.
+// Rolling bearings (Norton 7.10): the loads on each one, the life wanted, the equivalent load and the ratings
+// the bearing needs (the minimums), and whether the ratings typed in for the bearing picked reach them.
+export function bearingDesign(g) {
+  const a = shaftAnalysis(g), d = P.shaft.d;
+  const L = 60 * SPEED_RPM * P.given.bearLife / 1e6;               // 10^6 rev
+  const KR = EQ.bearingReliabilityFactor(P.given.relBear);
+  const one = (id, Fr, Fa) => {
+    const C = P[id].C * 1000, C0 = P[id].C0 * 1000;
+    const P0 = EQ.staticEquivalentLoad(Fr, Fa);                     // minimum C0
+    const eq = EQ.bearingEquivalentLoad(Fr, Fa, C0);                // e and Y with the C0 of the bearing picked
+    const Creq = EQ.requiredDynamicRating(eq.P, L, KR);             // minimum C
+    // before any bearing is known: the largest Y of Fig. 7-24 (smallest F_a / C0), the safe side
+    const Pworst = Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : Fr;
+    const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR);
+    const life = KR * Math.pow(C / eq.P, 3);
+    return { id, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
+             ok: C >= Creq && C0 >= P0 };
+  };
+  // A is the located bearing: it takes the axial load of the helical gear
+  return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };
+}
+
 export function shaftAnalysis(g) {
   const L = g.loads, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd, span = ab + bc, xD = span + cd;
   const r = P.gear.d / 2, Fb = L.F1 + L.F2, sh = P.shaft;

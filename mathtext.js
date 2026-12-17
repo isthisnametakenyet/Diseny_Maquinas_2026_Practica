@@ -24,7 +24,7 @@ export const SYM_IN = {
   face: { F: 'gear.w' }, centre: { C: 'vbelt.C', D: 'step:ct19', d: 'step:ct19' },
   fillet: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
   speed: { d: 'step:ct20', V: 'step:ct20' },   // d: the pulley the belt speed is worked out on
-  groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n' }, belts: { grooves: 'pulley.n' },
+  groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section belts: { grooves: 'pulley.n' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
 // ("Ft = 636.6 N" defines Ft). A calculated symbol in a later equation links to the nearest step before

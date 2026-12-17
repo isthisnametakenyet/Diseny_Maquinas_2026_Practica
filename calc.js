@@ -4,7 +4,7 @@
 
 import { T, t } from './i18n.js';
 import { $, anyLocked, inputs, locked, P, unknown } from './state.js';
-import { derive, gearStandards, POWER_W, shaftAnalysis, SPEED_RPM } from './model.js';
+import { bearingDesign, derive, gearStandards, POWER_W, shaftAnalysis, SPEED_RPM } from './model.js';
 import { copyButton, latexOf, linkSymbols, readSymDefs, resetLatex, stackFractions, toLatex } from './mathtext.js';
 import { bandOf, checkNow, checksHtml } from './checks.js';
 import { shaftDiagramsSvg } from './shaftdiagram.js';
@@ -187,8 +187,8 @@ function calcSteps(g) {
         f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }) + ' ;  ' + dDef.f,
         s: dDef.s,
         sym: { d_tab: 'vbelt.dTab', D_D: 'pulley.D', D_2: 'vbelt.D2' },
-        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm) ;  d = ${f(small, 2)} in ,  D = ${f(big, 2)} in`,
-        fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }], t('c.vbeltSection') + ' ' + sec),
+        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm ,  a<sub>${sec}</sub> = ${f(S.a, 3)} in = ${f(S.a * IN, 1)} mm) ;  d = ${f(small, 2)} in ,  D = ${f(big, 2)} in`,
+        fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }, { row: sec, col: 'a' }], t('c.vbeltSection') + ' ' + sec),
       });
 
       const V = EQ.beltSpeedFtPerMin(dD, SPEED_RPM);
@@ -449,12 +449,83 @@ function calcSteps(g) {
         r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ` ;  N<sub>pic</sub> = ${f(a.Ny, 2)} (${a.worstY.id})`,
       });
     }
+
+    // ---- rolling bearings (Norton 7.10): loads, reliability, equivalent load, rating needed, catalogue bearing ----
+    {
+      const bd = bearingDesign(g), a = shaftAnalysis(g), A = bd.A, C = bd.C;
+      const both = fn => [A, C].map(x => fn(x, x.id === 'bearingA' ? 'A' : 'C')).join(' ;  ');
+      steps.push({
+        key: 'brgLoads',
+        f: 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
+        s: `√(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²) ,  ${f(A.Fa, 1)} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)`,
+        r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = 0 N`,
+      });
+      steps.push({
+        key: 'brgKR',
+        f: 'L<sub>P</sub> = K<sub>R</sub> × L<sub>10</sub>  (Norton 7.19, ' + t('tableWord') + ' 7-5)',
+        s: `R = ${P.given.relBear} %`,
+        r: `K<sub>R</sub> = ${f(bd.KR, 3)}`,
+      });
+      steps.push({
+        key: 'brgP',
+        f: 'F<sub>a</sub> / (V F<sub>r</sub>) > e  ⇒  P = X V F<sub>r</sub> + Y F<sub>a</sub> ,  X = 0.56 ;  ' + t('elseWord') + '  P = V F<sub>r</sub>  (V = 1 ,  Fig. 7-24)',
+        s: both((x, k) => `${k}: F<sub>a</sub> / C<sub>0</sub> = ${f(x.Fa, 1)} / ${f(x.C0, 0)} = ${f(x.eq.ratio, 3)} → e = ${f(x.eq.e, 2)} ,  F<sub>a</sub> / F<sub>r</sub> = ${f(x.Fr ? x.Fa / x.Fr : 0, 3)}`
+          + (x.eq.thrust ? ` > e → X = 0.56 ,  Y = ${f(x.eq.Y, 2)}` : ' ≤ e → X = 1 ,  Y = 0')),
+        r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
+      });
+      steps.push({
+        key: 'brgC',
+        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/3</sup>  (' + t('ballWord') + ', Norton 7.20c) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, 0.6 F<sub>r</sub> + 0.5 F<sub>a</sub>)',
+        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>1/3</sup> ,  max(${f(x.Fr, 1)}, 0.6 × ${f(x.Fr, 1)} + 0.5 × ${f(x.Fa, 1)})`),
+        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  C<sub>0,min</sub> = ${f(x.P0 / 1000, 2)} kN`)
+          + (A.Fa > 0 ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+      });
+      steps.push({
+        key: 'brgLife',
+        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>3</sup>  (Norton 7.20c)',
+        s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>3</sup>`),
+        r: both((x, k) => `L<sub>${k}</sub> = ${f(x.life, 0)} × 10<sup>6</sup> rev = ${f(x.lifeH, 0)} h`),
+      });
+    }
   }
 
   return steps;
 }
 
+// Keep the reader where they are: before the list is rebuilt, note the first step (or check) at the top of the
+// view and how far down it sits; after, scroll so that same step is back in the same place, whatever changed
+// above it (values, fixed variables, theme, language).
+export function anchorOf() {
+  const list = $('#calcList');
+  if (!list || !list.offsetParent) return null;                 // the tab is hidden
+  const box = $('#tabCalc');
+  const scroller = box.scrollHeight > box.clientHeight + 1 ? box : null;   // the panel, or the page on narrow screens
+  const top = scroller ? scroller.getBoundingClientRect().top : 0;
+  const el = [...list.querySelectorAll('[data-anchor], .calc-step[id], .calc-heading')]
+    .find(e => e.getBoundingClientRect().bottom > top + 1);
+  if (!el) return null;
+  return { key: el.dataset.anchor || el.id || el.textContent, top: el.getBoundingClientRect().top };
+}
+export function restoreAnchor(a) {
+  if (!a) return;
+  const list = $('#calcList');
+  const el = [...list.querySelectorAll('[data-anchor], .calc-step[id], .calc-heading')]
+    .find(e => (e.dataset.anchor || e.id || e.textContent) === a.key);
+  if (!el) return;
+  const dy = el.getBoundingClientRect().top - a.top;
+  if (Math.abs(dy) < 0.5) return;
+  const box = $('#tabCalc'), before = box.scrollTop;
+  box.scrollTop += dy;
+  if (box.scrollTop === before) window.scrollBy(0, dy);       // the page scrolls, not the panel
+}
+
 export function updateCalc(g) {
+  const anchor = anchorOf();
+  renderCalc(g);
+  restoreAnchor(anchor);
+}
+
+function renderCalc(g) {
   resetLatex();
   const steps = calcSteps(g);
   readSymDefs(anyLocked() ? steps : []);
@@ -470,7 +541,7 @@ export function updateCalc(g) {
     const why = T[vk] ? t(vk) : '';
     latexOf['step-' + k] = toLatex(st.f) + (st.s ? ' = ' + toLatex(st.s) : '') + ' \\;\\Rightarrow\\; ' + toLatex(st.r);
     return `
-    <div class="calc-step" id="step-${k}">
+    <div class="calc-step" id="step-${k}" data-anchor="${tk}">
       <div class="num">${k + 1}</div>
       <h3>${t(tk)}</h3>
       ${copyButton('step-' + k)}

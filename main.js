@@ -18,7 +18,7 @@ import { $, onRefresh, opts, refresh, saveState } from './state.js';
 import { derive } from './model.js';
 import { copyLatex } from './mathtext.js';
 import { updateBands } from './checks.js';
-import { annotateCalc, updateCalc } from './calc.js';
+import { anchorOf, annotateCalc, restoreAnchor, updateCalc } from './calc.js';
 import { draw2D, init2D } from './view2d.js';
 import { init3D, view3d } from './view3d.js';
 import { applyLang, applyPanels, buildUI, goToVariable, select, syncInputs, updateReadout } from './ui.js';
@@ -27,7 +27,7 @@ import { solveUnknowns } from './solve.js';
 let bandTimer = 0;
 function scheduleBands() {
   clearTimeout(bandTimer);
-  bandTimer = setTimeout(() => { updateBands(); annotateCalc(); }, 140);   // ranges first: the steps list them
+  bandTimer = setTimeout(() => { const a = anchorOf(); updateBands(); annotateCalc(); restoreAnchor(a); }, 140);   // ranges first: the steps list them
 }
 
 let pending = false;

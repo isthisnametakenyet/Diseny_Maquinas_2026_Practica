@@ -487,12 +487,12 @@ export async function init3D(onSelect) {
 
   const g0 = derive();
   if (visible.vbelt) {
-    // stand back and to the side so the whole belt drive is in view
+    // stand back, up and to the front left (the bearing A end), so the whole belt drive is in view
     const dist = Math.max(g0.len, g0.Rmax * 2, g0.vbelt.C + g0.vbelt.R2 + g0.pulley.R) * 1.25;
-    camera.position.set((g0.x0 + g0.x1) / 2 + dist * 0.85, dist * 0.42, g0.vbelt.C / 2 + dist * 0.75);
+    camera.position.set((g0.x0 + g0.x1) / 2 - dist * 0.85, dist * 0.42, g0.vbelt.C / 2 + dist * 0.75);
   } else {
     const dist = Math.max(g0.len, g0.Rmax * 2) * 1.9;
-    camera.position.set((g0.x0 + g0.x1) / 2 + dist * 0.3, dist * 0.32, dist * 0.95);
+    camera.position.set((g0.x0 + g0.x1) / 2 - dist * 0.3, dist * 0.32, dist * 0.95);
   }
   resize();
   rebuild(g0);

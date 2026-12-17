@@ -5,7 +5,7 @@
 import { T, t } from './i18n.js';
 import { ICON } from './schema.js';
 import { $, anyLocked, COLORS, inputs, locked, P, unknown } from './state.js';
-import { derive, gearStandards, minPinionTeeth, nf, seatRadius, shaftAnalysis, vbeltDesign, widestGear } from './model.js';
+import { bearingDesign, derive, gearStandards, minPinionTeeth, nf, seatRadius, shaftAnalysis, vbeltDesign, widestGear } from './model.js';
 import { copyButton, latexOf, linkSymbols, stackFractions, substituteSymbols, SYM_IN, toLatex } from './mathtext.js';
 
 // Every rule the design has to meet: [id, test, detail].
@@ -29,6 +29,11 @@ export const CHECKS = [
     () => ({ f: 'D<sub>A</sub> ≥ d + 16 mm', s: `${P.bearingA.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
   ['bearingC', () => P.bearingC.D >= P.shaft.d + 16,
     () => ({ f: 'D<sub>C</sub> ≥ d + 16 mm', s: `${P.bearingC.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
+  ...['A', 'C'].map(k => ['brg' + k, g => bearingDesign(g)[k].ok, g => {
+    const x = bearingDesign(g)[k];
+    return { f: `C ≥ C<sub>min,${k}</sub> ,  C<sub>0</sub> ≥ C<sub>0,min,${k}</sub>`,
+             s: `${nf(x.C / 1000)} ≥ ${nf(x.Creq / 1000)} kN ,  ${nf(x.C0 / 1000)} ≥ ${nf(x.P0 / 1000)} kN` };
+  }]),
   ['rim', g => g.gear.rf - seatRadius() >= 1.2 * 2.25 * g.gear.m,
     g => ({ f: 't<sub>R</sub> ≥ 1.2 × h<sub>t</sub> ,  t<sub>R</sub> = r<sub>f</sub> − r<sub>seat</sub> ,  h<sub>t</sub> = 2.25 × m',
             s: `${nf(g.gear.rf)} − ${nf(seatRadius())} = ${nf(g.gear.rf - seatRadius())} mm ≥ 1.2 × ${nf(2.25 * g.gear.m, 2)} = ${nf(2.7 * g.gear.m, 2)} mm` })],
