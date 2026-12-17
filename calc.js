@@ -367,6 +367,7 @@ function calcSteps(g) {
       steps.push({
         key: 'shDiag',
         f: 'V(x) = Σ F<sub>i</sub> ,  M(x) = Σ F<sub>i</sub> × (x − x<sub>i</sub>) + Σ C<sub>i</sub> ,  M = √(M<sub>y</sub>² + M<sub>z</sub>²)',
+        sym: { V: false, F_i: false },   // V: the shear force, not the belt speed; F_i: each load, not the belt's initial tension
         s: `C<sub>B</sub> = F<sub>a</sub> × d<sub>B</sub> / 2 = ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)} = ${f(L.Fa * P.gear.d / 2000, 2)} N m`,
         r: `M<sub>max</sub> = ${f(Mmax.M / 1000, 2)} N m  (${Mmax.id}, x = ${f(Mmax.x, 1)} mm) ,  T = ${f(L.torque, 2)} N m`,
         fig: noFigs ? '' : shaftDiagramsSvg(g, a, t),
@@ -402,7 +403,7 @@ function calcSteps(g) {
           f: `K<sub>t</sub> = A × (r / d)<sup>b</sup>  (${t('ktFitOf')} D/d)`,
           s: steps4.map(x => `${x.id}: D / d = ${f(x.D, 0)} / ${f(x.d, 0)} = ${f(x.D / x.d, 3)}, r / d = ${f(a.rf, 1)} / ${f(x.d, 0)} = ${f(a.rf / x.d, 4)}`).join(' ;  '),
           r: steps4.map(x => `${x.id}: K<sub>t</sub> = ${f(x.Kt, 2)}, K<sub>ts</sub> = ${f(x.Kts, 2)}`).join(' ;  '),
-          sym: { r: 'shaft.r' },
+          sym: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
           fig: fig('KtShoulderBending', picks('Kt'), 'Kt') + fig('KtsShoulderTorsion', picks('Kts'), 'Kts'),
         });
         // ---- fatigue stress concentration (T03 p. 18, T04 p. 16) ----
@@ -422,6 +423,7 @@ function calcSteps(g) {
       });
       steps.push({
         key: 'shStress',
+        sym: { d: false },   // d: the shaft diameter at each section
         f: 'σ<sub>a</sub> = K<sub>f</sub> × 32 M / (π d³) ,  τ<sub>m</sub> = K<sub>fs</sub> × 16 T / (π d³) ,  σ<sub>m, axial</sub> = K<sub>f</sub> × 4 F<sub>a</sub> / (π d²)',
         s: each(x => `${x.id}: K<sub>f</sub> = ${f(x.Kf, 2)}, K<sub>fs</sub> = ${f(x.Kfs, 2)}, d = ${f(x.d, 0)} mm, M = ${f(x.M / 1000, 2)} N m, T = ${f(x.T / 1000, 2)} N m, F = ${f(x.N, 0)} N`),
         r: each(x => `${x.id}: σ<sub>a</sub> = ${f(x.sa, 1)} MPa, τ<sub>m</sub> = ${f(x.tm, 1)} MPa, σ<sub>m, axial</sub> = ${f(x.sax, 2)} MPa`),

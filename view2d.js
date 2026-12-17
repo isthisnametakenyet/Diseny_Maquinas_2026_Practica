@@ -56,8 +56,10 @@ export function draw2D(g) {
     two.add(path);
     return style(path, fill, stroke, lw);
   };
+  const texts = [];   // every name and number: drawn last, on a halo, so no shape or belt ever covers one
   const text = (str, x, y, size, fill, italic, weight) => {
     const t = two.makeText(str, x, y);
+    texts.push(t);
     t.size = size || 12;
     t.fill = fill || COLORS.ink;
     t.family = 'system-ui, Segoe UI, sans-serif';
@@ -78,16 +80,26 @@ export function draw2D(g) {
 
   // ---- layout: side view on the left, end view on the right ----
   const { pulley: pl, gear } = g;
-  const sideW = W * 0.62, endW = W - sideW;
-  const s = Math.min((sideW - 90) / g.len, (H - 130) / (g.Rmax + g.top), (endW - 70) / (pl.R * 3.5));
-  const cy = H / 2 + 2 + (g.top - g.Rmax) * s / 2;
+  // the side view takes the largest scale that fits it; the end view (pulley) has its own, below, so a large
+  // pulley does not shrink the shaft. In a short, wide pane the side view is limited by the height: then it
+  // takes a larger share of the width only if that lets it grow, and the end view gets the rest.
+  // A tall pane (Only 2D, or a narrow window) puts the end view under the side view instead of beside it.
+  const stacked = H > W * 0.55;
+  const sideH = stacked ? H * 0.62 : H;
+  const sH = (sideH - 100) / (g.Rmax + g.top);
+  let sideW = stacked ? W : W * 0.62;
+  if (!stacked && sH < (sideW - 90) / g.len) sideW = Math.max(W * 0.5, Math.min(W * 0.62, g.len * sH + 130));
+  const endW = stacked ? W : W - sideW, endH = stacked ? H - sideH : H, endY0 = stacked ? sideH : 0;
+  const s = Math.min((sideW - 90) / g.len, sH);
+  const cy = sideH / 2 + 2 + (g.top - g.Rmax) * s / 2;
   const ox = 45 + ((sideW - 90) - g.len * s) / 2;
   const X = x => ox + (x - g.x0) * s;
   const Y = y => cy - y * s;
   const rectX = (xa, xb, r, fill, stroke, lw) =>
     style(two.makeRectangle((X(xa) + X(xb)) / 2, cy, (xb - xa) * s, 2 * r * s), fill, stroke, lw);
 
-  line(sideW, 34, sideW, H - 12, COLORS.line, 1);
+  if (stacked) line(12, sideH, W - 12, sideH, COLORS.line, 1);
+  else line(sideW, 34, sideW, H - 12, COLORS.line, 1);
 
   // ===================== SIDE VIEW =====================
   if (visible.shaft) {
@@ -184,14 +196,16 @@ export function draw2D(g) {
   }
 
   // dimension chain A–B–C–D
-  const yd = Math.min(Y(-g.Rmax) + 30, H - 22);
+  const yd = Math.min(Y(-g.Rmax) + 30, sideH - 22);
   const stations = [g.xA, g.xB, g.xC, g.xD];
   stations.forEach(x => line(X(x), cy, X(x), yd + 6, COLORS.muted, 0.7));
   for (let i = 0; i < 3; i++) {
     const xa = X(stations[i]), xb = X(stations[i + 1]);
     arrow((xa + xb) / 2, yd, xa, yd, COLORS.dim, 1);
     arrow((xa + xb) / 2, yd, xb, yd, COLORS.dim, 1);
-    text((stations[i + 1] - stations[i]).toFixed(0) + ' mm', (xa + xb) / 2, yd + 13, 11.5, COLORS.dim);
+    // the unit only where there is room for it, so close stations do not run their labels together
+    const len = (stations[i + 1] - stations[i]).toFixed(0);
+    text(xb - xa > 58 ? len + ' mm' : len, (xa + xb) / 2, yd + 13, xb - xa > 30 ? 11.5 : 10, COLORS.dim);
   }
 
   // gear forces
@@ -215,9 +229,12 @@ export function draw2D(g) {
   // ===================== END VIEW (looking along −x, z to the left) =====================
   const drv = visible.vbelt ? g.vbelt : null;                 // driven pulley of the V-belt drive, if shown
   // own scale, so a long centre distance does not shrink the side view
-  const se = drv ? Math.min(s, (endW - 80) / (pl.R + drv.C + drv.R2)) : s;
+  const se0 = Math.min(s, (endW - 70) / (pl.R * 3.5), (endH - 90) / (2 * pl.R));
+  const se = drv ? Math.min(se0, (endW - 80) / (pl.R + drv.C + drv.R2), (endH - 90) / (2 * Math.max(pl.R, drv.R2))) : se0;
   const R = pl.R * se;
-  const ex = W - 35 - R, ey = cy;
+  // side by side: pulley D at the right edge, level with the shaft; stacked: the drive centred under it
+  const ex = stacked ? W / 2 + (drv ? (drv.C * se + drv.R2 * se - R) / 2 : 0) : W - 35 - R;
+  const ey = stacked ? endY0 + endH / 2 - 4 : cy;
   const BELT = COLORS.belt;
   const beltW = Math.max(2.5, pl.depth * 0.6 * se);
   const rp = (pl.R - pl.depth / 2) * se;                      // pitch radius the belt runs on
@@ -312,7 +329,9 @@ export function draw2D(g) {
     text('z', ex - R - 20, ey + 14, 12, COLORS.ink, true);
   }
 
+  texts.forEach(tx => { two.add(tx); tx.stroke = COLORS.paper; tx.linewidth = 3.5; });
   two.update();
+  texts.forEach(tx => { const el = tx._renderer && tx._renderer.elem; if (el) { el.style.paintOrder = 'stroke'; el.style.strokeLinejoin = 'round'; } });
   // the SVG elements exist now: mark each with its component so a click can find it
   tagged.forEach(([shape, id]) => {
     const elem = shape._renderer && shape._renderer.elem;

@@ -211,7 +211,18 @@ export function buildUI() {
     updatePlayButton();
     refresh();
   });
-  [['#optForces', 'forces'], ['#optLabels', 'labels'], ['#optEdges', 'edges']].forEach(([sel, key]) => {
+  // which views the Visual tab shows: both, only the 3D one or only the 2D one (kept between visits)
+  const viewsSel = $('#selViews');
+  const showViews = v => {
+    $('#pane3d').hidden = v === '2d';
+    $('#pane2d').hidden = v === '3d';
+    try { localStorage.setItem('shaftViews', v); } catch (e) { /* storage unavailable */ }
+  };
+  try { viewsSel.value = localStorage.getItem('shaftViews') || 'both'; } catch (e) { /* storage unavailable */ }
+  if (!viewsSel.value) viewsSel.value = 'both';
+  showViews(viewsSel.value);
+  viewsSel.addEventListener('change', () => showViews(viewsSel.value));
+  [['#optForces', 'forces'], ['#optLabels', 'labels'], ['#optEdges', 'edges'], ['#optUnions', 'unions']].forEach(([sel, key]) => {
     $(sel).checked = opts[key];
     $(sel).addEventListener('change', e => { opts[key] = e.target.checked; refresh(); });
   });

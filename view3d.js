@@ -1,9 +1,10 @@
 /* 3D view (Three.js): scene, camera, the parts, the arrows and the animation. onSelect(id) is called on a click. */
 
-import { $, animSpeed, colorOf, COLORS, opts, selected, visible } from './state.js';
+import { $, animSpeed, colorOf, COLORS, opts, P, selected, visible } from './state.js';
 import { derive, pulleyProfile, SPEED_RPM } from './model.js';
 import { ARROW_3D, forceLook } from './arrows.js';
 import { makeGeometry } from './geometry3d.js';
+import { t } from './i18n.js';
 
 export let view3d = null;   // { rebuild(g), resize(), highlight() }
 
@@ -51,6 +52,90 @@ export async function init3D(onSelect) {
     camera.position.copy(controls.target).add(offset.setLength(dist));
   }, { passive: false });
   canvas.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // no browser auto-scroll
+
+  // ---- view cube, top left: turns with the camera; a click on a face looks at the model from that side ----
+  const cubeSize = 100;
+  const cubeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  cubeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  cubeRenderer.setSize(cubeSize, cubeSize);
+  cubeRenderer.domElement.className = 'viewcube';
+  host.appendChild(cubeRenderer.domElement);
+  const cubeScene = new THREE.Scene();
+  const cubeCam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+  cubeScene.add(new THREE.AmbientLight(0xffffff, 2.2));
+  // faces in BoxGeometry order: +x, −x, +y, −y, +z, −z (x along the shaft from A to D, y up, z towards the belt)
+  const FACES = [['cubeRight', [1, 0, 0]], ['cubeLeft', [-1, 0, 0]], ['cubeTop', [0, 1, 0]],
+                 ['cubeBottom', [0, -1, 0]], ['cubeFront', [0, 0, 1]], ['cubeBack', [0, 0, -1]]];
+  const faceTex = (key, hover) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const c = cv.getContext('2d');
+    c.fillStyle = hover ? '#4f7fd6' : '#d8dde3';
+    c.fillRect(0, 0, 128, 128);
+    c.strokeStyle = '#6b7480'; c.lineWidth = 6; c.strokeRect(3, 3, 122, 122);
+    c.fillStyle = hover ? '#ffffff' : '#2b3138';
+    c.font = '700 30px system-ui, Segoe UI, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(t(key), 64, 64);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  let cubeLang = null, cubeHover = -1;
+  const cubeMats = FACES.map(() => new THREE.MeshBasicMaterial());
+  const paintCube = () => {
+    cubeMats.forEach((m, i) => { if (m.map) m.map.dispose(); m.map = faceTex(FACES[i][0], i === cubeHover); m.needsUpdate = true; });
+    cubeLang = t('cubeFront');
+  };
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), cubeMats);
+  cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x4a515a })));
+  cubeScene.add(cube);
+  const cubeRay = new THREE.Raycaster(), cubePtr = new THREE.Vector2();
+  const cubeFaceAt = e => {
+    const r = cubeRenderer.domElement.getBoundingClientRect();
+    cubePtr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    cubeRay.setFromCamera(cubePtr, cubeCam);
+    const hit = cubeRay.intersectObject(cube, false)[0];
+    return hit ? hit.face.materialIndex : -1;
+  };
+  cubeRenderer.domElement.addEventListener('pointermove', e => {
+    const i = cubeFaceAt(e);
+    if (i !== cubeHover) { cubeHover = i; paintCube(); }
+    cubeRenderer.domElement.style.cursor = i >= 0 ? 'pointer' : 'default';
+  });
+  cubeRenderer.domElement.addEventListener('pointerleave', () => { if (cubeHover >= 0) { cubeHover = -1; paintCube(); } });
+  cubeRenderer.domElement.addEventListener('click', e => {
+    const i = cubeFaceAt(e);
+    if (i < 0) return;
+    const dir = new THREE.Vector3(...FACES[i][1]);
+    if (dir.y) {
+      // straight down or up: keep the side the camera is on now, so the model is not turned round on screen
+      const h = camera.position.clone().sub(controls.target).setY(0);
+      if (h.lengthSq() < 1e-9) h.set(0, 0, 1);
+      dir.addScaledVector(h.normalize(), 0.001);
+    }
+    // turn the camera round the orbit centre to the new side, over a short time (eased), at the same distance
+    const from = camera.position.clone().sub(controls.target);
+    camTween = { from: from.clone().normalize(), dist: from.length(), t0: performance.now(),
+                 q: new THREE.Quaternion().setFromUnitVectors(from.clone().normalize(), dir.normalize()) };
+  });
+  let camTween = null;
+  const TWEEN_MS = 500, qNow = new THREE.Quaternion(), qId = new THREE.Quaternion();
+  controls.addEventListener('start', () => { camTween = null; });   // a drag by the user takes over
+  const stepTween = () => {
+    if (!camTween) return;
+    const u = Math.min(1, (performance.now() - camTween.t0) / TWEEN_MS), e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+    qNow.slerpQuaternions(qId, camTween.q, e);
+    camera.position.copy(controls.target).add(camTween.from.clone().applyQuaternion(qNow).multiplyScalar(camTween.dist));
+    camera.lookAt(controls.target);
+    if (u >= 1) camTween = null;
+  };
+  const drawCube = () => {
+    if (cubeLang !== t('cubeFront')) paintCube();      // the face names follow the language
+    cubeCam.position.copy(camera.position).sub(controls.target).setLength(6);
+    cubeCam.quaternion.copy(camera.quaternion);
+    cubeRenderer.render(cubeScene, cubeCam);
+  };
 
   // the component a mesh belongs to: its own tag, or the tag of the mesh it is attached to
   const partOf = o => {
@@ -158,25 +243,74 @@ export async function init3D(onSelect) {
     beltRun = null;
     gearPitch = 2 * Math.PI / g.gear.z;
 
+    // keys (chavetas, DIN 6885): b × h for a shaft radius, the keyway it sits in, and the key itself
+    const keySize = r => (r * 2 <= 22 ? [6, 6] : r * 2 <= 30 ? [8, 7] : r * 2 <= 38 ? [10, 8] : r * 2 <= 44 ? [12, 8] : r * 2 <= 50 ? [14, 9] : [16, 10]);
+    // a stretch with the keyway cut in: the shaft section (a circle with a b × t1 notch at +x) extruded along it
+    const slotted = (xa, xb, r, k, m) => {
+      const a0 = Math.asin(k.b / 2 / r), sh = new THREE.Shape();
+      sh.moveTo(r * Math.cos(a0), r * Math.sin(a0));
+      sh.absarc(0, 0, r, a0, 2 * Math.PI - a0, false);
+      sh.lineTo(r - k.t1, -k.b / 2);
+      sh.lineTo(r - k.t1, k.b / 2);
+      sh.closePath();
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: xb - xa, bevelEnabled: false, curveSegments: 48 });
+      geo.rotateX(-Math.PI / 2);               // extruded along +z, turned to run along the shaft axis (y)
+      geo.translate(0, xa, 0);
+      return new THREE.Mesh(geo, m);
+    };
+    const keyMesh = k => {
+      const keyMat = mat('#e0a83a', { metalness: 0.3, roughness: 0.5 });
+      keyMat.depthTest = false; keyMat.transparent = true; keyMat.opacity = 0.9;
+      const key = new THREE.Mesh(new THREE.BoxGeometry(k.h, k.len, k.b), keyMat);   // h radial (local x), len along the axis
+      key.position.set(k.r - k.t1 + k.h / 2, k.x, 0);
+      key.renderOrder = 10;
+      return key;
+    };
+
     if (visible.pinion) {
       const pn = g.pinion;
       pinionMesh = new THREE.Mesh(helicalGear(pn), mat(colorOf.pinion, { flatShading: true, side: THREE.DoubleSide }));
       pinionMesh.position.set(-pn.yc, pn.x, 0);        // local −X is world +Y: sits on top of B
       pinionMesh.userData = { ratio: g.gear.z / pn.z, pitchG: 2 * Math.PI / g.gear.z, part: 'pinion' };
-      const stub = 50, rs = pn.rf * 0.55;
-      const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(rs, rs, stub, 32),
-        mat(colorOf.shaft, { metalness: 0.7, roughness: 0.35 }));
+      const stub = 50, rs = pn.rf * 0.55, ms = mat(colorOf.shaft, { metalness: 0.7, roughness: 0.35 });
+      const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(rs, rs, stub, 32), ms);
       motorShaft.position.y = -(pn.w / 2 + stub / 2);
       pinionMesh.add(motorShaft);
+      // the motor shaft goes on through the pinion, with its own keyway and key (hidden with the pinion)
+      const [kb, kh] = keySize(rs), pk = { x: 0, len: pn.w * 0.9, r: rs, b: kb, h: kh, t1: 0.6 * kh };
+      // 1 mm past each face of the pinion, so its end is not in the same plane as the pinion face (z-fighting)
+      pinionMesh.add(slotted(-pn.w / 2 - 1, pn.w / 2 + 1, rs, pk, ms));
+      if (opts.unions) pinionMesh.add(keyMesh(pk));
       drive.add(pinionMesh);
     }
+
+    // parallel keys (chavetas longitudinales, DIN 6885): about 0.6 h deep in a keyway cut into the shaft, the
+    // rest in the hub, so the torque passes from the shaft to gear B and pulley D. With Unions on they are drawn
+    // through the hubs (no depth test, on top), to be seen turning with the shaft, whether or not the hubs are.
+    const zoneAt = x => g.zones.find(z => x >= z[0] && x <= z[1]) || g.zones[0];
+    const keys = [[g.gear.x, g.gear.w * 0.9], [g.pulley.x, g.pulley.w * 0.9]].map(([x, len]) => {
+      const r = zoneAt(x)[2], [b, h] = keySize(r);
+      return { x0: x - len / 2, x1: x + len / 2, x, len, r, b, h, t1: 0.6 * h };
+    });
 
     if (visible.shaft) {
       const m = mat(colorOf.shaft, { metalness: 0.7, roughness: 0.35 });
       const cyl = (xa, xb, r) => part3(at(new THREE.Mesh(new THREE.CylinderGeometry(r, r, xb - xa, 48), m), (xa + xb) / 2), 'shaft');
-      spin.add(cyl(g.x0, g.x1, g.d / 2));
-      g.steps.forEach(st => spin.add(cyl(st[0], st[1], st[2])));
+      // each zone of one diameter, split where a keyway runs through it
+      g.zones.forEach(([za, zb, r]) => {
+        let x = za;
+        keys.filter(k => k.x0 < zb && k.x1 > za).sort((p, q) => p.x0 - q.x0).forEach(k => {
+          const ka = Math.max(za, k.x0), kb = Math.min(zb, k.x1);
+          if (ka > x + 0.01) spin.add(cyl(x, ka, r));
+          spin.add(part3(slotted(ka, kb, r, k, m), 'shaft'));
+          x = kb;
+        });
+        if (zb > x + 0.01) spin.add(cyl(x, zb, r));
+      });
     }
+
+    if (opts.unions) keys.forEach(k => spin.add(part3(keyMesh(k), 'shaft')));
+
 
     if (visible.gear) {
       spin.add(part3(at(new THREE.Mesh(helicalGear(g.gear),
@@ -401,8 +535,10 @@ export async function init3D(onSelect) {
       });
       marks.instanceMatrix.needsUpdate = true;
     }
+    stepTween();
     controls.update();
     renderer.render(scene, camera);
+    drawCube();
   });
 
   view3d = { rebuild, resize, highlight };

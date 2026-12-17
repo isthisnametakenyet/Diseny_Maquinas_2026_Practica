@@ -21,7 +21,9 @@ const SYM = {
 // symbols whose meaning depends on the check they appear in
 export const SYM_IN = {
   shoulder: { d: 'shaft.d' }, bearingA: { d: 'shaft.d' }, bearingC: { d: 'shaft.d' },
-  face: { F: 'gear.w' }, centre: { C: 'vbelt.C' }, fillet: { r: 'shaft.r' },
+  face: { F: 'gear.w' }, centre: { C: 'vbelt.C', D: 'step:ct19', d: 'step:ct19' },
+  fillet: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
+  speed: { d: 'step:ct20', V: 'step:ct20' },   // d: the pulley the belt speed is worked out on
   groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n' }, belts: { grooves: 'pulley.n' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
@@ -30,7 +32,7 @@ export const SYM_IN = {
 let symDefs = [];   // [{ key, k }] in step order
 const SYM_UNITS = { in: 1, mm: 1, ft: 1, hp: 1, rpm: 1, lbf: 1, rad: 1, max: 1, min: 1, N: 0 };
 const SYM_ALIAS = { m: 'm_t' };   // the checks write the transverse module as m
-const SYM_RE = /<su[bp]>[^<]*<\/su[bp]>|<[^>]+>|([A-Za-z\u0370-\u03FF]+)(<sub>([^<]*)<\/sub>)?/g;
+const SYM_RE = /<su[bp]>[^<]*<\/su[bp]>|<[^>]+>|([A-Za-z\u00C0-\u024F\u0370-\u03FF]+)(<sub>([^<]*)<\/sub>)?/g;
 let stepTitle = [];   // title key of every step, for the tooltip of a link to it
 export function readSymDefs(steps) {
   symDefs = [];
@@ -54,6 +56,16 @@ export function linkSymbols(html, extra, at) {
   return html.replace(SYM_RE, (m, sym, subTag, sub, offset) => {
     if (!sym || html[offset - 1] === '°') return m;                      // a tag, or the C of °C
     const withSub = sub != null ? sym + '_' + sub : null;
+    // a step can mark a symbol as a local name (false): it is then not linked anywhere
+    if (extra && extra[withSub || sym] === false) return m;
+    // or as the symbol of a given step ('step:' + its title key), when another step defines it later
+    const toStep = extra && extra[withSub || sym];
+    if (typeof toStep === 'string' && toStep.startsWith('step:')) {
+      const k = stepTitle.indexOf(toStep.slice(5));
+      if (k < 0) return m;
+      const title = (t(stepTitle[k]) || '').replace(/<[^>]+>/g, '');
+      return `<button type="button" class="sym calc" data-step="${k}" title="${k + 1}. ${title}">${m}</button>`;
+    }
     const hit = (withSub && ((extra && extra[withSub]) || SYM[withSub])) || (!subTag && ((extra && extra[sym]) || SYM[sym]));
     if (!hit || !T['p.' + hit]) {
       const key = withSub || sym, k = definingStep(SYM_ALIAS[key] || key, at);

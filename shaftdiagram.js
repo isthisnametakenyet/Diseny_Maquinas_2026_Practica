@@ -13,7 +13,7 @@ export function shaftDiagramsSvg(g, a, tr) {
   const x0 = g.x0, x1 = g.x1, X = x => left + (x - x0) / (x1 - x0) * plotW;
   const pts = a.diag.points, eps = 1e-6;
   const edges = [x0, ...pts.filter(p => p > x0 && p < x1), x1];   // the loads split the shaft into stretches
-  let out = '', y = 22;                                       // room above for the section names
+  let out = '', y = 22, dimTop = 0, dimBot = 0;   // dimTop/dimBot: the band of length measurements                                       // room above for the section names
 
   // ---- shaft outline, true to scale along x; diameters drawn to one common scale ----
   {
@@ -32,6 +32,25 @@ export function shaftDiagramsSvg(g, a, tr) {
     });
     out += `<text x="4" y="${mid + 4}" class="sd-title">${tr('sdShaft')}</text>`;
     y += h + 20;
+    // length measurements: each stretch of one diameter, then the distances between the parts, then the whole
+    const chain = (marks, yy) => {
+      for (let i = 0; i < marks.length - 1; i++) {
+        const xa = X(marks[i]), xb = X(marks[i + 1]), len = marks[i + 1] - marks[i];
+        if (len < 0.05) continue;
+        out += `<line x1="${n1(xa)}" y1="${yy}" x2="${n1(xb)}" y2="${yy}" class="sd-dim"/>`
+             + `<text x="${n1((xa + xb) / 2)}" y="${yy - 3}" class="sd-dimval">${n1(len)}</text>`;
+      }
+      // a short extension line and an oblique tick at every end, so each end is clear even where a section line passes
+      marks.forEach(x => { const xx = n1(X(x));
+        out += `<line x1="${xx}" y1="${yy - 6}" x2="${xx}" y2="${yy + 6}" class="sd-dim"/>`
+             + `<line x1="${n1(X(x) - 3)}" y1="${yy + 3}" x2="${n1(X(x) + 3)}" y2="${yy - 3}" class="sd-tick"/>`; });
+    };
+    dimTop = y + 4; dimBot = y + 64;
+    chain(xs, y + 18);
+    chain([x0, ...[0, g.xB, g.xC, g.xD].filter(x => x > x0 + 0.05 && x < x1 - 0.05), x1].sort((p, q) => p - q), y + 38);
+    chain([x0, x1], y + 58);
+    out += `<text x="4" y="${y + 41}" class="sd-unit">mm</text>`;
+    y += 68;
   }
 
   // ---- one panel: a function of x drawn as a filled curve, with its values written at the loads ----
@@ -87,7 +106,9 @@ export function shaftDiagramsSvg(g, a, tr) {
     const near = (j) => secs[j] && Math.abs(X(secs[j].x) - xs) < 24;
     const anchor = near(i - 1) ? 'start' : near(i + 1) ? 'end' : 'middle';
     const tx = anchor === 'start' ? xs + 2 : anchor === 'end' ? xs - 2 : xs;
-    out += `<line x1="${n1(xs)}" y1="18" x2="${n1(xs)}" y2="${y - 6}" class="sd-sec${max}"/>`
+    // the section lines stop at the length measurements and go on below them
+    out += `<line x1="${n1(xs)}" y1="18" x2="${n1(xs)}" y2="${dimTop}" class="sd-sec${max}"/>`
+         + `<line x1="${n1(xs)}" y1="${dimBot}" x2="${n1(xs)}" y2="${y - 6}" class="sd-sec${max}"/>`
          + `<text x="${n1(tx)}" y="13" text-anchor="${anchor}" class="sd-secname${max}">${s.id}</text>`;
   });
 

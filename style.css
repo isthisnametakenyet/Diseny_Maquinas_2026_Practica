@@ -369,8 +369,9 @@ main {
   background: var(--panel);
   overflow: hidden;
 }
-#pane3d { flex: 1.25; }
-#pane2d { flex: 1; }
+#pane3d { flex: 1; }
+#pane2d { flex: 1; min-height: 300px; }
+.pane[hidden] { display: none; }
 
 .pane-title {
   position: absolute;
@@ -385,6 +386,7 @@ main {
 
 #view3d, #view2d { position: absolute; inset: 0; }
 #view3d canvas { display: block; }
+#view3d canvas.viewcube { position: absolute; top: 38px; left: 8px; z-index: 3; }
 #view2d svg { display: block; }
 
 #msg3d {
@@ -610,6 +612,9 @@ body.no-loads #loads { display: none; }
 .sd-title { font-size: 13px; font-weight: 600; fill: var(--text); }
 .sd-unit { font-size: 10px; fill: var(--muted); }
 .sd-val { font-size: 10px; fill: var(--text); }
+.sd-dim { stroke: var(--text); stroke-width: 0.8; }
+.sd-tick { stroke: var(--text); stroke-width: 1.6; }
+.sd-dimval { font-size: 10px; fill: var(--text); text-anchor: middle; }
 .sd-part { font-size: 11px; font-weight: 600; fill: var(--muted); text-anchor: middle; }
 .sd-sec { stroke: var(--bad); stroke-width: 1; stroke-dasharray: 4 3; }
 .sd-sec.sd-max { stroke: var(--accent); }

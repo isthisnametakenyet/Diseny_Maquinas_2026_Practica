@@ -44,7 +44,7 @@ export function markThemeChosen() { themeChosen = true; }
 
 export const P = {};        // P[componentId][paramKey] = value
 export const visible = {};  // visible[componentId] = bool
-export const opts = { spin: true, forces: true, labels: true, edges: true, showVars: true, showLoads: true };
+export const opts = { spin: true, forces: true, labels: true, edges: true, unions: false, showVars: true, showLoads: true };
 export const colorOf = {};
 // animation speed, 0.1 to 1 in steps of 0.1 (1 is the full pace); half pace unless one was saved
 export const ANIM_SPEED_DEFAULT = 0.5;
