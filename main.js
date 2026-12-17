@@ -146,9 +146,11 @@ const T = {
   kmSel: ['Face width F = {F} mm → row "{row} mm"', 'Anchura de cara F = {F} mm → fila «{row} mm»', 'Amplada de cara F = {F} mm → fila «{row} mm»'],
   ct14: ['Pitch-line velocity and dynamic factor K<sub>v</sub>', 'Velocidad en la línea de paso y factor dinámico K<sub>v</sub>', 'Velocitat a la línia de pas i factor dinàmic K<sub>v</sub>'],
   ct15: ['Bending geometry factor J', 'Factor geométrico de flexión J', 'Factor geomètric de flexió J'],
-  jSel:  ['Pinion {np} teeth, gear {ng} teeth → read at {npu} / {ngu}',
-          'Piñón de {np} dientes, rueda de {ng} dientes → se lee en {npu} / {ngu}',
-          'Pinyó de {np} dents, roda de {ng} dents → es llegeix a {npu} / {ngu}'],
+  jTable: ['Table {t} (φ = {phi}°, ψ = {psi}°{near})', 'Tabla {t} (φ = {phi}°, ψ = {psi}°{near})', 'Taula {t} (φ = {phi}°, ψ = {psi}°{near})'],
+  jNear:  ['; the closest to the angles set', '; la más cercana a los ángulos fijados', '; la més propera als angles fixats'],
+  jSel:  ['Pinion {np} teeth, gear {ng} teeth → read at pinion {npu}, gear {ngu}',
+          'Piñón de {np} dientes, rueda de {ng} dientes → se lee en piñón {npu}, rueda {ngu}',
+          'Pinyó de {np} dents, roda de {ng} dents → es llegeix a pinyó {npu}, roda {ngu}'],
   jNone: ['Pinion {np} teeth, gear {ng} teeth → not in the table',
           'Piñón de {np} dientes, rueda de {ng} dientes → fuera de la tabla',
           'Pinyó de {np} dents, roda de {ng} dents → fora de la taula'],
@@ -383,10 +385,11 @@ const T = {
   cv18: ["P<sub>nom</sub> is the power transmitted. K<sub>s</sub> is the service factor. N<sub>d</sub> is the design factor.", "P<sub>nom</sub> es la potencia transmitida. K<sub>s</sub> es el factor de servicio. N<sub>d</sub> es el factor de diseño.", "P<sub>nom</sub> és la potència transmesa. K<sub>s</sub> és el factor de servei. N<sub>d</sub> és el factor de disseny."],
   cv19: ["P<sub>d</sub> is the design power. d is the diameter of the smaller pulley.", "P<sub>d</sub> es la potencia de diseño. d es el diámetro de la polea menor.", "P<sub>d</sub> és la potència de disseny. d és el diàmetre de la politja petita."],
   cv20: ["d is the diameter of pulley D, in inches. n is the shaft speed.", "d es el diámetro de la polea D, en pulgadas. n es la velocidad del árbol.", "d és el diàmetre de la politja D, en polzades. n és la velocitat de l'arbre."],
-  cv21: ["C is the centre distance. D and d are the diameters of the larger and of the smaller pulley.", "C es la distancia entre centros. D y d son los diámetros de la polea mayor y de la menor.", "C és la distància entre centres. D i d són els diàmetres de la politja gran i de la petita."],
-  cv22: ["L<sub>p</sub> is the pitch length of the standard belt. D and d are the diameters of the larger and of the smaller pulley.", "L<sub>p</sub> es la longitud primitiva de la correa normalizada. D y d son los diámetros de la polea mayor y de la menor.", "L<sub>p</sub> és la longitud primitiva de la corretja normalitzada. D i d són els diàmetres de la politja gran i de la petita."],
+  cWanted: ['C asked for:', 'C pedida:', 'C demanada:'],
+  cv21: ["C is the centre distance you set, the one wanted. D and d are the diameters of the larger and of the smaller pulley.", "C es la distancia entre centros que has fijado, la deseada. D y d son los diámetros de la polea mayor y de la menor.", "C és la distància entre centres que has fixat, la desitjada. D i d són els diàmetres de la politja gran i de la petita."],
+  cv22: ["Belts are only made in standard lengths, so the length found for C is rounded up to the next standard belt. With that belt the pulleys end up a little further apart: C<sub>r</sub> is the real centre distance, used from here on. L<sub>p</sub> is the pitch length of the standard belt. D and d are the diameters of the larger and of the smaller pulley.", "Las correas solo se fabrican en longitudes normalizadas, así que la longitud hallada para C se redondea a la correa normalizada siguiente. Con esa correa las poleas quedan algo más separadas: C<sub>r</sub> es la distancia entre centros real, la que se usa a partir de aquí. L<sub>p</sub> es la longitud primitiva de la correa normalizada. D y d son los diámetros de la polea mayor y de la menor.", "Les corretges només es fabriquen en longituds normalitzades, així que la longitud trobada per a C s'arrodoneix a la corretja normalitzada següent. Amb aquesta corretja les politges queden una mica més separades: C<sub>r</sub> és la distància entre centres real, la que s'usa a partir d'aquí. L<sub>p</sub> és la longitud primitiva de la corretja normalitzada. D i d són els diàmetres de la politja gran i de la petita."],
   cv23: ["P<sub>tab</sub> is read from the table with the belt section, the diameter d of the smaller pulley and the belt speed V.", "P<sub>tab</sub> se lee en la tabla con la sección de la correa, el diámetro d de la polea menor y la velocidad V de la correa.", "P<sub>tab</sub> es llegeix a la taula amb la secció de la corretja, el diàmetre d de la politja petita i la velocitat V de la corretja."],
-  cv24: ["D and d are the diameters of the larger and of the smaller pulley. C is the centre distance. K<sub>1</sub> is read from the table with this value.", "D y d son los diámetros de la polea mayor y de la menor. C es la distancia entre centros. K<sub>1</sub> se lee en la tabla con este valor.", "D i d són els diàmetres de la politja gran i de la petita. C és la distància entre centres. K<sub>1</sub> es llegeix a la taula amb aquest valor."],
+  cv24: ["D and d are the diameters of the larger and of the smaller pulley. C<sub>r</sub> is the real centre distance, with the standard belt. K<sub>1</sub> is read from the table with this value.", "D y d son los diámetros de la polea mayor y de la menor. C<sub>r</sub> es la distancia entre centros real, con la correa normalizada. K<sub>1</sub> se lee en la tabla con este valor.", "D i d són els diàmetres de la politja gran i de la petita. C<sub>r</sub> és la distància entre centres real, amb la corretja normalitzada. K<sub>1</sub> es llegeix a la taula amb aquest valor."],
   cv25: ["K<sub>2</sub> is read from the table with the belt section and its nominal length.", "K<sub>2</sub> se lee en la tabla con la sección de la correa y su longitud nominal.", "K<sub>2</sub> es llegeix a la taula amb la secció de la corretja i la seva longitud nominal."],
   cv26: ["K<sub>1</sub> is the contact angle factor. K<sub>2</sub> is the length factor. P<sub>tab</sub> is the rated power of one belt. P<sub>d</sub> is the design power.", "K<sub>1</sub> es el factor de ángulo de contacto. K<sub>2</sub> es el factor de longitud. P<sub>tab</sub> es la potencia nominal de una correa. P<sub>d</sub> es la potencia de diseño.", "K<sub>1</sub> és el factor d'angle de contacte. K<sub>2</sub> és el factor de longitud. P<sub>tab</sub> és la potència nominal d'una corretja. P<sub>d</sub> és la potència de disseny."],
   cv27: ["K<sub>c</sub> is the centrifugal constant of the belt section. V is the belt speed. T is the torque. d is the diameter of the smaller pulley. N<sub>b</sub> is the number of belts. θ is the contact angle on the smaller pulley.", "K<sub>c</sub> es la constante centrífuga de la sección de la correa. V es la velocidad de la correa. T es el par. d es el diámetro de la polea menor. N<sub>b</sub> es el número de correas. θ es el ángulo de contacto en la polea menor.", "K<sub>c</sub> és la constant centrífuga de la secció de la corretja. V és la velocitat de la corretja. T és el parell. d és el diàmetre de la politja petita. N<sub>b</sub> és el nombre de corretges. θ és l'angle de contacte a la politja petita."],
@@ -789,20 +792,25 @@ function pulleyProfile(pl) {
 function vbeltDesign() {
   const IN = 25.4, HP = 745.7;
   const dD = P.pulley.D / IN, d2 = P.vbelt.D2 / IN;
-  const big = Math.max(dD, d2), small = Math.min(dD, d2);
+  let big = Math.max(dD, d2), small = Math.min(dD, d2);
   const Pd = P.drive.kW * 1000 / HP * P.vbelt.Ks * P.vbelt.Nd;
   // the section chosen in the V-belt card, or (Automatic) the smallest one whose power range covers Pd
   const auto = ['A', 'B', 'C', 'D', 'E'].find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
   const sec = P.vbelt.section >= 1 ? ['A', 'B', 'C', 'D', 'E'][P.vbelt.section - 1] : auto;
   const S = EQ.V_BELT_SECTIONS[sec];
+  // a diameter chosen from the rated-power table becomes d; D keeps the ratio of the two pulleys
+  const rowsP = EQ.V_BELT_POWER[sec];
+  if (P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length) {
+    const ratio = big / small;
+    small = rowsP[P.vbelt.dTab - 1][0];
+    big = small * ratio;
+  }
   const V = EQ.beltSpeedFtPerMin(dD, P.drive.n);
   const sizes = EQ.V_BELT_CIRCUMFERENCES[sec];
   const want = EQ.vBeltPitchLengthFromCenterDistance(P.vbelt.C / IN, big, small) - EQ.V_BELT_LENGTH_ADD[sec];
   const Lin = sizes.find(x => x >= want) || sizes[sizes.length - 1];
   const C = EQ.vBeltCenterDistance(EQ.vBeltPitchLength(sec, Lin), big, small);
-  const rowsP = EQ.V_BELT_POWER[sec];
-  const dTab = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length ? rowsP[P.vbelt.dTab - 1][0] : small;
-  const Ptab = EQ.vBeltTabulatedPower(sec, dTab, V);
+  const Ptab = EQ.vBeltTabulatedPower(sec, small, V);
   let Nb = null;
   if (Ptab != null) {
     const Pa = EQ.vBeltAllowablePower(EQ.vBeltAngleFactor(big, small, C), EQ.vBeltLengthFactor(sec, Lin), Ptab);
@@ -1681,11 +1689,15 @@ function calcSteps(g) {
     });
 
     const mn = EQ.normalModule(gr.m, psi), mStd = EQ.nextStandardModule(mn);
+    // the same tooth size in the US system: diametral pitch p_d = 25.4 / m_n, and the standard one (T08 p. 23)
+    const pdS = EQ.standardDiametralPitch(mn);
     steps.push({
-      f: 'm<sub>n</sub> = m<sub>t</sub> × cos β',
-      s: `${f(gr.m, 2)} mm × cos ${betaDeg}° = ${f(mn, 2)} mm`,
-      r: mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`,
-      fig: fig('modules', mStd ? [{ row: mStd, col: 'm' }] : [], 'm = ' + mStd + ' mm'),
+      f: 'm<sub>n</sub> = m<sub>t</sub> × cos β ,  p<sub>d</sub> = 25.4 / m<sub>n</sub>',
+      s: `${f(gr.m, 2)} mm × cos ${betaDeg}° = ${f(mn, 2)} mm ,  25.4 / ${f(mn, 2)} = ${f(pdS.pd, 2)} in<sup>−1</sup>`,
+      r: (mStd ? `m<sub>n</sub> = ${f(mn, 2)} mm → ${mStd} mm` : `m<sub>n</sub> = ${f(mn, 2)} mm (${t('stdNone')})`)
+        + (pdS.std != null ? ` ,  p<sub>d</sub> = ${f(pdS.pd, 2)} → ${pdS.std} in<sup>−1</sup> (m = ${f(25.4 / pdS.std, 2)} mm)` : ''),
+      fig: fig('modules', mStd ? [{ row: mStd, col: 'm' }] : [], 'm = ' + mStd + ' mm')
+        + fig('diametralPitches', pdS.std != null ? [{ row: pdS.row, col: pdS.column }] : [], pdS.std != null ? 'pd = ' + pdS.std : ''),
     });
 
     const Ka = EQ.applicationFactor('uniform', 'moderateShock');
@@ -1713,11 +1725,16 @@ function calcSteps(g) {
       fig: fig('Kv', [{ x: Vt * 196.85, y: Kv }], `Vt = ${f(Vt, 2)} m/s → Kv = ${f(Kv, 2)}`),
     });
 
-    const J = EQ.geometryFactorJ('helical25psi20tip', pn.z, gr.z);
+    // the J table that matches the pressure angle φ and helix angle ψ of gear B (the closest one when no
+    // table has exactly those angles)
+    const jt = EQ.jTableFor(P.gear.phi, P.gear.beta);
+    const J = EQ.geometryFactorJ(jt.key, pn.z, gr.z);
     steps.push({
-      f: fill(J ? 'jSel' : 'jNone', { np: pn.z, ng: gr.z, npu: J && J.NpUsed, ngu: J && J.NgUsed }),
+      f: fill('jTable', { t: jt.name, phi: jt.phi, psi: jt.psi, near: jt.exact ? '' : t('jNear') }) + ' ;  '
+        + fill(J ? 'jSel' : 'jNone', { np: pn.z, ng: gr.z, npu: J && J.NpUsed, ngu: J && J.NgUsed }),
+      sym: { φ: 'gear.phi', ψ: 'gear.beta' },
       r: J ? `J<sub>p</sub> = ${f(J.pinion, 2)} ,  J<sub>g</sub> = ${f(J.gear, 2)}` : t('jNoneR'),
-      fig: fig('helical25psi20tip',
+      fig: fig(jt.key,
         J ? [{ row: J.NgUsed, col: J.NpUsed + 'P' }, { row: J.NgUsed, col: J.NpUsed + 'G' }] : [],
         J ? `Jp = ${f(J.pinion, 2)}   Jg = ${f(J.gear, 2)}` : ''),
     });
@@ -1742,7 +1759,7 @@ function calcSteps(g) {
     {
       const IN = 25.4, LBF = 4.4482, HP = 745.7;
       const dD = P.pulley.D / IN, d2 = P.vbelt.D2 / IN;            // pitch diameters [in]
-      const big = Math.max(dD, d2), small = Math.min(dD, d2);
+      let big = Math.max(dD, d2), small = Math.min(dD, d2);
       const Ks = P.vbelt.Ks, Pnom = POWER_W / HP, Nd = P.vbelt.Nd, Pd = EQ.designPower(Pnom, Ks, Nd);
 
       const ksCol = P.vbelt.source === 1 ? 'highTorque' : 'normalTorque';
@@ -1761,15 +1778,35 @@ function calcSteps(g) {
       const auto = names.find(k => Pd <= EQ.V_BELT_SECTIONS[k].hp[1]) || 'E';
       const sec = P.vbelt.section >= 1 ? names[P.vbelt.section - 1] : auto;
       const S = EQ.V_BELT_SECTIONS[sec];
+      // d and D, the smaller and the larger pulley of the belt formulas. With a diameter chosen from the
+      // rated-power table, d is that diameter and D keeps the ratio of the two pulleys (D = d × larger / smaller);
+      // otherwise they are the two pulleys themselves. Defined here, so later steps link d and D to this one.
+      const rowsS = EQ.V_BELT_POWER[sec], dTabOn = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsS.length;
+      const bigKey = dD >= d2 ? 'D_D' : 'D_2', smallKey = dD >= d2 ? 'D_2' : 'D_D';
+      const sub2 = k => k.replace(/_(\w+)/, '<sub>$1</sub>');
+      let dDef;
+      if (dTabOn) {
+        const ratio = big / small;
+        small = rowsS[P.vbelt.dTab - 1][0];
+        big = small * ratio;
+        dDef = { f: `d = d<sub>tab</sub> ,  D = d × ${sub2(bigKey)} / ${sub2(smallKey)}`,
+                 s: `d = ${f(small, 2)} in ,  D = ${f(small, 2)} × ${f(Math.max(dD, d2), 2)} / ${f(Math.min(dD, d2), 2)}` };
+      } else {
+        dDef = { f: `d = ${sub2(smallKey)} ,  D = ${sub2(bigKey)}`,
+                 s: `d = ${f(small, 2)} in ,  D = ${f(big, 2)} in` };
+      }
       steps.push({
-        f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }),
-        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm)`,
+        f: fill(sec === auto ? 'secSel' : 'secChosen', { P: f(Pd, 2), d: f(small, 2), s: sec, a: auto }) + ' ;  ' + dDef.f,
+        s: dDef.s,
+        sym: { d_tab: 'vbelt.dTab', D_D: 'pulley.D', D_2: 'vbelt.D2' },
+        r: `${sec}  (d<sub>min</sub> = ${f(S.dMin, 1)} in = ${f(S.dMin * IN, 0)} mm) ;  d = ${f(small, 2)} in ,  D = ${f(big, 2)} in`,
         fig: fig('vbeltSections', [{ row: sec, col: 'hp' }, { row: sec, col: 'dMin' }], t('c.vbeltSection') + ' ' + sec),
       });
 
       const V = EQ.beltSpeedFtPerMin(dD, SPEED_RPM);
       steps.push({
-        f: 'V = π × d × n / 12',
+        f: 'V = π × D<sub>D</sub> × n / 12',
+        sym: { D_D: 'pulley.D' },
         s: `π × ${f(dD, 2)} in × ${SPEED_RPM} rpm / 12`,
         r: `V = ${f(V, 0)} ft/min  (${f(V * 0.00508, 2)} m/s)`,
       });
@@ -1781,6 +1818,7 @@ function calcSteps(g) {
       const Lp = EQ.vBeltPitchLength(sec, Lin);
       steps.push({
         f: 'L<sub>p</sub> = 2C + π (D + d) / 2 + (D − d)² / (4C)',
+        sym: { C: 'vbelt.C' },
         s: `2 × ${f(Cwant, 2)} + π (${f(big, 2)} + ${f(small, 2)}) / 2 + (${f(big, 2)} − ${f(small, 2)})² / (4 × ${f(Cwant, 2)}) = ${f(LpWant, 1)} in`,
         r: `${f(LpWant, 1)} − ${add} = ${f(LpWant - add, 1)} in → ${sec}${Lin}  (L<sub>p</sub> = ${f(Lp, 1)} in)`,
         fig: fig('vbeltLengths', [{ row: sec }], sec + Lin),
@@ -1788,15 +1826,15 @@ function calcSteps(g) {
 
       const C = EQ.vBeltCenterDistance(Lp, big, small);
       steps.push({
-        f: 'C = 0.25 { [L<sub>p</sub> − π/2 (D + d)] + √( [L<sub>p</sub> − π/2 (D + d)]² − 2 (D − d)² ) }',
+        f: 'C<sub>r</sub> = 0.25 { [L<sub>p</sub> − π/2 (D + d)] + √( [L<sub>p</sub> − π/2 (D + d)]² − 2 (D − d)² ) }',
         s: `L<sub>p</sub> = ${f(Lp, 1)} in ,  D = ${f(big, 2)} in ,  d = ${f(small, 2)} in`,
-        r: `C = ${f(C, 2)} in = ${f(C * IN, 0)} mm`,
+        r: `C<sub>r</sub> = ${f(C, 2)} in = ${f(C * IN, 0)} mm  (${t('cWanted')} ${P.vbelt.C} mm)`,
       });
 
       // rated power: mark the cells the interpolation uses
       const rowsP = EQ.V_BELT_POWER[sec].map(r => r[0]);
       // the table row chosen with the pulley, or the smaller pulley's own diameter
-      const dT = P.vbelt.dTab >= 1 && P.vbelt.dTab <= rowsP.length ? rowsP[P.vbelt.dTab - 1] : small;
+      const dT = small;   // d of the section step: the table diameter when one is chosen
       const Ptab = EQ.vBeltTabulatedPower(sec, dT, V);
       const lo = rowsP.filter(x => x <= dT).pop(), hi = rowsP.find(x => x > dT);
       const vc = Math.min(5000, Math.max(1000, V)), s0 = Math.floor(vc / 1000) * 1000, s1 = Math.min(5000, s0 + 1000);
@@ -1811,8 +1849,30 @@ function calcSteps(g) {
           });
         });
       }
+      // the linear interpolation, written out: first along the speed in each diameter row used, then
+      // between the two rows (none where V or d falls right on a table value or past its last one)
+      const work = [];
+      if (Ptab != null) {
+        const cellAt = (dia, sp) => EQ.V_BELT_POWER[sec].find(r => r[0] === dia)[EQ.V_BELT_POWER_SPEEDS.indexOf(sp) + 1];
+        const lin = (y, x0, x1, p0, p1, x, v, n) =>
+          `${y} = ${f(p0, 3)} + (${f(x, n)} − ${f(x0, n)}) / (${f(x1, n)} − ${f(x0, n)}) × (${f(p1, 3)} − ${f(p0, 3)}) = ${f(v, 3)}`;
+        const atRow = dia => {
+          const v = EQ.vBeltTabulatedPower(sec, dia, V), p0 = cellAt(dia, s0), p1 = cellAt(dia, s1);
+          if (s1 > s0 && vc > s0 && p0 != null && p1 != null) {
+            work.push(lin(`P(${f(dia, 1)} in)`, s0, s1, p0, p1, vc, v, 0));
+          }
+          return v;
+        };
+        const vLo = atRow(lo);
+        if (hi != null && dT > lo) {
+          const vHi = atRow(hi);
+          work.push(lin('P<sub>tab</sub>', lo, hi, vLo, vHi, dT, Ptab, 2));
+        }
+      }
       steps.push({
-        f: fill('ptSel', { s: sec, d: f(dT, 2), V: f(V, 0) }),
+        f: fill('ptSel', { s: sec, d: f(dT, 2), V: f(V, 0) })
+          + (work.length ? ' :  P<sub>tab</sub> = P<sub>1</sub> + (x − x<sub>1</sub>) / (x<sub>2</sub> − x<sub>1</sub>) × (P<sub>2</sub> − P<sub>1</sub>)' : ''),
+        s: work.length ? work.join(' ;  ') : '',
         r: Ptab != null ? `P<sub>tab</sub> = ${f(Ptab, 2)} hp` : `P<sub>tab</sub>: ${t('ptNone')}`,
         fig: fig('vbeltPower', Ptab != null ? pPicks : [], Ptab != null ? 'Ptab = ' + f(Ptab, 2) + ' hp' : ''),
       });
@@ -1820,7 +1880,7 @@ function calcSteps(g) {
       const ratio = (big - small) / C, K1 = EQ.vBeltAngleFactor(big, small, C);
       const r0 = Math.min(1.5, Math.floor(ratio * 10 + 1e-9) / 10), r1 = Math.min(1.5, r0 + 0.1);
       steps.push({
-        f: '(D − d) / C',
+        f: '(D − d) / C<sub>r</sub>',
         s: `(${f(big, 2)} − ${f(small, 2)}) / ${f(C, 2)} = ${f(ratio, 3)}`,
         r: `K<sub>1</sub> = ${f(K1, 3)}`,
         fig: fig('vbeltK1', [{ row: r0.toFixed(1), col: 'VV' }].concat(ratio > r0 + 1e-6 && r1 > r0 ? [{ row: r1.toFixed(1), col: 'VV' }] : []), 'K1 = ' + f(K1, 3)),

@@ -30,6 +30,13 @@
     rowLabel: { x: 67, w: 44 }, colHead: { y: 161, h: 24, w: 32 }, cell: { w: 52, h: 25 },
   });
 
+  // helical J tables 9-1 … 9-6, cut from Norton (4th ed., pp. 616-617) at the same size and position
+  const jHelical = (n, title) => ({
+    src: 'tables/table-' + n + '-J-helical-norton.png', title, w: 985, h: 395,
+    rows: seq(J_TEETH, 178, 27), cols: jCols(134, 54.65),
+    rowLabel: { x: 63, w: 44 }, colHead: { y: 147, h: 22, w: 30 }, cell: { w: 50, h: 24 },
+  });
+
   const TABLES = {
     Ka: {
       src: 'tables/table-8-17-Ka.png', title: 'Tabla 8-17, T08 p. 44', w: 1068, h: 373,
@@ -62,6 +69,13 @@
       cols: { m: 73 },
       colHead: { y: 75, h: 70, w: 88 }, cell: { w: 62, h: 27 },
     },
+    // standard diametral pitches: row k of the coarse column (16 values) and of the fine one (9 values)
+    diametralPitches: {
+      src: 'tables/table-T8-23-standard-diametral-pitches.png', title: 'Pasos diametrales estándares, T08 p. 23', w: 336, h: 778,
+      rows: seq([...Array(16).keys()], 128, 41.13),
+      cols: { coarse: 90, fine: 232 },
+      colHead: { y: 74, h: 52, w: 124 }, cell: { w: 72, h: 32 },
+    },
     Cp: {
       src: 'tables/table-8-18-Cp.jpg', title: 'Tabla 8-18, T08 p. 52', w: 1072, h: 768,
       rows: seq(MATERIALS, 259, 74.7), cols: seq(MATERIALS, 342, 132),
@@ -71,11 +85,12 @@
     spur20hpstc: jSpur('tables/table-8-9-J-spur-20-hpstc.png',  'Tabla 8-9, T08 p. 41'),
     spur25tip:   jSpur('tables/table-8-12-J-spur-25-tip.png',   'Tabla 8-12, T08 p. 42'),
     spur25hpstc: jSpur('tables/table-8-13-J-spur-25-hpstc.png', 'Tabla 8-13, T08 p. 43'),
-    helical25psi20tip: {
-      src: 'tables/table-9-5-J-helical-25-psi20-tip.jpg', title: 'Tabla 9-5, T09 p. 14', w: 1285, h: 522,
-      rows: seq(J_TEETH, 238, 35.1), cols: jCols(178, 70.93),
-      rowLabel: { x: 83, w: 48 }, colHead: { y: 196, h: 26, w: 36 }, cell: { w: 58, h: 27 },
-    },
+    helical20psi10tip: jHelical('9-1', 'Tabla 9-1, Norton p. 616'),
+    helical20psi20tip: jHelical('9-2', 'Tabla 9-2, Norton p. 616'),
+    helical20psi30tip: jHelical('9-3', 'Tabla 9-3, Norton p. 616'),
+    helical25psi10tip: jHelical('9-4', 'Tabla 9-4, Norton p. 617'),
+    helical25psi20tip: jHelical('9-5', 'Tabla 9-5, Norton p. 617'),
+    helical25psi30tip: jHelical('9-6', 'Tabla 9-6, Norton p. 617'),
     // chart: Kv against pitch-line velocity (top axis ft/min; the m/s axis below it is the same scale)
     Kv: {
       src: 'charts/chart-T8-46-Kv.png', title: 'Factor dinámico Kv, T08 p. 46', w: 1048, h: 597,
@@ -178,7 +193,6 @@
     flatBeltCp:        { src: 'tables/table-T11-29-flat-belt-Cp.png', title: 'Factor Cp de bandas planas, T11 p. 29', w: 1115, h: 399 },
     flatBeltCv:        { src: 'charts/chart-T11-30-flat-belt-Cv.jpg', title: 'Factor Cv de bandas de cuero, T11 p. 30', w: 760, h: 435 },
     toothProportions:  { src: 'tables/table-8-1-tooth-proportions.png', title: 'Tabla 8-1, T08 p. 24', w: 809, h: 443 },
-    diametralPitches:  { src: 'tables/table-T8-23-standard-diametral-pitches.png', title: 'Pasos diametrales estándares, T08 p. 23', w: 336, h: 778 },
     maxGearTeeth:      { src: 'tables/table-T8-27-max-gear-teeth.png', title: 'Dientes máximos del engrane, T08 p. 27', w: 338, h: 544 },
     Sfb:               { src: 'tables/table-8-20-Sfb.jpg', title: 'Tabla 8-20, T08 p. 57', w: 693, h: 627 },
     Sfc:               { src: 'tables/table-8-21-Sfc.jpg', title: 'Tabla 8-21, T08 p. 61', w: 675, h: 640 },
