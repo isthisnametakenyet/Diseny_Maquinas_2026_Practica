@@ -163,7 +163,8 @@ export function bearingDesign(g) {
   const one = (id, Fr, Fa) => {
     const C = P[id].C * 1000, C0 = P[id].C0 * 1000;
     const type = EQ.BEARING_TYPES[P[id].type] || 'deepGroove', rows = P[id].rows === 1 ? 2 : 1, alpha = P[id].alpha;
-    const P0 = EQ.bearingStaticLoad(type, Fr, Fa, alpha);           // minimum C0
+    // static load (T07): F0 = X0 F_r + Y0 F_a, and N_s = C0 / F0 must reach the s0 of the table
+    const st0 = EQ.bearingStaticFactors(type, rows, alpha), F0 = EQ.bearingStaticLoad(type, rows, Fr, Fa, alpha);
     const eq = EQ.bearingFactors(type, rows, Fr, Fa, C0, alpha);    // X, Y, e (deep groove: with the C0 of the bearing picked)
     const roller = eq.roller, p = roller ? 10 / 3 : 3;               // life exponent (7.20a, b)
     const Creq = EQ.requiredDynamicRating(eq.P, L, KR, roller);     // minimum C
@@ -171,8 +172,9 @@ export function bearingDesign(g) {
     const Pworst = type === 'deepGroove' && Fa > 0 ? Math.max(Fr, 0.56 * Fr + EQ.BEARING_XY[0][2] * Fa) : eq.P;
     const CreqWorst = EQ.requiredDynamicRating(Pworst, L, KR, roller);
     const life = KR * Math.pow(C / eq.P, p);
-    return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, P0, eq, Creq, Pworst, CreqWorst, life, lifeH: life * 1e6 / (60 * SPEED_RPM),
-             ok: C >= Creq && C0 >= P0 };
+    const s0 = EQ.staticSafetyNeeded(P.given.s0Duty, P.given.s0Req, roller), Ns = F0 > 0 ? C0 / F0 : Infinity;
+    return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, X0: st0.X0, Y0: st0.Y0, F0, s0, Ns, C0min: s0 * F0, eq, Creq, Pworst, CreqWorst,
+             life, lifeH: life * 1e6 / (60 * SPEED_RPM), ok: C >= Creq && Ns >= s0 };
   };
   // A is the located bearing: it takes the axial load of the helical gear
   return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };

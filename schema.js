@@ -109,6 +109,9 @@ export const SCHEMA = [
     { key: 'npeak',    min: 1,    max: 5,      step: 0.1,  def: 1.5, solve: 'max' },
     { key: 'bearLife', min: 1000, max: 100000, step: 500,  def: 20000 },
     { key: 'relBear',  min: 90,   max: 99,     step: 1,    def: 90 },
+    // the static safety factor s0 the bearings need (T07 p. 35): how they run, and how quietly they must run
+    { key: 's0Duty',   min: 0, max: 2, step: 1, def: 1, options: ['s0Smooth', 's0Normal', 's0Shock'] },
+    { key: 's0Req',    min: 0, max: 2, step: 1, def: 1, options: ['s0ReqNone', 's0ReqNormal', 's0ReqHigh'] },
     { key: 'temp',     min: -20,  max: 200,    step: 1,    def: 20 },
   ]},
   { id: 'pulley', params: [

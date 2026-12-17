@@ -28,8 +28,8 @@ export const SYM_IN = {
   pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section
   belts: { grooves: 'pulley.n' },
   // the ratings typed in for each bearing, against the minimums worked out
-  brgA: { C: 'bearingA.C', C_0: 'bearingA.C0', 'C_0,min,A': 'step:ct.brgC', 'C_min,A': 'step:ct.brgC' },
-  brgC: { C: 'bearingC.C', C_0: 'bearingC.C0', 'C_0,min,C': 'step:ct.brgC', 'C_min,C': 'step:ct.brgC' },
+  brgA: { C: 'bearingA.C', C_0: 'bearingA.C0', 'C_min,A': 'step:ct.brgC', 'F_0,A': 'step:ct.brgF0', N_s: 'step:ct.brgStatic', s_0: 'step:ct.brgStatic' },
+  brgC: { C: 'bearingC.C', C_0: 'bearingC.C0', 'C_min,C': 'step:ct.brgC', 'F_0,C': 'step:ct.brgF0', N_s: 'step:ct.brgStatic', s_0: 'step:ct.brgStatic' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
 // ("Ft = 636.6 N" defines Ft). A calculated symbol in a later equation links to the nearest step before

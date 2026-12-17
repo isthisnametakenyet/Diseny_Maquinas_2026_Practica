@@ -59,6 +59,25 @@
       cols: { P: 62, R: 147, KR: 245 },
       rowLabel: { x: 147, w: 46 }, colHead: { y: 246, h: 30, w: 44 }, cell: { w: 64, h: 28 },
     },
+    // T07 p. 42: X0 and Y0 of the static equivalent load
+    staticX0Y0: {
+      src: 'tables/table-T07-static-X0Y0.png', title: 'Factores X0 y Y0 de la carga estática equivalente, T07 p. 42', w: 768, h: 404, maxW: 560,
+      rows: { radial: 135, 20: 228, 25: 251, 30: 277, 35: 302, 40: 327, self: 381 },
+      cols: { X0s: 421, Y0s: 515, X0d: 600, Y0d: 694 },
+      rowLabel: { x: 148, w: 70, at: { radial: [196, 360, 132, 44], self: [154, 280, 381, 24] } },
+      colHead: { y: 90, h: 22, w: 30 }, cell: { w: 50, h: 22 }, cellW: { 'self:Y0d': 92, 'self:Y0s': 92 },
+      groups: { single: [481, 43, 150, 44], double: [652, 43, 150, 44] },
+    },
+    // T07 p. 35 (SKF): static safety factor s0 of rotating bearings
+    staticS0: {
+      src: 'tables/table-T07-static-safety-s0.png', title: 'Factor de seguridad estática s0, T07 p. 35', w: 1366, h: 594, maxW: 700,
+      rows: { smooth: 307, normal: 357, shock: 410 },
+      cols: { noneBall: 272, noneRoller: 400, normalBall: 538, normalRoller: 686, highBall: 813, highRoller: 951 },
+      rowLabel: { x: 120, w: 200, at: { shock: [118, 210, 422, 50] } },
+      colHead: { y: 215, h: 44, w: 130, gap: 6, at: { noneBall: [321, 130], noneRoller: [458, 130], normalBall: [596, 130], normalRoller: [734, 130], highBall: [871, 130], highRoller: [1009, 130] } },
+      cell: { w: 60, h: 28 },
+      groups: { rotating: [380, 74, 250, 24], none: [333, 152, 155, 22], normal: [567, 152, 75, 22], high: [826, 152, 40, 22] },
+    },
     bearingXY: {
       src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24', w: 1190, h: 851,
       // measured on the image: each row between its F_a/C0 label and its values (the scan slopes ~6 px across)
@@ -409,7 +428,7 @@
       for (let dx = 0; dx <= b.w / 2 + 2 && xc == null; dx++) xc = colIn(Math.round(b.x + dx)) ? Math.round(b.x + dx) : colIn(Math.round(b.x - dx)) ? Math.round(b.x - dx) : null;
       if (xc == null) return;
       let la = xc, lb = xc;
-      const gap = Math.max(4, (z - a + 1) * 0.9);
+      const gap = b.gap || Math.max(4, (z - a + 1) * 0.9);   // (gap: column headings packed closer than a word space)
       for (let x = xc - 1, miss = 0; x >= X0 && miss <= gap && !lineX[x]; x--) { if (colIn(x)) { la = x; miss = 0; } else miss++; }
       for (let x = xc + 1, miss = 0; x <= X1 && miss <= gap && !lineX[x]; x++) { if (colIn(x)) { lb = x; miss = 0; } else miss++; }
       xa = Math.min(xa, la); xb = Math.max(xb, lb); ya = Math.min(ya, a); yb = Math.max(yb, z);
@@ -536,7 +555,7 @@
         const colX = Array.isArray(T.cols[c.col]) ? T.cols[c.col][0] : T.cols[c.col];   // the column's own centre (the red box may sit off it)
         const [hx0, hw0, hyc] = (ch.at && ch.at[c.col]) || [colX != null ? colX : c.x, ch.w || c.w];
         // fitted to the printed heading; the arrow leaves from its bottom edge
-        const H = fitHead(id, { x: hx0, y: hyc != null ? hyc : ch.y, w: hw0, h: ch.h }), hy = H.y - H.h / 2, hb = hy + H.h;
+        const H = fitHead(id, { x: hx0, y: hyc != null ? hyc : ch.y, w: hw0, h: ch.h, gap: ch.gap }), hy = H.y - H.h / 2, hb = hy + H.h;
         if (!done.col[c.x]) {
           done.col[c.x] = true;
           marks += `<rect x="${n1(H.x - H.w / 2)}" y="${n1(hy)}" width="${n1(H.w)}" height="${n1(H.h)}" rx="5" class="${head}"/>`;

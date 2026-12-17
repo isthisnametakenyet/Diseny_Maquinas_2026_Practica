@@ -26,8 +26,8 @@ export const CHECKS = [
     () => ({ f: 'D<sub>C</sub> ≥ d + 16 mm', s: `${P.bearingC.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
   ...['A', 'C'].map(k => ['brg' + k, g => bearingDesign(g)[k].ok, g => {
     const x = bearingDesign(g)[k];
-    return { f: `C ≥ C<sub>min,${k}</sub> ,  C<sub>0</sub> ≥ C<sub>0,min,${k}</sub>`,
-             s: `${nf(x.C / 1000)} ≥ ${nf(x.Creq / 1000)} kN ,  ${nf(x.C0 / 1000)} ≥ ${nf(x.P0 / 1000)} kN` };
+    return { f: `C ≥ C<sub>min,${k}</sub> ,  N<sub>s</sub> = C<sub>0</sub> / F<sub>0,${k}</sub> ≥ s<sub>0</sub>`,
+             s: `${nf(x.C / 1000)} ≥ ${nf(x.Creq / 1000)} kN ,  ${nf(x.C0 / 1000)} / ${nf(x.F0 / 1000, 3)} = ${isFinite(x.Ns) ? nf(x.Ns) : '∞'} ≥ ${nf(x.s0)}` };
   }]),
   ['rim', g => g.gear.rf - seatRadius() >= 1.2 * 2.25 * g.gear.m,
     g => ({ f: 't<sub>R</sub> ≥ 1.2 × h<sub>t</sub> ,  t<sub>R</sub> = r<sub>f</sub> − r<sub>seat</sub> ,  h<sub>t</sub> = 2.25 × m',

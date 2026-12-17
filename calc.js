@@ -530,17 +530,42 @@ function calcSteps(g) {
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
         fig: fig('bearingXY', bearingPicks(A), 'A: e = ' + f(A.eq.e, 2) + ' ,  X = ' + f(A.eq.X, 2) + ' ,  Y = ' + f(A.eq.Y, 2)),
       });
-      const X0Y0 = x => {
-        const ang = /^angular(\d+)$/.exec(x.type);
-        return x.type === 'deepGroove' ? [0.6, 0.5] : ang ? [0.5, { 20: 0.42, 25: 0.38, 30: 0.33, 35: 0.29, 40: 0.26 }[ang[1]]] : [0.5, 0.22 / Math.tan(EQ.rad(x.alpha))];
-      };
       steps.push({
         key: 'brgC',
-        sym: { P: 'step:ct.brgP', F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads' },   // P: the equivalent load, not the power; F: the bearing's loads
-        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20) ;  C<sub>0,min</sub> = P<sub>0</sub> = max(F<sub>r</sub>, X<sub>0</sub> F<sub>r</sub> + Y<sub>0</sub> F<sub>a</sub>)  (ISO 76)',
-        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup> ,  max(${f(x.Fr, 1)}, ${X0Y0(x)[0]} × ${f(x.Fr, 1)} + ${f(X0Y0(x)[1], 2)} × ${f(x.Fa, 1)})`),
-        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  C<sub>0,min</sub> = ${f(x.P0 / 1000, 2)} kN`)
+        sym: { P: 'step:ct.brgP' },   // P: the equivalent load, not the power
+        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
+        s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
+        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN`)
           + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+      });
+      // static load (T07 p. 42): X0 and Y0 from the table, by bearing type and rows
+      const x0row = x => (x.type === 'deepGroove' ? 'radial' : /^angular/.test(x.type) ? x.type.slice(7) : x.type === 'selfAligning' ? 'self' : null);
+      const x0picks = x => {
+        const row = x0row(x);
+        if (!row) return [];   // tapered roller bearings are not in the table
+        const two = x.rows === 2;
+        return [{ group: two ? 'double' : 'single' }, { row, col: two ? 'X0d' : 'X0s' }, { row, col: two ? 'Y0d' : 'Y0s' }];
+      };
+      steps.push({
+        key: 'brgF0',
+        sym: { F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads', F_0: false },
+        f: 'F<sub>0</sub> = X<sub>0</sub> F<sub>r</sub> + Y<sub>0</sub> F<sub>a</sub>  (T07 p. 42)',
+        s: both((x, k) => `${k} (${kind(x)}): X<sub>0</sub> = ${f(x.X0, 2)} ,  Y<sub>0</sub> = ${f(x.Y0, 2)}${x.type === 'taperedRoller' ? ' (' + t('brgTaperX0') + ')' : ''} ;  ${f(x.X0, 2)} × ${f(x.Fr, 1)} + ${f(x.Y0, 2)} × ${f(x.Fa, 1)}`),
+        r: both((x, k) => `F<sub>0,${k}</sub> = ${f(x.F0, 1)} N`),
+        fig: fig('staticX0Y0', x0picks(A), 'A: X0 = ' + f(A.X0, 2) + ' ,  Y0 = ' + f(A.Y0, 2)),
+      });
+      // static safety factor (T07 p. 35): s0 from the table, N_s = C0 / F0 must reach it
+      const s0col = x => ['none', 'normal', 'high'][P.given.s0Req] + (x.roller ? 'Roller' : 'Ball');
+      const s0row = ['smooth', 'normal', 'shock'][P.given.s0Duty];
+      steps.push({
+        key: 'brgStatic',
+        sym: { C_0: false, F_0: 'step:ct.brgF0', N_s: false, s_0: false },
+        f: 'N<sub>s</sub> = C<sub>0</sub> / F<sub>0</sub> ≥ s<sub>0</sub>  ⇒  C<sub>0,min</sub> = s<sub>0</sub> × F<sub>0</sub>  (T07 p. 35)',
+        s: `${t('opt.' + ['s0Smooth', 's0Normal', 's0Shock'][P.given.s0Duty])} ,  ${t('opt.' + ['s0ReqNone', 's0ReqNormal', 's0ReqHigh'][P.given.s0Req]).toLowerCase()} → `
+          + both((x, k) => `s<sub>0,${k}</sub> = ${f(x.s0, 1)} (${x.roller ? t('rollerWord') : t('ballWord')}) ,  N<sub>s,${k}</sub> = ${f(x.C0, 0)} / ${f(x.F0, 1)} = ${isFinite(x.Ns) ? f(x.Ns, 1) : '∞'}`),
+        r: both((x, k) => `${k}: C<sub>0,min</sub> = ${f(x.s0, 1)} × ${f(x.F0, 1)} N = ${f(x.C0min / 1000, 2)} kN`),
+        fig: fig('staticS0', [{ group: 'rotating' }, { group: ['none', 'normal', 'high'][P.given.s0Req] },
+          ...[...new Set([A, C].map(s0col))].map(col => ({ row: s0row, col }))], 's0 = ' + [...new Set([A, C].map(x => f(x.s0, 1)))].join(' , ')),
       });
       steps.push({
         key: 'brgLife',
