@@ -42,6 +42,17 @@ const T = {
   forces:     ['Forces', 'Fuerzas', 'Forces'],
   labels:     ['Labels', 'Etiquetas', 'Etiquetes'],
   edges:      ['Edges', 'Aristas', 'Arestes'],
+  unions:     ['Unions', 'Uniones', 'Unions'],
+  cubeFront:  ['Front', 'Frente', 'Davant'],
+  cubeBack:   ['Back', 'Detrás', 'Darrere'],
+  cubeTop:    ['Top', 'Arriba', 'Dalt'],
+  cubeBottom: ['Bottom', 'Abajo', 'Baix'],
+  cubeLeft:   ['Left', 'Izquierda', 'Esquerra'],
+  cubeRight:  ['Right', 'Derecha', 'Dreta'],
+  viewsShown: ['Views shown', 'Vistas mostradas', 'Vistes mostrades'],
+  views3d2d:  ['3D + 2D', '3D + 2D', '3D + 2D'],
+  views3d:    ['Only 3D', 'Solo 3D', 'Només 3D'],
+  views2d:    ['Only 2D', 'Solo 2D', 'Només 2D'],
   pinion:     ['Pinion', 'Piñón', 'Pinyó'],
   pulleyD:    ['Pulley D', 'Polea D', 'Politja D'],
   drivenPulley: ['Driven pulley', 'Polea conducida', 'Politja conduïda'],
@@ -660,7 +671,7 @@ function markThemeChosen() { themeChosen = true; }
 
 const P = {};        // P[componentId][paramKey] = value
 const visible = {};  // visible[componentId] = bool
-const opts = { spin: true, forces: true, labels: true, edges: true, showVars: true, showLoads: true };
+const opts = { spin: true, forces: true, labels: true, edges: true, unions: false, showVars: true, showLoads: true };
 const colorOf = {};
 // animation speed, 0.1 to 1 in steps of 0.1 (1 is the full pace); half pace unless one was saved
 const ANIM_SPEED_DEFAULT = 0.5;
@@ -1009,7 +1020,9 @@ const SYM = {
 // symbols whose meaning depends on the check they appear in
 const SYM_IN = {
   shoulder: { d: 'shaft.d' }, bearingA: { d: 'shaft.d' }, bearingC: { d: 'shaft.d' },
-  face: { F: 'gear.w' }, centre: { C: 'vbelt.C' }, fillet: { r: 'shaft.r' },
+  face: { F: 'gear.w' }, centre: { C: 'vbelt.C', D: 'step:ct19', d: 'step:ct19' },
+  fillet: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
+  speed: { d: 'step:ct20', V: 'step:ct20' },   // d: the pulley the belt speed is worked out on
   groove: { depth: 'pulley.depth', D: 'pulley.D' }, pitch: { grooves: 'pulley.n' }, belts: { grooves: 'pulley.n' },
 };
 // Symbols the app calculates: symDefs lists, for every worked step, the symbols its result line defines
@@ -1018,7 +1031,7 @@ const SYM_IN = {
 let symDefs = [];   // [{ key, k }] in step order
 const SYM_UNITS = { in: 1, mm: 1, ft: 1, hp: 1, rpm: 1, lbf: 1, rad: 1, max: 1, min: 1, N: 0 };
 const SYM_ALIAS = { m: 'm_t' };   // the checks write the transverse module as m
-const SYM_RE = /<su[bp]>[^<]*<\/su[bp]>|<[^>]+>|([A-Za-z\u0370-\u03FF]+)(<sub>([^<]*)<\/sub>)?/g;
+const SYM_RE = /<su[bp]>[^<]*<\/su[bp]>|<[^>]+>|([A-Za-z\u00C0-\u024F\u0370-\u03FF]+)(<sub>([^<]*)<\/sub>)?/g;
 let stepTitle = [];   // title key of every step, for the tooltip of a link to it
 function readSymDefs(steps) {
   symDefs = [];
@@ -1042,6 +1055,16 @@ function linkSymbols(html, extra, at) {
   return html.replace(SYM_RE, (m, sym, subTag, sub, offset) => {
     if (!sym || html[offset - 1] === '°') return m;                      // a tag, or the C of °C
     const withSub = sub != null ? sym + '_' + sub : null;
+    // a step can mark a symbol as a local name (false): it is then not linked anywhere
+    if (extra && extra[withSub || sym] === false) return m;
+    // or as the symbol of a given step ('step:' + its title key), when another step defines it later
+    const toStep = extra && extra[withSub || sym];
+    if (typeof toStep === 'string' && toStep.startsWith('step:')) {
+      const k = stepTitle.indexOf(toStep.slice(5));
+      if (k < 0) return m;
+      const title = (t(stepTitle[k]) || '').replace(/<[^>]+>/g, '');
+      return `<button type="button" class="sym calc" data-step="${k}" title="${k + 1}. ${title}">${m}</button>`;
+    }
     const hit = (withSub && ((extra && extra[withSub]) || SYM[withSub])) || (!subTag && ((extra && extra[sym]) || SYM[sym]));
     if (!hit || !T['p.' + hit]) {
       const key = withSub || sym, k = definingStep(SYM_ALIAS[key] || key, at);
@@ -1607,7 +1630,7 @@ function shaftDiagramsSvg(g, a, tr) {
   const x0 = g.x0, x1 = g.x1, X = x => left + (x - x0) / (x1 - x0) * plotW;
   const pts = a.diag.points, eps = 1e-6;
   const edges = [x0, ...pts.filter(p => p > x0 && p < x1), x1];   // the loads split the shaft into stretches
-  let out = '', y = 22;                                       // room above for the section names
+  let out = '', y = 22, dimTop = 0, dimBot = 0;   // dimTop/dimBot: the band of length measurements                                       // room above for the section names
 
   // ---- shaft outline, true to scale along x; diameters drawn to one common scale ----
   {
@@ -1626,6 +1649,25 @@ function shaftDiagramsSvg(g, a, tr) {
     });
     out += `<text x="4" y="${mid + 4}" class="sd-title">${tr('sdShaft')}</text>`;
     y += h + 20;
+    // length measurements: each stretch of one diameter, then the distances between the parts, then the whole
+    const chain = (marks, yy) => {
+      for (let i = 0; i < marks.length - 1; i++) {
+        const xa = X(marks[i]), xb = X(marks[i + 1]), len = marks[i + 1] - marks[i];
+        if (len < 0.05) continue;
+        out += `<line x1="${n1(xa)}" y1="${yy}" x2="${n1(xb)}" y2="${yy}" class="sd-dim"/>`
+             + `<text x="${n1((xa + xb) / 2)}" y="${yy - 3}" class="sd-dimval">${n1(len)}</text>`;
+      }
+      // a short extension line and an oblique tick at every end, so each end is clear even where a section line passes
+      marks.forEach(x => { const xx = n1(X(x));
+        out += `<line x1="${xx}" y1="${yy - 6}" x2="${xx}" y2="${yy + 6}" class="sd-dim"/>`
+             + `<line x1="${n1(X(x) - 3)}" y1="${yy + 3}" x2="${n1(X(x) + 3)}" y2="${yy - 3}" class="sd-tick"/>`; });
+    };
+    dimTop = y + 4; dimBot = y + 64;
+    chain(xs, y + 18);
+    chain([x0, ...[0, g.xB, g.xC, g.xD].filter(x => x > x0 + 0.05 && x < x1 - 0.05), x1].sort((p, q) => p - q), y + 38);
+    chain([x0, x1], y + 58);
+    out += `<text x="4" y="${y + 41}" class="sd-unit">mm</text>`;
+    y += 68;
   }
 
   // ---- one panel: a function of x drawn as a filled curve, with its values written at the loads ----
@@ -1681,7 +1723,9 @@ function shaftDiagramsSvg(g, a, tr) {
     const near = (j) => secs[j] && Math.abs(X(secs[j].x) - xs) < 24;
     const anchor = near(i - 1) ? 'start' : near(i + 1) ? 'end' : 'middle';
     const tx = anchor === 'start' ? xs + 2 : anchor === 'end' ? xs - 2 : xs;
-    out += `<line x1="${n1(xs)}" y1="18" x2="${n1(xs)}" y2="${y - 6}" class="sd-sec${max}"/>`
+    // the section lines stop at the length measurements and go on below them
+    out += `<line x1="${n1(xs)}" y1="18" x2="${n1(xs)}" y2="${dimTop}" class="sd-sec${max}"/>`
+         + `<line x1="${n1(xs)}" y1="${dimBot}" x2="${n1(xs)}" y2="${y - 6}" class="sd-sec${max}"/>`
          + `<text x="${n1(tx)}" y="13" text-anchor="${anchor}" class="sd-secname${max}">${s.id}</text>`;
   });
 
@@ -2054,6 +2098,7 @@ function calcSteps(g) {
       steps.push({
         key: 'shDiag',
         f: 'V(x) = Σ F<sub>i</sub> ,  M(x) = Σ F<sub>i</sub> × (x − x<sub>i</sub>) + Σ C<sub>i</sub> ,  M = √(M<sub>y</sub>² + M<sub>z</sub>²)',
+        sym: { V: false, F_i: false },   // V: the shear force, not the belt speed; F_i: each load, not the belt's initial tension
         s: `C<sub>B</sub> = F<sub>a</sub> × d<sub>B</sub> / 2 = ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)} = ${f(L.Fa * P.gear.d / 2000, 2)} N m`,
         r: `M<sub>max</sub> = ${f(Mmax.M / 1000, 2)} N m  (${Mmax.id}, x = ${f(Mmax.x, 1)} mm) ,  T = ${f(L.torque, 2)} N m`,
         fig: noFigs ? '' : shaftDiagramsSvg(g, a, t),
@@ -2089,7 +2134,7 @@ function calcSteps(g) {
           f: `K<sub>t</sub> = A × (r / d)<sup>b</sup>  (${t('ktFitOf')} D/d)`,
           s: steps4.map(x => `${x.id}: D / d = ${f(x.D, 0)} / ${f(x.d, 0)} = ${f(x.D / x.d, 3)}, r / d = ${f(a.rf, 1)} / ${f(x.d, 0)} = ${f(a.rf / x.d, 4)}`).join(' ;  '),
           r: steps4.map(x => `${x.id}: K<sub>t</sub> = ${f(x.Kt, 2)}, K<sub>ts</sub> = ${f(x.Kts, 2)}`).join(' ;  '),
-          sym: { r: 'shaft.r' },
+          sym: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
           fig: fig('KtShoulderBending', picks('Kt'), 'Kt') + fig('KtsShoulderTorsion', picks('Kts'), 'Kts'),
         });
         // ---- fatigue stress concentration (T03 p. 18, T04 p. 16) ----
@@ -2109,6 +2154,7 @@ function calcSteps(g) {
       });
       steps.push({
         key: 'shStress',
+        sym: { d: false },   // d: the shaft diameter at each section
         f: 'σ<sub>a</sub> = K<sub>f</sub> × 32 M / (π d³) ,  τ<sub>m</sub> = K<sub>fs</sub> × 16 T / (π d³) ,  σ<sub>m, axial</sub> = K<sub>f</sub> × 4 F<sub>a</sub> / (π d²)',
         s: each(x => `${x.id}: K<sub>f</sub> = ${f(x.Kf, 2)}, K<sub>fs</sub> = ${f(x.Kfs, 2)}, d = ${f(x.d, 0)} mm, M = ${f(x.M / 1000, 2)} N m, T = ${f(x.T / 1000, 2)} N m, F = ${f(x.N, 0)} N`),
         r: each(x => `${x.id}: σ<sub>a</sub> = ${f(x.sa, 1)} MPa, τ<sub>m</sub> = ${f(x.tm, 1)} MPa, σ<sub>m, axial</sub> = ${f(x.sax, 2)} MPa`),
@@ -2408,8 +2454,10 @@ function draw2D(g) {
     two.add(path);
     return style(path, fill, stroke, lw);
   };
+  const texts = [];   // every name and number: drawn last, on a halo, so no shape or belt ever covers one
   const text = (str, x, y, size, fill, italic, weight) => {
     const t = two.makeText(str, x, y);
+    texts.push(t);
     t.size = size || 12;
     t.fill = fill || COLORS.ink;
     t.family = 'system-ui, Segoe UI, sans-serif';
@@ -2430,16 +2478,26 @@ function draw2D(g) {
 
   // ---- layout: side view on the left, end view on the right ----
   const { pulley: pl, gear } = g;
-  const sideW = W * 0.62, endW = W - sideW;
-  const s = Math.min((sideW - 90) / g.len, (H - 130) / (g.Rmax + g.top), (endW - 70) / (pl.R * 3.5));
-  const cy = H / 2 + 2 + (g.top - g.Rmax) * s / 2;
+  // the side view takes the largest scale that fits it; the end view (pulley) has its own, below, so a large
+  // pulley does not shrink the shaft. In a short, wide pane the side view is limited by the height: then it
+  // takes a larger share of the width only if that lets it grow, and the end view gets the rest.
+  // A tall pane (Only 2D, or a narrow window) puts the end view under the side view instead of beside it.
+  const stacked = H > W * 0.55;
+  const sideH = stacked ? H * 0.62 : H;
+  const sH = (sideH - 100) / (g.Rmax + g.top);
+  let sideW = stacked ? W : W * 0.62;
+  if (!stacked && sH < (sideW - 90) / g.len) sideW = Math.max(W * 0.5, Math.min(W * 0.62, g.len * sH + 130));
+  const endW = stacked ? W : W - sideW, endH = stacked ? H - sideH : H, endY0 = stacked ? sideH : 0;
+  const s = Math.min((sideW - 90) / g.len, sH);
+  const cy = sideH / 2 + 2 + (g.top - g.Rmax) * s / 2;
   const ox = 45 + ((sideW - 90) - g.len * s) / 2;
   const X = x => ox + (x - g.x0) * s;
   const Y = y => cy - y * s;
   const rectX = (xa, xb, r, fill, stroke, lw) =>
     style(two.makeRectangle((X(xa) + X(xb)) / 2, cy, (xb - xa) * s, 2 * r * s), fill, stroke, lw);
 
-  line(sideW, 34, sideW, H - 12, COLORS.line, 1);
+  if (stacked) line(12, sideH, W - 12, sideH, COLORS.line, 1);
+  else line(sideW, 34, sideW, H - 12, COLORS.line, 1);
 
   // ===================== SIDE VIEW =====================
   if (visible.shaft) {
@@ -2536,14 +2594,16 @@ function draw2D(g) {
   }
 
   // dimension chain A–B–C–D
-  const yd = Math.min(Y(-g.Rmax) + 30, H - 22);
+  const yd = Math.min(Y(-g.Rmax) + 30, sideH - 22);
   const stations = [g.xA, g.xB, g.xC, g.xD];
   stations.forEach(x => line(X(x), cy, X(x), yd + 6, COLORS.muted, 0.7));
   for (let i = 0; i < 3; i++) {
     const xa = X(stations[i]), xb = X(stations[i + 1]);
     arrow((xa + xb) / 2, yd, xa, yd, COLORS.dim, 1);
     arrow((xa + xb) / 2, yd, xb, yd, COLORS.dim, 1);
-    text((stations[i + 1] - stations[i]).toFixed(0) + ' mm', (xa + xb) / 2, yd + 13, 11.5, COLORS.dim);
+    // the unit only where there is room for it, so close stations do not run their labels together
+    const len = (stations[i + 1] - stations[i]).toFixed(0);
+    text(xb - xa > 58 ? len + ' mm' : len, (xa + xb) / 2, yd + 13, xb - xa > 30 ? 11.5 : 10, COLORS.dim);
   }
 
   // gear forces
@@ -2567,9 +2627,12 @@ function draw2D(g) {
   // ===================== END VIEW (looking along −x, z to the left) =====================
   const drv = visible.vbelt ? g.vbelt : null;                 // driven pulley of the V-belt drive, if shown
   // own scale, so a long centre distance does not shrink the side view
-  const se = drv ? Math.min(s, (endW - 80) / (pl.R + drv.C + drv.R2)) : s;
+  const se0 = Math.min(s, (endW - 70) / (pl.R * 3.5), (endH - 90) / (2 * pl.R));
+  const se = drv ? Math.min(se0, (endW - 80) / (pl.R + drv.C + drv.R2), (endH - 90) / (2 * Math.max(pl.R, drv.R2))) : se0;
   const R = pl.R * se;
-  const ex = W - 35 - R, ey = cy;
+  // side by side: pulley D at the right edge, level with the shaft; stacked: the drive centred under it
+  const ex = stacked ? W / 2 + (drv ? (drv.C * se + drv.R2 * se - R) / 2 : 0) : W - 35 - R;
+  const ey = stacked ? endY0 + endH / 2 - 4 : cy;
   const BELT = COLORS.belt;
   const beltW = Math.max(2.5, pl.depth * 0.6 * se);
   const rp = (pl.R - pl.depth / 2) * se;                      // pitch radius the belt runs on
@@ -2664,7 +2727,9 @@ function draw2D(g) {
     text('z', ex - R - 20, ey + 14, 12, COLORS.ink, true);
   }
 
+  texts.forEach(tx => { two.add(tx); tx.stroke = COLORS.paper; tx.linewidth = 3.5; });
   two.update();
+  texts.forEach(tx => { const el = tx._renderer && tx._renderer.elem; if (el) { el.style.paintOrder = 'stroke'; el.style.strokeLinejoin = 'round'; } });
   // the SVG elements exist now: mark each with its component so a click can find it
   tagged.forEach(([shape, id]) => {
     const elem = shape._renderer && shape._renderer.elem;
@@ -2724,6 +2789,90 @@ async function init3D(onSelect) {
     camera.position.copy(controls.target).add(offset.setLength(dist));
   }, { passive: false });
   canvas.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // no browser auto-scroll
+
+  // ---- view cube, top left: turns with the camera; a click on a face looks at the model from that side ----
+  const cubeSize = 100;
+  const cubeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  cubeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  cubeRenderer.setSize(cubeSize, cubeSize);
+  cubeRenderer.domElement.className = 'viewcube';
+  host.appendChild(cubeRenderer.domElement);
+  const cubeScene = new THREE.Scene();
+  const cubeCam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+  cubeScene.add(new THREE.AmbientLight(0xffffff, 2.2));
+  // faces in BoxGeometry order: +x, −x, +y, −y, +z, −z (x along the shaft from A to D, y up, z towards the belt)
+  const FACES = [['cubeRight', [1, 0, 0]], ['cubeLeft', [-1, 0, 0]], ['cubeTop', [0, 1, 0]],
+                 ['cubeBottom', [0, -1, 0]], ['cubeFront', [0, 0, 1]], ['cubeBack', [0, 0, -1]]];
+  const faceTex = (key, hover) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const c = cv.getContext('2d');
+    c.fillStyle = hover ? '#4f7fd6' : '#d8dde3';
+    c.fillRect(0, 0, 128, 128);
+    c.strokeStyle = '#6b7480'; c.lineWidth = 6; c.strokeRect(3, 3, 122, 122);
+    c.fillStyle = hover ? '#ffffff' : '#2b3138';
+    c.font = '700 30px system-ui, Segoe UI, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(t(key), 64, 64);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  let cubeLang = null, cubeHover = -1;
+  const cubeMats = FACES.map(() => new THREE.MeshBasicMaterial());
+  const paintCube = () => {
+    cubeMats.forEach((m, i) => { if (m.map) m.map.dispose(); m.map = faceTex(FACES[i][0], i === cubeHover); m.needsUpdate = true; });
+    cubeLang = t('cubeFront');
+  };
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), cubeMats);
+  cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x4a515a })));
+  cubeScene.add(cube);
+  const cubeRay = new THREE.Raycaster(), cubePtr = new THREE.Vector2();
+  const cubeFaceAt = e => {
+    const r = cubeRenderer.domElement.getBoundingClientRect();
+    cubePtr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    cubeRay.setFromCamera(cubePtr, cubeCam);
+    const hit = cubeRay.intersectObject(cube, false)[0];
+    return hit ? hit.face.materialIndex : -1;
+  };
+  cubeRenderer.domElement.addEventListener('pointermove', e => {
+    const i = cubeFaceAt(e);
+    if (i !== cubeHover) { cubeHover = i; paintCube(); }
+    cubeRenderer.domElement.style.cursor = i >= 0 ? 'pointer' : 'default';
+  });
+  cubeRenderer.domElement.addEventListener('pointerleave', () => { if (cubeHover >= 0) { cubeHover = -1; paintCube(); } });
+  cubeRenderer.domElement.addEventListener('click', e => {
+    const i = cubeFaceAt(e);
+    if (i < 0) return;
+    const dir = new THREE.Vector3(...FACES[i][1]);
+    if (dir.y) {
+      // straight down or up: keep the side the camera is on now, so the model is not turned round on screen
+      const h = camera.position.clone().sub(controls.target).setY(0);
+      if (h.lengthSq() < 1e-9) h.set(0, 0, 1);
+      dir.addScaledVector(h.normalize(), 0.001);
+    }
+    // turn the camera round the orbit centre to the new side, over a short time (eased), at the same distance
+    const from = camera.position.clone().sub(controls.target);
+    camTween = { from: from.clone().normalize(), dist: from.length(), t0: performance.now(),
+                 q: new THREE.Quaternion().setFromUnitVectors(from.clone().normalize(), dir.normalize()) };
+  });
+  let camTween = null;
+  const TWEEN_MS = 500, qNow = new THREE.Quaternion(), qId = new THREE.Quaternion();
+  controls.addEventListener('start', () => { camTween = null; });   // a drag by the user takes over
+  const stepTween = () => {
+    if (!camTween) return;
+    const u = Math.min(1, (performance.now() - camTween.t0) / TWEEN_MS), e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+    qNow.slerpQuaternions(qId, camTween.q, e);
+    camera.position.copy(controls.target).add(camTween.from.clone().applyQuaternion(qNow).multiplyScalar(camTween.dist));
+    camera.lookAt(controls.target);
+    if (u >= 1) camTween = null;
+  };
+  const drawCube = () => {
+    if (cubeLang !== t('cubeFront')) paintCube();      // the face names follow the language
+    cubeCam.position.copy(camera.position).sub(controls.target).setLength(6);
+    cubeCam.quaternion.copy(camera.quaternion);
+    cubeRenderer.render(cubeScene, cubeCam);
+  };
 
   // the component a mesh belongs to: its own tag, or the tag of the mesh it is attached to
   const partOf = o => {
@@ -2831,25 +2980,74 @@ async function init3D(onSelect) {
     beltRun = null;
     gearPitch = 2 * Math.PI / g.gear.z;
 
+    // keys (chavetas, DIN 6885): b × h for a shaft radius, the keyway it sits in, and the key itself
+    const keySize = r => (r * 2 <= 22 ? [6, 6] : r * 2 <= 30 ? [8, 7] : r * 2 <= 38 ? [10, 8] : r * 2 <= 44 ? [12, 8] : r * 2 <= 50 ? [14, 9] : [16, 10]);
+    // a stretch with the keyway cut in: the shaft section (a circle with a b × t1 notch at +x) extruded along it
+    const slotted = (xa, xb, r, k, m) => {
+      const a0 = Math.asin(k.b / 2 / r), sh = new THREE.Shape();
+      sh.moveTo(r * Math.cos(a0), r * Math.sin(a0));
+      sh.absarc(0, 0, r, a0, 2 * Math.PI - a0, false);
+      sh.lineTo(r - k.t1, -k.b / 2);
+      sh.lineTo(r - k.t1, k.b / 2);
+      sh.closePath();
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: xb - xa, bevelEnabled: false, curveSegments: 48 });
+      geo.rotateX(-Math.PI / 2);               // extruded along +z, turned to run along the shaft axis (y)
+      geo.translate(0, xa, 0);
+      return new THREE.Mesh(geo, m);
+    };
+    const keyMesh = k => {
+      const keyMat = mat('#e0a83a', { metalness: 0.3, roughness: 0.5 });
+      keyMat.depthTest = false; keyMat.transparent = true; keyMat.opacity = 0.9;
+      const key = new THREE.Mesh(new THREE.BoxGeometry(k.h, k.len, k.b), keyMat);   // h radial (local x), len along the axis
+      key.position.set(k.r - k.t1 + k.h / 2, k.x, 0);
+      key.renderOrder = 10;
+      return key;
+    };
+
     if (visible.pinion) {
       const pn = g.pinion;
       pinionMesh = new THREE.Mesh(helicalGear(pn), mat(colorOf.pinion, { flatShading: true, side: THREE.DoubleSide }));
       pinionMesh.position.set(-pn.yc, pn.x, 0);        // local −X is world +Y: sits on top of B
       pinionMesh.userData = { ratio: g.gear.z / pn.z, pitchG: 2 * Math.PI / g.gear.z, part: 'pinion' };
-      const stub = 50, rs = pn.rf * 0.55;
-      const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(rs, rs, stub, 32),
-        mat(colorOf.shaft, { metalness: 0.7, roughness: 0.35 }));
+      const stub = 50, rs = pn.rf * 0.55, ms = mat(colorOf.shaft, { metalness: 0.7, roughness: 0.35 });
+      const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(rs, rs, stub, 32), ms);
       motorShaft.position.y = -(pn.w / 2 + stub / 2);
       pinionMesh.add(motorShaft);
+      // the motor shaft goes on through the pinion, with its own keyway and key (hidden with the pinion)
+      const [kb, kh] = keySize(rs), pk = { x: 0, len: pn.w * 0.9, r: rs, b: kb, h: kh, t1: 0.6 * kh };
+      // 1 mm past each face of the pinion, so its end is not in the same plane as the pinion face (z-fighting)
+      pinionMesh.add(slotted(-pn.w / 2 - 1, pn.w / 2 + 1, rs, pk, ms));
+      if (opts.unions) pinionMesh.add(keyMesh(pk));
       drive.add(pinionMesh);
     }
+
+    // parallel keys (chavetas longitudinales, DIN 6885): about 0.6 h deep in a keyway cut into the shaft, the
+    // rest in the hub, so the torque passes from the shaft to gear B and pulley D. With Unions on they are drawn
+    // through the hubs (no depth test, on top), to be seen turning with the shaft, whether or not the hubs are.
+    const zoneAt = x => g.zones.find(z => x >= z[0] && x <= z[1]) || g.zones[0];
+    const keys = [[g.gear.x, g.gear.w * 0.9], [g.pulley.x, g.pulley.w * 0.9]].map(([x, len]) => {
+      const r = zoneAt(x)[2], [b, h] = keySize(r);
+      return { x0: x - len / 2, x1: x + len / 2, x, len, r, b, h, t1: 0.6 * h };
+    });
 
     if (visible.shaft) {
       const m = mat(colorOf.shaft, { metalness: 0.7, roughness: 0.35 });
       const cyl = (xa, xb, r) => part3(at(new THREE.Mesh(new THREE.CylinderGeometry(r, r, xb - xa, 48), m), (xa + xb) / 2), 'shaft');
-      spin.add(cyl(g.x0, g.x1, g.d / 2));
-      g.steps.forEach(st => spin.add(cyl(st[0], st[1], st[2])));
+      // each zone of one diameter, split where a keyway runs through it
+      g.zones.forEach(([za, zb, r]) => {
+        let x = za;
+        keys.filter(k => k.x0 < zb && k.x1 > za).sort((p, q) => p.x0 - q.x0).forEach(k => {
+          const ka = Math.max(za, k.x0), kb = Math.min(zb, k.x1);
+          if (ka > x + 0.01) spin.add(cyl(x, ka, r));
+          spin.add(part3(slotted(ka, kb, r, k, m), 'shaft'));
+          x = kb;
+        });
+        if (zb > x + 0.01) spin.add(cyl(x, zb, r));
+      });
     }
+
+    if (opts.unions) keys.forEach(k => spin.add(part3(keyMesh(k), 'shaft')));
+
 
     if (visible.gear) {
       spin.add(part3(at(new THREE.Mesh(helicalGear(g.gear),
@@ -3074,8 +3272,10 @@ async function init3D(onSelect) {
       });
       marks.instanceMatrix.needsUpdate = true;
     }
+    stepTween();
     controls.update();
     renderer.render(scene, camera);
+    drawCube();
   });
 
   view3d = { rebuild, resize, highlight };
@@ -3288,7 +3488,18 @@ function buildUI() {
     updatePlayButton();
     refresh();
   });
-  [['#optForces', 'forces'], ['#optLabels', 'labels'], ['#optEdges', 'edges']].forEach(([sel, key]) => {
+  // which views the Visual tab shows: both, only the 3D one or only the 2D one (kept between visits)
+  const viewsSel = $('#selViews');
+  const showViews = v => {
+    $('#pane3d').hidden = v === '2d';
+    $('#pane2d').hidden = v === '3d';
+    try { localStorage.setItem('shaftViews', v); } catch (e) { /* storage unavailable */ }
+  };
+  try { viewsSel.value = localStorage.getItem('shaftViews') || 'both'; } catch (e) { /* storage unavailable */ }
+  if (!viewsSel.value) viewsSel.value = 'both';
+  showViews(viewsSel.value);
+  viewsSel.addEventListener('change', () => showViews(viewsSel.value));
+  [['#optForces', 'forces'], ['#optLabels', 'labels'], ['#optEdges', 'edges'], ['#optUnions', 'unions']].forEach(([sel, key]) => {
     $(sel).checked = opts[key];
     $(sel).addEventListener('change', e => { opts[key] = e.target.checked; refresh(); });
   });
