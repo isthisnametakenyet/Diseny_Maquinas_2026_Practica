@@ -28,9 +28,9 @@ const T = {
                'ABP - Ejercicio integral de diseño de máquinas',
                'ABP - Exercici integral de disseny de màquines'],
   title:      ['Shaft assembly', 'Conjunto del árbol', "Conjunt de l'arbre"],
-  subtitle:   ['{kW} kW, {n} rpm, bearings A (located) and C (floating), helical gear B, V-belt pulley D',
-               '{kW} kW, {n} rpm, rodamientos A (fijo) y C (libre), rueda helicoidal B, polea trapezoidal D',
-               '{kW} kW, {n} rpm, rodaments A (localitzat) i C (lliure), roda helicoïdal B, politja de canals en V D'],
+  subtitle:   ['{kW} kW, {n} rpm, bearings A ({roleA}) and C ({roleC}), helical gear B, V-belt pulley D',
+               '{kW} kW, {n} rpm, rodamientos A ({roleA}) y C ({roleC}), rueda helicoidal B, polea trapezoidal D',
+               '{kW} kW, {n} rpm, rodaments A ({roleA}) i C ({roleC}), roda helicoïdal B, politja de canals en V D'],
   panelVars:  ['Variables', 'Variables', 'Variables'],
   panelLoads: ['Loads and checks', 'Cargas y comprobaciones', 'Càrregues i comprovacions'],
   dark:       ['Dark', 'Oscuro', 'Fosc'],
@@ -77,10 +77,15 @@ const T = {
   // components
   'c.drive':    ['Power and speed', 'Potencia y velocidad', 'Potència i velocitat'],
   'c.shaft':    ['Shaft', 'Árbol', 'Arbre'],
-  'c.bearingA': ['Bearing A (located)', 'Rodamiento A (fijo)', 'Rodament A (localitzat)'],
+  'c.bearingA': ['Bearing A ({role})', 'Rodamiento A ({role})', 'Rodament A ({role})'],
+  'roleLocated': ['located', 'fijo', 'localitzat'],
+  'roleFloating': ['floating', 'libre', 'lliure'],
+  'p.shaft.fixed': ['Located bearing (takes the axial force)', 'Rodamiento fijo (toma la fuerza axial)', "Rodament localitzat (pren la força axial)"],
+  'opt.fixedA': ['A located, C floating', 'A fijo, C libre', 'A localitzat, C lliure'],
+  'opt.fixedC': ['C located, A floating', 'C fijo, A libre', 'C localitzat, A lliure'],
   'c.gear':     ['Helical gear B', 'Rueda helicoidal B', 'Roda helicoïdal B'],
   'c.pinion':   ['Pinion (motor, drives B)', 'Piñón (motor, acciona B)', 'Pinyó (motor, acciona B)'],
-  'c.bearingC': ['Bearing C (floating)', 'Rodamiento C (libre)', 'Rodament C (lliure)'],
+  'c.bearingC': ['Bearing C ({role})', 'Rodamiento C ({role})', 'Rodament C ({role})'],
   'c.pulley':   ['V-belt pulley D', 'Polea trapezoidal D', 'Politja de canals en V D'],
   'c.layout':   ['Positions along the shaft', 'Posiciones a lo largo del árbol', "Posicions al llarg de l'arbre"],
 
@@ -447,7 +452,7 @@ const T = {
               "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. q y q<sub>cortante</sub> son las sensibilidades a la entalla. K<sub>t</sub> y K<sub>ts</sub> son los factores teóricos.",
               "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga a flexió i a torsió. q i q<sub>cortante</sub> són les sensibilitats a l'entalla. K<sub>t</sub> i K<sub>ts</sub> són els factors teòrics."],
   'cv.shSe': ["S<sub>ut</sub> is the ultimate strength of the steel. S′<sub>e</sub> is the endurance limit of the test specimen. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> and k<sub>e</sub> are the surface, size, load, temperature and reliability factors. d is the diameter of the section and T the working temperature.", "S<sub>ut</sub> es la resistencia última del acero. S′<sub>e</sub> es el límite de fatiga de la probeta. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> y k<sub>e</sub> son los factores de superficie, tamaño, carga, temperatura y fiabilidad. d es el diámetro de la sección y T la temperatura de trabajo.", "S<sub>ut</sub> és la resistència última de l'acer. S′<sub>e</sub> és el límit de fatiga de la proveta. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> i k<sub>e</sub> són els factors de superfície, mida, càrrega, temperatura i fiabilitat. d és el diàmetre de la secció i T la temperatura de treball."],
-  'cv.shStress': ["K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors in bending and in torsion. M is the bending moment at the section. T is the torque. F<sub>a</sub> is the axial force the section carries (between A and B). d is the diameter of the section.", "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. M es el momento flector en la sección. T es el par. F<sub>a</sub> es la fuerza axial que soporta la sección (entre A y B). d es el diámetro de la sección.", "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga en flexió i en torsió. M és el moment flector a la secció. T és el parell. F<sub>a</sub> és la força axial que suporta la secció (entre A i B). d és el diàmetre de la secció."],
+  'cv.shStress': ["K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors in bending and in torsion. M is the bending moment at the section. T is the torque. F<sub>a</sub> is the axial force the section carries (between gear B and the located bearing). d is the diameter of the section.", "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. M es el momento flector en la sección. T es el par. F<sub>a</sub> es la fuerza axial que soporta la sección (entre el engranaje B y el rodamiento fijo). d es el diámetro de la sección.", "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga en flexió i en torsió. M és el moment flector a la secció. T és el parell. F<sub>a</sub> és la força axial que suporta la secció (entre l'engranatge B i el rodament localitzat). d és el diàmetre de la secció."],
   'cv.shNf': ["σ<sub>a</sub> and τ<sub>a</sub> are the alternating stresses. σ<sub>m</sub> and τ<sub>m</sub> are the mean stresses. S<sub>e</sub> is the endurance limit. S<sub>ut</sub> is the ultimate strength of the steel.", "σ<sub>a</sub> y τ<sub>a</sub> son las tensiones alternantes. σ<sub>m</sub> y τ<sub>m</sub> son las tensiones medias. S<sub>e</sub> es el límite de fatiga. S<sub>ut</sub> es la resistencia última del acero.", "σ<sub>a</sub> i τ<sub>a</sub> són les tensions alternants. σ<sub>m</sub> i τ<sub>m</sub> són les tensions mitjanes. S<sub>e</sub> és el límit de fatiga. S<sub>ut</sub> és la resistència última de l'acer."],
   'cv.shDmin': ["d is the smallest diameter that reaches the fatigue safety factor N<sub>f</sub>. M<sub>a</sub> and T<sub>a</sub> are the alternating bending moment and torque; M<sub>m</sub> and T<sub>m</sub> the mean ones. K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors. S<sub>e</sub> is the endurance limit and S<sub>ut</sub> the ultimate strength.",
                 "d es el diámetro mínimo que alcanza el coeficiente de seguridad a fatiga N<sub>f</sub>. M<sub>a</sub> y T<sub>a</sub> son el momento flector y el par alternantes; M<sub>m</sub> y T<sub>m</sub> los medios. K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga. S<sub>e</sub> es el límite de fatiga y S<sub>ut</sub> la resistencia última.",
@@ -511,7 +516,15 @@ const T = {
   pinionWord: ['pinion', 'piñón', 'pinyó'],
   gearWord:   ['gear', 'rueda', 'roda'],
 };
-const t = key => (T[key] ? T[key][LANGS.indexOf(lang)] : key);
+const raw = key => (T[key] ? T[key][LANGS.indexOf(lang)] : key);
+// The names of the bearing cards say whether each bearing is the located or the floating one ({role}); which
+// one is located is an input, read when the text is asked for (the UI hands over how to read it).
+let locatedBearing = () => 'A';
+const setLocatedBearing = fn => { locatedBearing = fn; };
+const t = key => {
+  const s = raw(key), m = /^c\.bearing([AC])$/.exec(key);
+  return m ? s.replace('{role}', raw(locatedBearing() === m[1] ? 'roleLocated' : 'roleFloating')) : s;
+};
 
 // ==================================================================
 // schema.js
@@ -571,6 +584,8 @@ const SCHEMA = [
     { key: 'Sut', min: 300, max: 1500, step: 5,    def: 615 },
     { key: 'Sy',  min: 200, max: 1300, step: 5,    def: 380 },
     { key: 'r',   min: 0.2, max: 5,    step: 0.1,  def: 1.5, solve: 'max' },
+    // which bearing locates the shaft axially and takes the gear's axial force (T04 p. 18); the other one floats
+    { key: 'fixed', min: 0, max: 1, step: 1, def: 0, options: ['fixedA', 'fixedC'] },
     // elastic moduli of the steel (GPa), for the deflection and the twist (T04 3.3)
     { key: 'E',   min: 150, max: 230,  step: 1,    def: 207 },
     { key: 'G',   min: 60,  max: 90,   step: 0.1,  def: 79.3 },
@@ -1016,8 +1031,9 @@ function bearingDesign(g) {
     return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, X0: st0.X0, Y0: st0.Y0, F0, s0, Ns, C0min: s0 * F0, eq, Creq, Pworst, CreqWorst,
              life, lifeH: life * 1e6 / (60 * SPEED_RPM), ok: C >= Creq && Ns >= s0 };
   };
-  // A is the located bearing: it takes the axial load of the helical gear
-  return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };
+  // the located bearing takes the axial load of the helical gear; the floating one none
+  const Fa = Math.abs(g.loads.Fa), fixedC = P.shaft.fixed === 1;
+  return { d, L, KR, fixed: fixedC ? 'C' : 'A', A: one('bearingA', a.RA, fixedC ? 0 : Fa), C: one('bearingC', a.RC, fixedC ? Fa : 0) };
 }
 
 // The checks ask for the shaft analysis several times for the same design, and the slider bands ask for it
@@ -1052,7 +1068,8 @@ function shaftAnalysisOf(g) {
     Vz: x => shear(horz, x), My: x => moment(horz, x),       // horizontal plane: the moment turns about y
     M: x => Math.hypot(moment(vert, x), moment(horz, x)),     // resultant bending moment
     T: x => (x > ab && x < xD ? T : 0),                       // torque: enters at gear B, leaves at pulley D
-    N: x => (x > 0 && x < ab ? L.Fa : 0),                     // axial force: from gear B to bearing A (located)
+    // axial force: from gear B to the located bearing (A on its left, or C on its right)
+    N: x => (P.shaft.fixed === 1 ? (x > ab && x < span ? L.Fa : 0) : (x > 0 && x < ab ? L.Fa : 0)),
     points: [0, ab, span, xD],                                // where the loads act
   };
 
@@ -1957,8 +1974,10 @@ function shaftDiagramsSvg(g, a, tr) {
 
 let noFigs = false;   // true while the steps are recomputed only to compare their numbers
 // The marks on Fig. 7-24 for a bearing: its type (row), the column group of its rows and case, and the cells read.
+// A bearing with no axial load (the floating one) reads only V, and with two rows the X and Y of F_a / V F_r ≤ e;
+// with one row X = 1 and Y = 0 are not in the table, and e is not needed.
 function bearingPicks(x) {
-  if (!(x.Fa > 0)) return [];
+  const none = !(x.Fa > 0);
   const dbl = x.rows === 2, gt = x.eq.thrust;
   const groups = dbl ? [{ group: 'double' }, { group: gt ? 'doubleGt' : 'doubleLe' }] : [{ group: 'single' }, ...(gt ? [{ group: 'singleGt' }] : [])];
   const cols = dbl ? (gt ? ['X2gt', 'Y2gt'] : ['X2le', 'Y2le']) : (gt ? ['X', 'Y'] : []);
@@ -1966,6 +1985,7 @@ function bearingPicks(x) {
     // the rows of F_a / C0: the one it falls on, or the two it is interpolated between. V, X and the 0 of Y are
     // one value for the whole block (between the arrows): that value is marked, on its own row
     const T = EQ.BEARING_XY, r = x.eq.ratio;
+    if (none) return [{ group: 'deepGroove' }, { row: 'block', col: 'V', colOnly: true }, ...(dbl ? [...groups, ...cols.map(c => ({ row: 'block', col: c, colOnly: true }))] : [])];
     const rows = (r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]]
       : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r))).map(q => String(q[0]));
     const block = col => ({ row: 'block', col, colOnly: true });
@@ -1977,9 +1997,11 @@ function bearingPicks(x) {
   if (ang) {
     // one row per angle; V and the X = 1 of two rows at or below e are printed once for the block (on the 30° row)
     const mid = col => ({ row: '30', col, colOnly: true }), row = ang[1];
+    if (none) return [mid('V'), ...(dbl ? [...groups, ...cols.map(c => (c === 'X2le' ? mid(c) : { row, col: c }))] : [])];
     return [mid('V'), { row, col: 'e' }, ...groups, ...cols.map(c => (c === 'X2le' ? mid(c) : { row, col: c }))];
   }
   const row = x.type === 'selfAligning' ? 'selfAlign' : 'taper';
+  if (none) return [{ row, col: 'V' }, ...(dbl ? [...groups, ...cols.map(c => ({ row, col: c }))] : [])];
   return [{ row, col: 'V' }, { row, col: 'e' }, ...groups, ...cols.map(c => ({ row, col: c }))];
 }
 
@@ -2333,7 +2355,7 @@ function calcSteps(g) {
         f: 'R<sub>Cy</sub> = (F<sub>r</sub> × AB + F<sub>a</sub> × d<sub>B</sub> / 2) / (AB + BC) ,  R<sub>Ay</sub> = F<sub>r</sub> − R<sub>Cy</sub>',
         sym: { F_a: 'step:ct5' },   // the axial force on gear B
         s: `(${f(L.Fr, 1)} × ${ab} + ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)}) / ${ab + bc} ,  ${f(L.Fr, 1)} − ${f(a.RCy, 1)}`,
-        r: `R<sub>Cy</sub> = ${f(a.RCy, 1)} N ,  R<sub>Ay</sub> = ${f(a.RAy, 1)} N ,  R<sub>Ax</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N`,
+        r: `R<sub>Cy</sub> = ${f(a.RCy, 1)} N ,  R<sub>Ay</sub> = ${f(a.RAy, 1)} N ,  R<sub>${P.shaft.fixed === 1 ? 'Cx' : 'Ax'}</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N  (${t(P.shaft.fixed === 1 ? 'opt.fixedC' : 'opt.fixedA')})`,
       });
       steps.push({
         f: 'R<sub>Cz</sub> = (F<sub>t</sub> × AB + (F<sub>1</sub> + F<sub>2</sub>) × AD) / (AB + BC) ,  R<sub>Az</sub> = F<sub>t</sub> + F<sub>1</sub> + F<sub>2</sub> − R<sub>Cz</sub>',
@@ -2503,9 +2525,12 @@ function calcSteps(g) {
       steps.push({
         key: 'brgLoads',
         sym: { F_a: 'step:ct5' },   // the axial force on gear B, taken by A
-        f: 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
-        s: `√(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²) ,  ${f(A.Fa, 1)} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)`,
-        r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = 0 N`,
+        // the located bearing takes the axial force, the floating one slides and takes none
+        f: bd.fixed === 'C'
+          ? 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = 0 ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = F<sub>a</sub>'
+          : 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
+        s: `${t(bd.fixed === 'C' ? 'opt.fixedC' : 'opt.fixedA')} ;  √(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²)${bd.fixed === 'A' ? ' ,  ' + f(A.Fa, 1) : ''} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)${bd.fixed === 'C' ? ' ,  ' + f(C.Fa, 1) : ''}`,
+        r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = ${f(C.Fa, 1)} N`,
       });
       steps.push({
         key: 'brgKR',
@@ -2533,7 +2558,9 @@ function calcSteps(g) {
         f: 'P = X V F<sub>r</sub> + Y F<sub>a</sub>  (V = 1 ,  Norton 7.22 ,  Fig. 7-24) ;  F<sub>a</sub> / (V F<sub>r</sub>) ≤ e ' + t('brgOneRowLe'),
         s: both((x, k) => `${k} (${kind(x)}): ${factors(x)}`),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
-        fig: fig('bearingXY', bearingPicks(A), 'A: e = ' + f(A.eq.e, 2) + ' ,  X = ' + f(A.eq.X, 2) + ' ,  Y = ' + f(A.eq.Y, 2)),
+        // one figure per bearing, each with what that bearing reads
+        fig: noFigs ? '' : [[A, 'A'], [C, 'C']].map(([x, k]) => `<p class="fig-for">${t('c.bearing' + k)}</p>`
+          + fig('bearingXY', bearingPicks(x), k + ': e = ' + f(x.eq.e, 2) + ' ,  X = ' + f(x.eq.X, 2) + ' ,  Y = ' + f(x.eq.Y, 2))).join(''),
       });
       steps.push({
         key: 'brgC',
@@ -2541,7 +2568,7 @@ function calcSteps(g) {
         f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
         s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
         r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  ${t('lubeWord')} ${t('opt.' + ['grease', 'oil', 'solidLube', 'paste'][P['bearing' + k].lube]).toLowerCase()}`)
-          + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+          + [A, C].map((x, i) => (x.Fa > 0 && x.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,${'AC'[i]}</sub> = ${f(x.CreqWorst / 1000, 2)} kN` : '')).join(''),
       });
       // static load (T07 p. 42): X0 and Y0 from the table, by bearing type and rows
       const x0row = x => (x.type === 'deepGroove' ? 'radial' : /^angular/.test(x.type) ? x.type.slice(7) : x.type === 'selfAligning' ? 'self' : null);
@@ -2996,6 +3023,18 @@ function draw2D(g) {
       band(b.rIn, b.rIn + b.t, COLORS.ring);
       style(two.makeCircle(cx, Y(sgn * b.rMid), Math.min(b.rBall, b.w * 0.45) * s), COLORS.ball, col, 1.2);
     });
+    // located bearing: the housing holds its outer ring on both sides (it takes the axial force);
+    // floating bearing: its outer ring is free to slide along the housing (an arrow both ways under it)
+    const located = (id === 'bearingC') === (P.shaft.fixed === 1);
+    if (located) {
+      const sw = Math.max(3, Math.min(6, b.w * s * 0.18)), sh = (b.t + 3) * s;
+      [1, -1].forEach(sgn => [X(xl) - sw / 2, X(xr) + sw / 2].forEach(x =>
+        style(two.makeRectangle(x, Y(sgn * (b.rOut - b.t / 2 + 1.5)), sw, sh), COLORS.ink, COLORS.ink, 0.8)));
+    } else {
+      const ya = Y(-b.rOut) + 9, half = Math.max(b.w * s / 2 + 6, 14);
+      arrow(cx, ya, cx - half, ya, COLORS.muted, 1.2);
+      arrow(cx, ya, cx + half, ya, COLORS.muted, 1.2);
+    }
   });
 
   // centre line
@@ -3004,13 +3043,17 @@ function draw2D(g) {
 
   // labels
   if (opts.labels) {
-    const lab = (id, str, x, r) => {
+    const lab = (id, str, x, r, role) => {
       part = id;
-      if (visible[id]) text(str, X(x), Y(r) - 12, 15, colorOf[id], false, 700);
+      if (visible[id]) {
+        text(str, X(x), Y(r) - 12, 15, colorOf[id], false, 700);
+        if (role) text(t(role), X(x), Y(r) - 29, 11, colorOf[id]);   // located or floating
+      }
       part = null;
     };
-    lab('bearingA', 'A', g.xA, g.bA.rOut);
-    lab('bearingC', 'C', g.xC, g.bC.rOut);
+    const roleOf = id => ((id === 'bearingC') === (P.shaft.fixed === 1) ? 'roleLocated' : 'roleFloating');
+    lab('bearingA', 'A', g.xA, g.bA.rOut, roleOf('bearingA'));
+    lab('bearingC', 'C', g.xC, g.bC.rOut, roleOf('bearingC'));
     lab('pulley', 'D', g.xD, pl.R);
     part = 'gear';
     if (visible.gear) text('B', X(g.xB) + gear.w * s / 2 + 12, Y(gear.ra) + 6, 15, colorOf.gear, false, 700);
@@ -3749,6 +3792,7 @@ async function init3D(onSelect) {
 
 
 function buildUI() {
+  setLocatedBearing(() => (P.shaft.fixed === 1 ? 'C' : 'A'));
   const host = $('#components');
   SCHEMA.forEach(comp => {
     const card = document.createElement('section');
@@ -4072,7 +4116,11 @@ function updateReadout(g) {
   inputs.forEach(i => { if (i.p.showIf) i.row.style.display = i.p.showIf(P[i.comp]) ? '' : 'none'; });
   syncTableDiameters();
   syncBeltLengths();
-  $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n);
+  // the located bearing and the floating one, as chosen (shaft card)
+  const roleA = t(P.shaft.fixed === 1 ? 'roleFloating' : 'roleLocated'), roleC = t(P.shaft.fixed === 1 ? 'roleLocated' : 'roleFloating');
+  $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n).replace('{roleA}', roleA).replace('{roleC}', roleC);
+  // the card titles hold the role too (t() fills it in): set again when the choice changes
+  document.querySelectorAll('[data-i18n="c.bearingA"], [data-i18n="c.bearingC"]').forEach(h => { h.textContent = t(h.dataset.i18n); });
   const L = g.loads;
   const rows = [
     [t('rTorque'), L.torque.toFixed(1) + ' N m'],

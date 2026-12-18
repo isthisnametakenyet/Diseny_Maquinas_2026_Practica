@@ -351,6 +351,8 @@ main {
   border-radius: 6px;
 }
 .lookup figcaption { margin-top: 3px; font-size: 11px; color: var(--muted); }
+/* which bearing a figure of Fig. 7-24 is read for (one per bearing) */
+.fig-for { margin: 12px 0 4px; font-size: 13px; font-weight: 700; color: var(--text, inherit); }
 .tf-band  { fill: rgba(255, 205, 0, 0.26); }
 .tf-head  { fill: rgba(255, 205, 0, 0.18); stroke: #b98a00; stroke-width: calc(var(--tf-lw) * 0.6); stroke-dasharray: 6 4; }
 .tf-head-alt { fill: rgba(255, 255, 255, 0.22); stroke: #1f4fd1; stroke-width: calc(var(--tf-lw) * 0.9); }
