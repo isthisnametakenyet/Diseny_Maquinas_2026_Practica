@@ -98,6 +98,10 @@ const T = {
   'p.shaft.Sut': ['Steel ultimate strength Sut (MPa)', 'Resistencia última del acero Sut (MPa)', "Resistència última de l'acer Sut (MPa)"],
   'p.shaft.Sy': ['Steel yield strength Sy (MPa)', 'Límite elástico del acero Sy (MPa)', "Límit elàstic de l'acer Sy (MPa)"],
   'p.shaft.r': ['Fillet radius at the shoulders r (mm)', 'Radio de acuerdo en los resaltes r (mm)', "Radi d'acord als ressalts r (mm)"],
+  'p.shaft.E': ['Steel elastic modulus E (GPa)', 'Módulo elástico del acero E (GPa)', "Mòdul d'elasticitat de l'acer E (GPa)"],
+  'p.shaft.G': ['Steel shear modulus G (GPa)', 'Módulo de cizalla del acero G (GPa)', "Mòdul d'elasticitat transversal de l'acer G (GPa)"],
+  'p.shaft.yMax': ['Largest deflection allowed δ (mm)', 'Flecha máxima admisible δ (mm)', 'Fletxa màxima admissible δ (mm)'],
+  'p.shaft.phiMax': ['Largest twist allowed, gear B to pulley D φ (°)', 'Giro máximo admisible, engranaje B a polea D φ (°)', 'Gir màxim admissible, engranatge B a politja D φ (°)'],
   'p.shaft.overR':  ['Right overhang past D (mm)', 'Voladizo derecho tras D (mm)', 'Voladís dret més enllà de D (mm)'],
   'p.bearingA.D':   ['Outer diameter (mm)', 'Diámetro exterior (mm)', 'Diàmetre exterior (mm)'],
   'p.bearingA.w':   ['Width (mm)', 'Anchura (mm)', 'Amplada (mm)'],
@@ -304,6 +308,8 @@ const T = {
                 "L'acord és la cantonada arrodonida on l'arbre canvia de diàmetre. El seu radi no pot ser més gran que l'alçada de l'esglaó, (D − d) / 2, o l'arrodoniment ocuparia tot el ressalt i no quedaria on recolzar el rodament o la roda. Un acord més gran redueix K<sub>t</sub>, així que el millor és el més gran que encara hi cap (el forat de la peça que hi recolza necessita un xamfrà almenys igual)."],
   'y.fatigue': ["The loads keep their direction while the shaft turns, so every point of its surface goes from tension to compression once per turn: millions of cycles. A stress far below the yield strength can then start a crack. Every change of diameter multiplies the stress there by {step:ct.shKf|K<sub>f</sub>}, so each shoulder is checked as well as the places of largest moment. The Goodman factor compares the stresses with what the steel endures for an unlimited number of cycles, and the statement asks for at least {in:given.nf}.", "Las cargas mantienen su dirección mientras el árbol gira, así que cada punto de su superficie pasa de tracción a compresión una vez por vuelta: millones de ciclos. Una tensión muy inferior al límite elástico puede entonces iniciar una grieta. Cada cambio de diámetro multiplica allí la tensión por {step:ct.shKf|K<sub>f</sub>}, así que se comprueba cada resalte además de los puntos de momento máximo. El coeficiente de Goodman compara las tensiones con lo que el acero aguanta durante un número ilimitado de ciclos, y el enunciado pide al menos {in:given.nf}.", "Les càrregues mantenen la seva direcció mentre l'arbre gira, de manera que cada punt de la seva superfície passa de tracció a compressió un cop per volta: milions de cicles. Una tensió molt inferior al límit elàstic pot llavors iniciar una esquerda. Cada canvi de diàmetre multiplica allà la tensió per {step:ct.shKf|K<sub>f</sub>}, així que es comprova cada ressalt a més dels punts de moment màxim. El coeficient de Goodman compara les tensions amb el que l'acer aguanta durant un nombre il·limitat de cicles, i l'enunciat demana almenys {in:given.nf}."],
   'y.peak': ["When the motor starts it gives {in:drive.peak} times the nominal torque for a moment. That happens too few times to cause fatigue, but a single peak can bend the shaft permanently if the stress reaches the yield strength. So the largest stress at the peak is compared with the yield strength, and the statement asks for a factor of at least {in:given.npeak}.", "Al arrancar, el motor da {in:drive.peak} veces el par nominal durante un instante. Eso ocurre muy pocas veces para causar fatiga, pero un solo pico puede doblar el árbol de forma permanente si la tensión alcanza el límite elástico. Por eso la tensión máxima en el pico se compara con el límite elástico, y el enunciado pide un coeficiente de al menos {in:given.npeak}.", "En arrencar, el motor dona {in:drive.peak} vegades el parell nominal durant un instant. Això passa massa poques vegades per causar fatiga, però un sol pic pot doblegar l'arbre de manera permanent si la tensió arriba al límit elàstic. Per això la tensió màxima al pic es compara amb el límit elàstic, i l'enunciat demana un coeficient d'almenys {in:given.npeak}."],
+  'y.deflect': ["Besides breaking, a shaft fails if it bends too much: the gears stop meshing well and the bearings wear and misalign (T04 p. 18). The {step:ct.shDefl|deflection} all along the shaft, gear B and pulley D included, must stay under {in:shaft.yMax} mm, the limit of T04 example 4.5.", "Además de romperse, un árbol falla si se flecta demasiado: los engranajes dejan de engranar bien y los rodamientos se desgastan y desalinean (T04 p. 18). La {step:ct.shDefl|flecha} en todo el árbol, incluidos el engranaje B y la polea D, debe quedar por debajo de {in:shaft.yMax} mm, el límite del ejemplo 4.5 de T04.", "A més de trencar-se, un arbre falla si es flecta massa: els engranatges deixen d'engranar bé i els rodaments es desgasten i es desalineen (T04 p. 18). La {step:ct.shDefl|fletxa} a tot l'arbre, inclosos l'engranatge B i la politja D, ha de quedar per sota de {in:shaft.yMax} mm, el límit de l'exemple 4.5 de T04."],
+  'y.twist': ["The torque twists the shaft between gear B, where it enters, and pulley D, where it leaves. Too much {step:ct.shTwist|twist} makes the drive lag and vibrate, so it must stay under {in:shaft.phiMax}°, the limit between the pulley and the gear in T04 example 4.5.", "El par retuerce el árbol entre el engranaje B, por donde entra, y la polea D, por donde sale. Un {step:ct.shTwist|giro} excesivo hace que la transmisión se retrase y vibre, así que debe quedar por debajo de {in:shaft.phiMax}°, el límite entre la polea y el engranaje del ejemplo 4.5 de T04.", "El parell torça l'arbre entre l'engranatge B, per on entra, i la politja D, per on surt. Un {step:ct.shTwist|gir} excessiu fa que la transmissió es retardi i vibri, així que ha de quedar per sota de {in:shaft.phiMax}°, el límit entre la politja i l'engranatge de l'exemple 4.5 de T04."],
   'y.belts': ["One belt can only carry a limited power (its table value, corrected for wrap angle and length). The number of belts is the design power divided by that, rounded up, and every belt needs its own groove on the pulley.", "Una correa solo puede transmitir una potencia limitada (su valor de tabla, corregido por el ángulo de contacto y la longitud). El número de correas es la potencia de diseño dividida por ese valor, redondeado hacia arriba, y cada correa necesita su propia canal en la polea.", "Una corretja només pot transmetre una potència limitada (el seu valor de taula, corregit per l'angle de contacte i la longitud). El nombre de corretges és la potència de disseny dividida per aquest valor, arrodonit cap amunt, i cada corretja necessita la seva pròpia canal a la politja."],
   'y.bearingC': ["Between the bore and the outer diameter a ball bearing has to fit the inner ring, the balls and the outer ring. The 16 mm is a rough minimum chosen by the app so the drawing is a possible bearing; the real outer diameter comes from the catalogue once the bearing is selected.", "Entre el agujero y el diámetro exterior un rodamiento de bolas debe alojar el anillo interior, las bolas y el anillo exterior. Los 16 mm son un mínimo aproximado elegido por la app para que el dibujo sea un rodamiento posible; el diámetro exterior real sale del catálogo al seleccionar el rodamiento.", "Entre el forat i el diàmetre exterior un rodament de boles ha d'allotjar l'anell interior, les boles i l'anell exterior. Els 16 mm són un mínim aproximat triat per l'app perquè el dibuix sigui un rodament possible; el diàmetre exterior real surt del catàleg en seleccionar el rodament."],
   'y.roomAB': ["The statement fixes the distance between the centres of the two parts. Half the width of each has to fit in that distance, plus 2 mm so they do not touch (the gap is the app's choice). Otherwise the parts would occupy the same space.", "El enunciado fija la distancia entre los centros de las dos piezas. La mitad del ancho de cada una debe caber en esa distancia, más 2 mm para que no se toquen (la holgura la elige la app). De lo contrario las piezas ocuparían el mismo espacio.", "L'enunciat fixa la distància entre els centres de les dues peces. La meitat de l'amplada de cadascuna ha de cabre en aquesta distància, més 2 mm perquè no es toquin (el joc el tria l'app). Altrament les peces ocuparien el mateix espai."],
@@ -328,10 +334,17 @@ const T = {
   'ballWord':    ['ball bearings', 'rodamientos de bolas', 'rodaments de boles'],
   'p.bearingA.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],
   'p.bearingA.C0': ['Static load rating C₀ (kN)', 'Capacidad de carga estática C₀ (kN)', 'Capacitat de càrrega estàtica C₀ (kN)'],
+  'p.bearingA.lube': ['Lubrication (T05)', 'Lubricación (T05)', 'Lubricació (T05)'],
+  'p.bearingC.lube': ['Lubrication (T05)', 'Lubricación (T05)', 'Lubricació (T05)'],
+  'opt.grease':    ['Grease', 'Grasa', 'Greix'],
+  'opt.oil':       ['Oil', 'Aceite', 'Oli'],
+  'opt.solidLube': ['Solid lubricant', 'Lubricante sólido', 'Lubricant sòlid'],
+  'opt.paste':     ['Paste', 'Mezcla pastosa', 'Mescla pastosa'],
+  'lubeWord':      ['lubricated with', 'lubricado con', 'lubricat amb'],
   'p.bearingA.type': ['Bearing type (Fig. 7-24)', 'Tipo de rodamiento (fig. 7-24)', 'Tipus de rodament (fig. 7-24)'],
-  'p.bearingA.alpha': ['Contact angle α (°), self-aligning and tapered only', 'Ángulo de contacto α (°), solo autoalineación y cónicos', 'Angle de contacte α (°), només autoalineació i cònics'],
+  'p.bearingA.alpha': ['Contact angle α (°)', 'Ángulo de contacto α (°)', 'Angle de contacte α (°)'],
   'p.bearingC.type': ['Bearing type (Fig. 7-24)', 'Tipo de rodamiento (fig. 7-24)', 'Tipus de rodament (fig. 7-24)'],
-  'p.bearingC.alpha': ['Contact angle α (°), self-aligning and tapered only', 'Ángulo de contacto α (°), solo autoalineación y cónicos', 'Angle de contacte α (°), només autoalineació i cònics'],
+  'p.bearingC.alpha': ['Contact angle α (°)', 'Ángulo de contacto α (°)', 'Angle de contacte α (°)'],
   'opt.deepGroove': ['Deep groove ball (radial contact)', 'Bolas de ranura, contacto radial', 'Boles de ranura, contacte radial'],
   'opt.angular20': ['Angular contact ball, 20°', 'Bolas de contacto angular, 20°', 'Boles de contacte angular, 20°'],
   'opt.angular25': ['Angular contact ball, 25°', 'Bolas de contacto angular, 25°', 'Boles de contacte angular, 25°'],
@@ -375,6 +388,8 @@ const T = {
   'k.fillet':   ['Fillet radius fits in every shoulder', 'El radio de acuerdo cabe en todos los resaltes', "El radi d'acord cap a tots els ressalts"],
   'k.fatigue':  ['Shaft fatigue safety factor reached (infinite life)', 'Coeficiente de seguridad a fatiga del árbol alcanzado (vida infinita)', "Coeficient de seguretat a fatiga de l'arbre assolit (vida infinita)"],
   'k.peak':     ['Shaft does not yield at the starting peak', 'El árbol no plastifica en el pico de arranque', "L'arbre no plastifica en el pic d'arrencada"],
+  'k.deflect':  ['Shaft deflection within the limit', 'Flecha del árbol dentro del límite', "Fletxa de l'arbre dins del límit"],
+  'k.twist':    ['Shaft twist from B to D within the limit', 'Giro de torsión del árbol de B a D dentro del límite', "Gir de torsió de l'arbre de B a D dins del límit"],
   'k.belts':    ['Enough grooves for the belts needed', 'Canales suficientes para las correas necesarias', 'Canals suficients per a les corretges necessàries'],
   ct28: ['Gear life: load cycles', 'Vida de las ruedas: ciclos de carga', 'Vida de les rodes: cicles de càrrega'],
   ct29: ['Gear life: bending life factor K<sub>L</sub>', 'Vida de las ruedas: factor de vida a flexión K<sub>L</sub>', 'Vida de les rodes: factor de vida a flexió K<sub>L</sub>'],
@@ -411,6 +426,10 @@ const T = {
   'ct.shNf':     ['Shaft: fatigue safety factor (Goodman)', 'Árbol: coeficiente de seguridad a fatiga (Goodman)', 'Arbre: coeficient de seguretat a fatiga (Goodman)'],
   'ct.shDmin':   ['Shaft: minimum diameter at each section (Goodman)', 'Árbol: diámetro mínimo en cada sección (Goodman)', 'Arbre: diàmetre mínim a cada secció (Goodman)'],
   'ct.shPeak':   ['Shaft: yield safety factor at the starting peak', 'Árbol: coeficiente de seguridad a fluencia en el pico de arranque', "Arbre: coeficient de seguretat a fluència en el pic d'arrencada"],
+  'kcBending':   ['the alternating stress is bending', "la tensión alternante es de flexión", "la tensió alternant és de flexió"],
+  'ct.shDefl':   ['Shaft: deflection (beam on bearings A and C)', 'Árbol: flecha (viga sobre los rodamientos A y C)', 'Arbre: fletxa (biga sobre els rodaments A i C)'],
+  'ct.shTwist':  ['Shaft: twist from gear B to pulley D', 'Árbol: giro de torsión del engranaje B a la polea D', "Arbre: gir de torsió de l'engranatge B a la politja D"],
+  'deflBothPlanes': ['worked in the vertical and the horizontal plane, then added as vectors', 'calculada en el plano vertical y en el horizontal, y sumadas como vectores', 'calculada al pla vertical i a l\'horitzontal, i sumades com a vectors'],
   // under each worked step: what every symbol of its equation is
   'cv.shDiag': ["F<sub>i</sub> are the forces on the shaft (loads and bearing reactions) and x<sub>i</sub> the points where they act; the sums take the forces to the left of x. C<sub>i</sub> are the couples: C<sub>B</sub> comes from F<sub>a</sub> at the pitch radius of gear B. M<sub>y</sub> and M<sub>z</sub> are the bending moments of the horizontal and vertical planes. T is the torque.",
                 "F<sub>i</sub> son las fuerzas sobre el árbol (cargas y reacciones) y x<sub>i</sub> los puntos donde actúan; las sumas toman las fuerzas a la izquierda de x. C<sub>i</sub> son los pares: C<sub>B</sub> viene de F<sub>a</sub> en el radio primitivo de la rueda B. M<sub>y</sub> y M<sub>z</sub> son los momentos flectores de los planos horizontal y vertical. T es el par.",
@@ -427,13 +446,15 @@ const T = {
   'cv.shKf': ["K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors in bending and in torsion. q and q<sub>cortante</sub> are the notch sensitivities. K<sub>t</sub> and K<sub>ts</sub> are the theoretical factors.",
               "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. q y q<sub>cortante</sub> son las sensibilidades a la entalla. K<sub>t</sub> y K<sub>ts</sub> son los factores teóricos.",
               "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga a flexió i a torsió. q i q<sub>cortante</sub> són les sensibilitats a l'entalla. K<sub>t</sub> i K<sub>ts</sub> són els factors teòrics."],
-  'cv.shSe': ["S<sub>ut</sub> is the ultimate strength of the steel. S′<sub>e</sub> is the endurance limit of the test specimen. k<sub>a</sub>, k<sub>b</sub> and k<sub>e</sub> are the surface, size and reliability factors. d is the diameter of the section.", "S<sub>ut</sub> es la resistencia última del acero. S′<sub>e</sub> es el límite de fatiga de la probeta. k<sub>a</sub>, k<sub>b</sub> y k<sub>e</sub> son los factores de superficie, de tamaño y de fiabilidad. d es el diámetro de la sección.", "S<sub>ut</sub> és la resistència última de l'acer. S′<sub>e</sub> és el límit de fatiga de la proveta. k<sub>a</sub>, k<sub>b</sub> i k<sub>e</sub> són els factors de superfície, de mida i de fiabilitat. d és el diàmetre de la secció."],
+  'cv.shSe': ["S<sub>ut</sub> is the ultimate strength of the steel. S′<sub>e</sub> is the endurance limit of the test specimen. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> and k<sub>e</sub> are the surface, size, load, temperature and reliability factors. d is the diameter of the section and T the working temperature.", "S<sub>ut</sub> es la resistencia última del acero. S′<sub>e</sub> es el límite de fatiga de la probeta. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> y k<sub>e</sub> son los factores de superficie, tamaño, carga, temperatura y fiabilidad. d es el diámetro de la sección y T la temperatura de trabajo.", "S<sub>ut</sub> és la resistència última de l'acer. S′<sub>e</sub> és el límit de fatiga de la proveta. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> i k<sub>e</sub> són els factors de superfície, mida, càrrega, temperatura i fiabilitat. d és el diàmetre de la secció i T la temperatura de treball."],
   'cv.shStress': ["K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors in bending and in torsion. M is the bending moment at the section. T is the torque. F<sub>a</sub> is the axial force the section carries (between A and B). d is the diameter of the section.", "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. M es el momento flector en la sección. T es el par. F<sub>a</sub> es la fuerza axial que soporta la sección (entre A y B). d es el diámetro de la sección.", "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga en flexió i en torsió. M és el moment flector a la secció. T és el parell. F<sub>a</sub> és la força axial que suporta la secció (entre A i B). d és el diàmetre de la secció."],
   'cv.shNf': ["σ<sub>a</sub> and τ<sub>a</sub> are the alternating stresses. σ<sub>m</sub> and τ<sub>m</sub> are the mean stresses. S<sub>e</sub> is the endurance limit. S<sub>ut</sub> is the ultimate strength of the steel.", "σ<sub>a</sub> y τ<sub>a</sub> son las tensiones alternantes. σ<sub>m</sub> y τ<sub>m</sub> son las tensiones medias. S<sub>e</sub> es el límite de fatiga. S<sub>ut</sub> es la resistencia última del acero.", "σ<sub>a</sub> i τ<sub>a</sub> són les tensions alternants. σ<sub>m</sub> i τ<sub>m</sub> són les tensions mitjanes. S<sub>e</sub> és el límit de fatiga. S<sub>ut</sub> és la resistència última de l'acer."],
   'cv.shDmin': ["d is the smallest diameter that reaches the fatigue safety factor N<sub>f</sub>. M<sub>a</sub> and T<sub>a</sub> are the alternating bending moment and torque; M<sub>m</sub> and T<sub>m</sub> the mean ones. K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors. S<sub>e</sub> is the endurance limit and S<sub>ut</sub> the ultimate strength.",
                 "d es el diámetro mínimo que alcanza el coeficiente de seguridad a fatiga N<sub>f</sub>. M<sub>a</sub> y T<sub>a</sub> son el momento flector y el par alternantes; M<sub>m</sub> y T<sub>m</sub> los medios. K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga. S<sub>e</sub> es el límite de fatiga y S<sub>ut</sub> la resistencia última.",
                 "d és el diàmetre mínim que assoleix el coeficient de seguretat a fatiga N<sub>f</sub>. M<sub>a</sub> i T<sub>a</sub> són el moment flector i el parell alternants; M<sub>m</sub> i T<sub>m</sub> els mitjans. K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga. S<sub>e</sub> és el límit de fatiga i S<sub>ut</sub> la resistència última."],
   'cv.shPeak': ["S<sub>y</sub> is the yield strength of the steel. k<sub>pic</sub> is the peak load factor. σ<sub>a</sub>, σ<sub>m, axial</sub> and τ<sub>m</sub> are the stresses at the section.", "S<sub>y</sub> es el límite elástico del acero. k<sub>pic</sub> es el factor de carga de pico. σ<sub>a</sub>, σ<sub>m, axial</sub> y τ<sub>m</sub> son las tensiones en la sección.", "S<sub>y</sub> és el límit elàstic de l'acer. k<sub>pic</sub> és el factor de càrrega de pic. σ<sub>a</sub>, σ<sub>m, axial</sub> i τ<sub>m</sub> són les tensions a la secció."],
+  'cv.shDefl': ["M is the bending moment at x. E is the elastic modulus of the steel. I is the moment of inertia of the section at x, which changes at every shoulder. C<sub>1</sub> and C<sub>2</sub> make the deflection zero at both bearings. θ is the slope and δ the deflection.", "M es el momento flector en x. E es el módulo elástico del acero. I es el momento de inercia de la sección en x, que cambia en cada resalte. C<sub>1</sub> y C<sub>2</sub> hacen que la flecha sea cero en los dos rodamientos. θ es el giro y δ la flecha.", "M és el moment flector a x. E és el mòdul d'elasticitat de l'acer. I és el moment d'inèrcia de la secció a x, que canvia a cada ressalt. C<sub>1</sub> i C<sub>2</sub> fan que la fletxa sigui zero als dos rodaments. θ és el gir i δ la fletxa."],
+  'cv.shTwist': ["T is the torque. l<sub>i</sub> is the length of each piece of shaft between gear B and pulley D, and J<sub>i</sub> the polar moment of its diameter. G is the shear modulus of the steel.", "T es el par. l<sub>i</sub> es la longitud de cada tramo de árbol entre el engranaje B y la polea D, y J<sub>i</sub> el momento polar de su diámetro. G es el módulo de cizalla del acero.", "T és el parell. l<sub>i</sub> és la longitud de cada tram d'arbre entre l'engranatge B i la politja D, i J<sub>i</sub> el moment polar del seu diàmetre. G és el mòdul d'elasticitat transversal de l'acer."],
   // shaft diagrams, notch sensitivity, minimum diameter
   sdShaft:   ['Shaft', 'Árbol', 'Arbre'],
   sdVy:      ['V_y', 'V_y', 'V_y'],
@@ -550,6 +571,13 @@ const SCHEMA = [
     { key: 'Sut', min: 300, max: 1500, step: 5,    def: 615 },
     { key: 'Sy',  min: 200, max: 1300, step: 5,    def: 380 },
     { key: 'r',   min: 0.2, max: 5,    step: 0.1,  def: 1.5, solve: 'max' },
+    // elastic moduli of the steel (GPa), for the deflection and the twist (T04 3.3)
+    { key: 'E',   min: 150, max: 230,  step: 1,    def: 207 },
+    { key: 'G',   min: 60,  max: 90,   step: 0.1,  def: 79.3 },
+    // the limits of the deformation: the T04 example 4.5 ones, 0.002 in of deflection, 0.5° of twist
+    // between the pulley and the gear
+    { key: 'yMax',   min: 0.01, max: 1, step: 0.001, def: 0.051 },
+    { key: 'phiMax', min: 0.05, max: 2, step: 0.01,  def: 0.5 },
   ]},
   { id: 'bearingA', params: [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
@@ -562,7 +590,9 @@ const SCHEMA = [
     // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
     { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
     // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
-    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12, showIf: c => c.type >= 6 },
+    // the lubricant (T05 p. 12 and 13): grease, oil, solid lubricant or paste
+    { key: 'lube', min: 0, max: 3, step: 1, def: 0, options: ['grease', 'oil', 'solidLube', 'paste'] },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -595,7 +625,9 @@ const SCHEMA = [
     // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
     { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
     // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
-    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12, showIf: c => c.type >= 6 },
+    // the lubricant (T05 p. 12 and 13): grease, oil, solid lubricant or paste
+    { key: 'lube', min: 0, max: 3, step: 1, def: 0, options: ['grease', 'oil', 'solidLube', 'paste'] },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.
@@ -988,7 +1020,17 @@ function bearingDesign(g) {
   return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };
 }
 
+// The checks ask for the shaft analysis several times for the same design, and the slider bands ask for it
+// for every value of every slider: it is kept for the design object g and the inputs it was worked with.
+const shaftCache = new WeakMap();
 function shaftAnalysis(g) {
+  const key = JSON.stringify(P), hit = shaftCache.get(g);
+  if (hit && hit.key === key) return hit.a;
+  const a = shaftAnalysisOf(g);
+  shaftCache.set(g, { key, a });
+  return a;
+}
+function shaftAnalysisOf(g) {
   const L = g.loads, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd, span = ab + bc, xD = span + cd;
   const r = P.gear.d / 2, Fb = L.F1 + L.F2, sh = P.shaft;
   // vertical plane (x, y): Fr pushes the gear down, Fa at the pitch radius adds the couple Fa * r
@@ -1023,6 +1065,8 @@ function shaftAnalysis(g) {
   const sqrtA = EQ.neuberConstantSteel(sh.Sut / EQ.MPA_PER_KPSI), HB = EQ.brinellFromSut(sh.Sut), hard = HB > 200;
   const q = EQ.notchSensitivity(sqrtA, rf / 25.4), qs = EQ.notchSensitivityShear(rf, hard);
   const ka = EQ.marinSurfaceFactor(sh.Sut), ke = EQ.marinReliabilityFactor(P.given.relShaft), Se0 = EQ.enduranceLimitSteel(sh.Sut);
+  // kc: the alternating stress of a rotating shaft is the bending one; kd: at the working temperature (T03 p. 15, 16)
+  const kc = EQ.marinLoadFactor('bending', sh.Sut), kd = EQ.marinTempFactor(P.given.temp);
 
   // at: the point just beside x where the section is worked (the smaller diameter, or the side of the larger moment)
   // over: values that replace the ones read at that point ({ T, N })
@@ -1034,18 +1078,18 @@ function shaftAnalysis(g) {
     const sa = EQ.shaftBendingStress(Kf, M, d), sax = EQ.shaftAxialStress(Kf, N, d);
     const tm = EQ.shaftTorsionStress(Kfs, Tq, d);
     const saEq = sa, smEq = EQ.vonMisesStress(sax, tm);          // no alternating shear, no mean bending
-    const kb = EQ.marinSizeFactor(d), Se = ka * kb * ke * Se0;
+    const kb = EQ.marinSizeFactor(d), Se = ka * kb * kc * kd * ke * Se0;
     const smax = peak * EQ.vonMisesStress(sa + sax, tm);
     // Diameter Goodman asks for at this section (T04 p. 21): rotating bending is alternating, the torque is
     // steady. Se depends on the diameter through kb, so the formula is applied again until d stops changing.
     let dReq = d;
     for (let i = 0; i < 40; i++) {
-      const next = EQ.shaftDiameterGoodman(P.given.nf, Kf, Kfs, M, 0, 0, Tq, ka * EQ.marinSizeFactor(dReq) * ke * Se0, sh.Sut);
+      const next = EQ.shaftDiameterGoodman(P.given.nf, Kf, Kfs, M, 0, 0, Tq, ka * EQ.marinSizeFactor(dReq) * kc * kd * ke * Se0, sh.Sut);
       if (!(next > 0)) { dReq = 0; break; }
       if (Math.abs(next - dReq) < 1e-6) { dReq = next; break; }
       dReq = next;
     }
-    return { id, kind, x, d, D, My, Mz, M, T: Tq, N, Kt, Kts, Kf, Kfs, sa, sax, tm, saEq, smEq, ka, kb, ke, Se, smax, dReq,
+    return { id, kind, x, d, D, My, Mz, M, T: Tq, N, Kt, Kts, Kf, Kfs, sa, sax, tm, saEq, smEq, ka, kb, kc, kd, ke, Se, smax, dReq,
              Nf: EQ.goodmanSafetyFactor(saEq, smEq, Se, sh.Sut), Ny: EQ.yieldSafetyFactor(sh.Sy, smax) };
   };
 
@@ -1066,7 +1110,58 @@ function shaftAnalysis(g) {
   sections.push(section('C', 'max', span, span + eps, dia(span), dia(span)));
 
   const worst = key => sections.reduce((a, b) => (b[key] < a[key] ? b : a));
+
+  // ---- deformation (T04 3.3): worked out only when asked for (the deflection and twist steps and checks) ----
+  let deformed = null;
+  const deformation = () => {
+    // Deflection: in each plane θ(x) = ∫ M / (E I(x)) dx + C1 and δ(x) = ∫∫ M / (E I(x)) dx dx + C1 x + C2, I(x) of
+    // the stepped shaft; the bearings hold the shaft, δ(A) = δ(C) = 0. The two planes add as vectors.
+    const E = sh.E * 1000, G = sh.G * 1000;                        // GPa → MPa (N/mm²)
+    // Between two load points or shoulders M is linear and E I constant, so each piece integrates exactly:
+    // θ(s) = θ0 + (M0 s + V s² / 2) / (E I) ,  δ(s) = δ0 + θ0 s + (M0 s² / 2 + V s³ / 6) / (E I)
+    const bp = [...new Set([0, ab, span, xD, ...g.zones.flatMap(z => [z[0], z[1]])])].filter(x => x >= 0 && x <= xD).sort((p, q) => p - q);
+    const SUB = 8, xs = [];                                        // points drawn and searched in each piece
+    bp.slice(0, -1).forEach((x0, i) => { for (let j = 0; j < SUB; j++) xs.push(x0 + (bp[i + 1] - x0) * j / SUB); });
+    xs.push(xD);
+    const plane = (Mf, Vf) => {
+      const th = [], de = [], ends = [];                           // values at xs, and at the start of each piece
+      let t0 = 0, d0 = 0, n = 0;
+      for (let i = 0; i + 1 < bp.length; i++) {
+        const x0 = bp[i], L = bp[i + 1] - x0, mid = x0 + L / 2, EI = E * Math.PI * dia(mid) ** 4 / 64;
+        const V = Vf(mid), M0 = Mf(mid) - V * L / 2;               // the line through the piece (a couple jumps at x0)
+        const at = s => [t0 + (M0 * s + V * s * s / 2) / EI, d0 + t0 * s + (M0 * s * s / 2 + V * s ** 3 / 6) / EI];
+        ends.push([x0, t0, d0]);
+        for (let j = 0; j < SUB; j++) { const [tt, dd] = at(L * j / SUB); th[n] = tt; de[n++] = dd; }
+        [t0, d0] = at(L);
+      }
+      th[n] = t0; de[n] = d0;
+      const dC = (() => { const e = ends.find(q => Math.abs(q[0] - span) < 1e-9); return e ? e[2] : d0; })();
+      const C1 = -dC / span;                                       // δ(0) = 0 gives C2 = 0; δ(C) = 0 gives C1
+      return { th: th.map(v => v + C1), de: de.map((v, i) => v + C1 * xs[i]), C1 };
+    };
+    const pv = plane(diag.Mz, diag.Vy), ph = plane(diag.My, diag.Vz);
+    const dy = pv.de, dz = ph.de, defl = xs.map((x, i) => Math.hypot(dy[i], dz[i]));
+    let iMax = 0; defl.forEach((v, i) => { if (v > defl[iMax]) iMax = i; });
+    const near = x => xs.reduce((bi, xi, i) => (Math.abs(xi - x) < Math.abs(xs[bi] - x) ? i : bi), 0);
+    const at = x => defl[near(x)];
+    const slopeAt = x => { const i = near(x); return Math.hypot(pv.th[i], ph.th[i]); };
+    // Twist (T04 p. 28): φ = Σ T l_i / (G J_i) over the pieces of shaft the torque runs through, gear B to pulley D
+    const cuts = [ab, ...[...new Set(g.zones.flatMap(z => [z[0], z[1]]))].filter(x => x > ab && x < xD).sort((p, q) => p - q), xD];
+    const pieces = [];
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const l = cuts[i + 1] - cuts[i]; if (l < 1e-6) continue;
+      const d = dia((cuts[i] + cuts[i + 1]) / 2), last = pieces[pieces.length - 1];
+      if (last && Math.abs(last.d - d) < 1e-9) last.l += l; else pieces.push({ d, l });
+    }
+    pieces.forEach(p => { p.J = Math.PI * p.d ** 4 / 32; p.phi = T * p.l / (G * p.J); });
+    const phi = pieces.reduce((s, p) => s + p.phi, 0);
+    const deform = { E, G, xs, defl, dy, dz, yMax: defl[iMax], xMax: xs[iMax], yB: at(ab), yD: at(xD),
+                     slopeA: slopeAt(0), slopeC: slopeAt(span), pieces, phi, phiDeg: phi * 180 / Math.PI };
+    return deform;
+  };
+
   return { RAy, RCy, RAz, RCz, RA: Math.hypot(RAy, RAz), RC: Math.hypot(RCy, RCz), MBl, MBr, Fb, T, diag, sections,
+           get deform() { return deformed || (deformed = deformation()); },
            rf, sqrtA, HB, hard, q, qs,
            Nf: worst('Nf').Nf, Ny: worst('Ny').Ny, worstF: worst('Nf'), worstY: worst('Ny') };
 }
@@ -1117,6 +1212,7 @@ const SYM_IN = {
   groove: { depth: 'pulley.depth', D: 'pulley.D' },
   pitch: { grooves: 'pulley.n', a_A: 'step:ct19', a_B: 'step:ct19', a_C: 'step:ct19', a_D: 'step:ct19', a_E: 'step:ct19' },   // a: top width of the belt section
   belts: { grooves: 'pulley.n' },
+  deflect: { 'δ_lim': 'shaft.yMax' }, twist: { 'φ_lim': 'shaft.phiMax' },   // the limits typed in
   // the ratings typed in for each bearing, against the minimums worked out
   brgA: { C: 'bearingA.C', C_0: 'bearingA.C0', 'C_min,A': 'step:ct.brgC', 'F_0,A': 'step:ct.brgF0', N_s: 'step:ct.brgStatic', s_0: 'step:ct.brgStatic' },
   brgC: { C: 'bearingC.C', C_0: 'bearingC.C0', 'C_min,C': 'step:ct.brgC', 'F_0,C': 'step:ct.brgF0', N_s: 'step:ct.brgStatic', s_0: 'step:ct.brgStatic' },
@@ -1452,6 +1548,12 @@ const CHECKS = [
     g => { const a = shaftAnalysis(g);
            return { f: 'N<sub>pic</sub> = S<sub>y</sub> / σ′<sub>max</sub> ≥ N<sub>pic, min</sub>',
                     s: a.sections.map(x => `${x.id}: ${nf(x.Ny, 2)}`).join(' ,  ') + ` ,  min = ${nf(a.Ny, 2)} ≥ ${P.given.npeak}` }; }],
+  ['deflect', g => shaftAnalysis(g).deform.yMax <= P.shaft.yMax,
+    g => { const d = shaftAnalysis(g).deform;
+           return { f: 'δ<sub>max</sub> ≤ δ<sub>lim</sub>', s: `${nf(d.yMax, 4)} mm ≤ ${P.shaft.yMax} mm` }; }],
+  ['twist', g => shaftAnalysis(g).deform.phiDeg <= P.shaft.phiMax,
+    g => { const d = shaftAnalysis(g).deform;
+           return { f: 'φ<sub>BD</sub> ≤ φ<sub>lim</sub>', s: `${nf(d.phiDeg, 4)}° ≤ ${P.shaft.phiMax}°` }; }],
   ['belts', (g, v) => v.Nb != null && v.Nb <= P.pulley.n,
     (g, v) => ({ f: 'N<sub>b</sub> ≤ grooves', s: v.Nb != null ? `${v.Nb} ≤ ${P.pulley.n}` : t('ptNone') })],
 ];
@@ -2292,13 +2394,36 @@ function calcSteps(g) {
                                           : `${x.id}: K<sub>f</sub> = K<sub>fs</sub> = 1`)),
         });
       }
+      // the columns of the kb table (T03 p. 14) a diameter is read from: its own, or the two either side
+      const kbCols = d => {
+        if (d > 50) return ['gt50'];
+        if (d <= 10) return ['10'];
+        const t = EQ.MARIN_SIZE.map(r => r[0]), hit = t.find(x => Math.abs(x - d) < 1e-9);
+        if (hit != null) return [String(hit)];
+        const i = t.findIndex(x => x > d);
+        return [String(t[i - 1]), String(t[i])];
+      };
+      const kdRows = T => {
+        if (T < 300) return ['lt300'];
+        const t = EQ.MARIN_TEMP.map(r => r[0]), hit = t.find(x => x === T);
+        if (hit != null || T >= 600) return [String(hit != null ? hit : 600)];
+        const i = t.findIndex(x => x > T);
+        return [String(t[i - 1]), String(t[i])];
+      };
+      const dsSe = [...new Set(a.sections.map(x => f(x.d, 3)))].map(Number).sort((p, q) => p - q);
       steps.push({
         key: 'shSe',
-        f: 'S<sub>e</sub> = k<sub>a</sub> × k<sub>b</sub> × k<sub>e</sub> × S′<sub>e</sub> ,  S′<sub>e</sub> = 0.5 × S<sub>ut</sub> ,  k<sub>a</sub> = 4.51 × S<sub>ut</sub><sup>−0.265</sup> ,  k<sub>b</sub> = 1.24 × d<sup>−0.107</sup>',
-        s: `S′<sub>e</sub> = ${f(EQ.enduranceLimitSteel(sh.Sut), 1)} MPa ,  k<sub>a</sub> = ${f(sB.ka, 3)} ,  k<sub>e</sub> = ${f(sB.ke, 3)} ,  k<sub>b</sub> = ` + eachD(x => `${f(x.kb, 3)} (d = ${f(x.d, 0)} mm)`),
+        sym: { T: 'given.temp' },
+        f: 'S<sub>e</sub> = k<sub>a</sub> × k<sub>b</sub> × k<sub>c</sub> × k<sub>d</sub> × k<sub>e</sub> × S′<sub>e</sub> ,  S′<sub>e</sub> = 0.5 × S<sub>ut</sub> ,  k<sub>a</sub> = a × S<sub>ut</sub><sup>b</sup>  (T03 p. 8 , 12 to 16)',
+        s: `S′<sub>e</sub> = ${f(EQ.enduranceLimitSteel(sh.Sut), 1)} MPa ,  k<sub>a</sub> = 4.51 × ${sh.Sut}<sup>−0.265</sup> = ${f(sB.ka, 3)} ,  k<sub>c</sub> = ${f(sB.kc, 3)} (${t('kcBending')}) ,  `
+          + `k<sub>d</sub> = ${f(sB.kd, 3)} (T = ${P.given.temp} °C) ,  k<sub>e</sub> = ${f(sB.ke, 3)} ,  k<sub>b</sub> = ` + eachD(x => `${f(x.kb, 3)} (d = ${f(x.d, 0)} mm)`),
         r: eachD(x => `S<sub>e</sub> = ${f(x.Se, 1)} MPa (d = ${f(x.d, 0)} mm)`),
-        // k_a from Table 4-3 (machined), k_e from Table 4-4 (the shaft reliability; between its rows it is interpolated)
+        // k_a from its table (machined), k_b by diameter, k_c in bending, k_d at the working temperature, k_e at the
+        // shaft reliability (between the rows of its table, interpolated)
         fig: fig('surfaceFactor', [{ row: 'machined', col: 'A' }, { row: 'machined', col: 'b' }], 'k_a = ' + f(sB.ka, 3))
+          + fig('sizeFactor', [...new Set(dsSe.flatMap(kbCols))].map(col => ({ row: 'kb', col })), 'k_b')
+          + fig('loadFactor', [{ row: 'bending', col: 'kc' }], 'k_c = ' + f(sB.kc, 3))
+          + fig('tempFactor', kdRows(P.given.temp).map(row => ({ row, col: 'kd' })), 'k_d = ' + f(sB.kd, 3))
           + fig('reliabilityFactor', (() => {
             const R = P.given.relShaft, rows = [50, 90, 95, 99, 99.9, 99.99];
             if (rows.includes(R)) return [{ row: R, col: 'C' }];
@@ -2334,6 +2459,41 @@ function calcSteps(g) {
         s: each(x => `${x.id}: ${sh.Sy} / (${P.drive.peak} × ${f(x.smax / P.drive.peak, 1)}) = ${sh.Sy} / ${f(x.smax, 1)}`),
         r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ` ;  N<sub>pic</sub> = ${f(a.Ny, 2)} (${a.worstY.id})`,
       });
+      // ---- deformation (T04 3.3): deflection of the beam on bearings A and C, and twist from gear B to pulley D ----
+      const df = a.deform, ds = [...new Set(g.zones.map(z => 2 * z[2]))].sort((p, q) => p - q);
+      const deflSvg = () => {
+        const W = 520, H = 150, m = 28, xD = ab + bc + cd, sx = x => m + x / xD * (W - 2 * m);
+        const showLim = sh.yMax <= df.yMax * 2, top = Math.max(df.yMax, showLim ? sh.yMax : 0) * 1.15 || 1, sy = v => 24 + v / top * (H - 50);
+        const pts = df.xs.map((x, i) => `${sx(x).toFixed(1)},${sy(df.defl[i]).toFixed(1)}`).join(' ');
+        const mark = (x, lab) => `<line x1="${sx(x)}" y1="18" x2="${sx(x)}" y2="${H - 22}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/><text x="${sx(x)}" y="12" text-anchor="middle" font-size="11" fill="currentColor">${lab}</text>`;
+        return `<figure class="table-fig"><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="δ(x)">`
+          + mark(0, 'A') + mark(ab, 'B') + mark(ab + bc, 'C') + mark(xD, 'D')
+          + `<line x1="${m}" y1="${sy(0)}" x2="${W - m}" y2="${sy(0)}" stroke="currentColor" stroke-opacity=".5"/>`
+          // the limit: a line when it is near the curve, otherwise only its value (it would flatten the curve)
+          + (showLim ? `<line x1="${m}" y1="${sy(sh.yMax)}" x2="${W - m}" y2="${sy(sh.yMax)}" stroke="#c0392b" stroke-dasharray="5 4"/>` : '')
+          + `<text x="${W - m}" y="${showLim ? sy(sh.yMax) - 4 : H - 6}" text-anchor="end" font-size="10" fill="#c0392b">δ<tspan baseline-shift="sub" font-size="8">lim</tspan> = ${sh.yMax} mm${showLim ? '' : ' (' + f(sh.yMax / df.yMax, 1) + ' × δ<tspan baseline-shift="sub" font-size="8">max</tspan>)'}</text>`
+          + `<polyline points="${pts}" fill="none" stroke="var(--accent, #4a90d9)" stroke-width="2"/>`
+          + `<circle cx="${sx(df.xMax)}" cy="${sy(df.yMax)}" r="3" fill="var(--accent, #4a90d9)"/>`
+          + `<text x="${sx(df.xMax)}" y="${sy(df.yMax) + 14}" text-anchor="middle" font-size="10" fill="currentColor">${f(df.yMax * 1000, 1)} µm</text>`
+          + `<text x="${m}" y="${H - 6}" font-size="10" fill="currentColor" fill-opacity=".7">δ(x) = √(δ<tspan baseline-shift="sub" font-size="8">y</tspan>² + δ<tspan baseline-shift="sub" font-size="8">z</tspan>²) ,  x = 0 … ${xD} mm</text>`
+          + `</svg></figure>`;
+      };
+      steps.push({
+        key: 'shDefl',
+        sym: { E: 'shaft.E', d: false, M: false, I: false, C_1: false, C_2: false, x: false, θ: false, δ: false },
+        f: 'θ(x) = ∫ (M / (E I)) dx + C<sub>1</sub> ,  δ(x) = ∫∫ (M / (E I)) dx dx + C<sub>1</sub> x + C<sub>2</sub> ,  I = π d⁴ / 64 ,  δ<sub>A</sub> = δ<sub>C</sub> = 0  (T04 p. 27)',
+        s: `E = ${sh.E} GPa ;  ` + ds.map(d => `d = ${f(d, 0)} mm: I = ${f(Math.PI * d ** 4 / 64, 0)} mm⁴`).join(' ,  ')
+          + ` ;  ${t('deflBothPlanes')}`,
+        r: `δ<sub>max</sub> = ${f(df.yMax, 4)} mm (x = ${f(df.xMax, 0)} mm) ;  δ<sub>B</sub> = ${f(df.yB, 4)} mm ,  δ<sub>D</sub> = ${f(df.yD, 4)} mm ;  θ<sub>A</sub> = ${f(df.slopeA * 1000, 3)} mrad ,  θ<sub>C</sub> = ${f(df.slopeC * 1000, 3)} mrad`,
+        fig: noFigs ? '' : deflSvg(),
+      });
+      steps.push({
+        key: 'shTwist',
+        sym: { G: 'shaft.G', d: false, T: 'step:ct.shDiag', l_i: false, J_i: false, J: false, φ: false },
+        f: 'φ = Σ T l<sub>i</sub> / (G J<sub>i</sub>) ,  J = π d⁴ / 32  (T04 p. 28)',
+        s: `T = ${f(L.torque, 2)} N m ,  G = ${sh.G} GPa ;  ` + df.pieces.map(p => `${f(L.torque * 1000, 0)} × ${f(p.l, 1)} / (${f(sh.G * 1000, 0)} × ${f(p.J, 0)})`).join(' + '),
+        r: `φ<sub>BD</sub> = ${f(df.phi * 1000, 3)} mrad = ${f(df.phiDeg, 4)}°`,
+      });
     }
 
     // ---- rolling bearings (Norton 7.10): loads, reliability, equivalent load, rating needed, catalogue bearing ----
@@ -2349,9 +2509,11 @@ function calcSteps(g) {
       });
       steps.push({
         key: 'brgKR',
-        f: 'L<sub>P</sub> = K<sub>R</sub> × L<sub>10</sub>  (Norton 7.19, ' + t('tableWord') + ' 7-5)',
-        s: `R = ${P.given.relBear} %`,
-        r: `K<sub>R</sub> = ${f(bd.KR, 3)}`,
+        // L_P: the life asked, at the reliability asked; L_10: the life at 90 %, the one the catalogue's C is for
+        f: 'L<sub>P</sub> = K<sub>R</sub> × L<sub>10</sub>  (Norton 7.19, ' + t('tableWord') + ' 7-5)  ⇒  L<sub>10</sub> = L<sub>P</sub> / K<sub>R</sub>',
+        sym: { L_P: 'step:ct32', L_10: false },
+        s: `R = ${P.given.relBear} % → K<sub>R</sub> = ${f(bd.KR, 3)} ;  L<sub>P</sub> = ${f(bd.L, 0)} × 10<sup>6</sup> rev ;  ${f(bd.L, 0)} / ${f(bd.KR, 3)}`,
+        r: `K<sub>R</sub> = ${f(bd.KR, 3)} ,  L<sub>10</sub> = ${f(bd.L / bd.KR, 0)} × 10<sup>6</sup> rev`,
         fig: fig('bearingKR', EQ.BEARING_KR_TABLE[P.given.relBear] != null ? [{ row: P.given.relBear, col: 'KR' }] : [], 'K_R = ' + f(bd.KR, 3)),
       });
       // what each bearing is: its type (row of Fig. 7-24) and rows
@@ -2378,7 +2540,7 @@ function calcSteps(g) {
         sym: { P: 'step:ct.brgP' },   // P: the equivalent load, not the power
         f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
         s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
-        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN`)
+        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  ${t('lubeWord')} ${t('opt.' + ['grease', 'oil', 'solidLube', 'paste'][P['bearing' + k].lube]).toLowerCase()}`)
           + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
       });
       // static load (T07 p. 42): X0 and Y0 from the table, by bearing type and rows
@@ -3906,6 +4068,8 @@ function syncInputs() {
 }
 
 function updateReadout(g) {
+  // inputs that only apply to some choices (showIf): hidden for the others
+  inputs.forEach(i => { if (i.p.showIf) i.row.style.display = i.p.showIf(P[i.comp]) ? '' : 'none'; });
   syncTableDiameters();
   syncBeltLengths();
   $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n);

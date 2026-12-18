@@ -41,20 +41,42 @@
   const TABLES = {
     // Marin factors of the endurance limit, cut from Norton (4th ed., pp. 263 and 265)
     surfaceFactor: {
-      src: 'tables/table-4-3-surface-factor-norton.png', title: 'Coeficientes del factor de superficie, Norton tabla 4-3', w: 1012, h: 437,
+      src: 'tables/table-4-3-surface-factor-norton.png', title: 'Coeficientes del factor de superficie, Norton tabla 4-3, T03 p. 13', w: 1012, h: 437,
       rows: { ground: 259, machined: 302, hotRolled: 345, forged: 390 },
       cols: { A: 352, b: 565 }, colWidth: { b: 96 }, maxW: 700,
       rowLabel: { x: 171, w: 262 }, colHead: { y: 192, h: 30, w: 30, at: { A: [349, 30], b: [547, 30] } }, cell: { w: 76, h: 32 },
     },
     reliabilityFactor: {
-      src: 'tables/table-4-4-reliability-factor-norton.png', title: 'Factores de confiabilidad, Norton tabla 4-4', w: 334, h: 559, maxW: 230,
+      src: 'tables/table-4-4-reliability-factor-norton.png', title: 'Factores de confiabilidad, Norton tabla 4-4, T03 p. 16', w: 334, h: 559, maxW: 230,
       rows: { 50: 258, 90: 295, 95: 332, 99: 369, 99.9: 406, 99.99: 443 },
       cols: { C: 245 },
       rowLabel: { x: 90, w: 64 }, colHead: { y: 205, h: 30, w: 60 }, cell: { w: 80, h: 28 },
     },
+    // the other Marin factors, cut from T03 (pp. 14 to 16)
+    sizeFactor: {
+      src: 'tables/table-T03-size-factor-kb.png', title: 'Factor de mida kb, T03 p. 14', w: 1795, h: 185, maxW: 760,
+      rows: { kb: 122 },
+      cols: { 10: 320, 15: 457, 20: 603, 25: 749, 30: 892, 35: 1033, 40: 1175, 45: 1317, 50: 1459, gt50: 1605 },
+      rowLabel: { x: 128, w: 60 }, colHead: { y: 42, h: 50, w: 60, at: { 15: [466, 60], 20: [612, 60], 25: [756, 60], 30: [898, 60], 35: [1040, 60], 40: [1182, 60], 45: [1324, 60], 50: [1467, 60], gt50: [1614, 90] } },
+      cell: { w: 110, h: 56 },
+    },
+    loadFactor: {
+      src: 'tables/table-T03-load-factor-kc.png', title: 'Factor de càrrega kc, T03 p. 15', w: 1062, h: 329, maxW: 520,
+      rows: { axialLe: 38, axialGt: 105, bending: 187, torsion: 268 },
+      cols: { kc: 285 },
+      // the labels are right of the values
+      rowLabel: { x: 640, w: 480, at: { bending: [442, 95], torsion: [512, 230] } },
+      cell: { w: 130, h: 56 },
+    },
+    tempFactor: {
+      src: 'tables/table-T03-temperature-factor-kd.png', title: 'Factor de temperatura kd, T03 p. 16', w: 479, h: 685, maxW: 240,
+      rows: { lt300: 120, 300: 192, 350: 265, 400: 338, 450: 410, 500: 484, 550: 557, 600: 630 },
+      cols: { kd: 347 },
+      rowLabel: { x: 118, w: 100 }, colHead: { y: 47, h: 44, w: 50 }, cell: { w: 140, h: 56 },
+    },
     // rolling bearings, cut from Norton (4th ed., pp. 521 and 525)
     bearingKR: {
-      src: 'tables/table-7-5-bearing-KR-norton.png', title: 'Factores de confiabilidad K_R, Norton tabla 7-5', w: 318, h: 568, maxW: 230,
+      src: 'tables/table-7-5-bearing-KR-norton.png', title: 'Factores de confiabilidad K_R, Norton tabla 7-5, T07 p. 31', w: 318, h: 568, maxW: 230,
       rows: { 50: 303, 90: 341, 95: 379, 96: 417, 97: 455, 98: 493, 99: 531 },
       cols: { P: 62, R: 147, KR: 245 },
       rowLabel: { x: 147, w: 46 }, colHead: { y: 246, h: 30, w: 44 }, cell: { w: 64, h: 28 },
@@ -79,7 +101,7 @@
       groups: { rotating: [380, 74, 250, 24], none: [333, 152, 155, 22], normal: [567, 152, 75, 22], high: [826, 152, 40, 22] },
     },
     bearingXY: {
-      src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24', w: 1190, h: 851,
+      src: 'tables/table-7-24-bearing-XY-norton.png', title: 'Factores V, X y Y para cojinetes radiales, Norton figura 7-24, T07 p. 40', w: 1190, h: 851,
       // measured on the image: each row between its F_a/C0 label and its values (the scan slopes ~6 px across)
       rows: { '0.014': 346, '0.028': 367, '0.056': 388, '0.084': 430, '0.11': 451, '0.17': 472, '0.28': 514, '0.42': 534, '0.56': 555, block: 449,
               20: 597, 25: 618, 30: 639, 35: 660, 40: 681, selfAlign: 724, taper: 788 },   // block: the one value between the arrows
