@@ -140,6 +140,19 @@ export function buildUI() {
 
       if (p.options) row.append(name, range, fixBtn);
       else row.append(name, range, number, unkBtn, fixBtn);
+      // a link to where the value is looked up (the bearing catalogue for C), at the right of the label
+      if (p.link) {
+        const a = document.createElement('a');
+        a.className = 'param-link';
+        a.href = p.link;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.dataset.i18n = 'skfLink';
+        a.dataset.i18nTitle = 'skfLinkTip';
+        a.textContent = t('skfLink');
+        a.title = t('skfLinkTip');
+        row.append(a);
+      }
       card.appendChild(row);
       inputs.push(entry);
       applyLock(entry);

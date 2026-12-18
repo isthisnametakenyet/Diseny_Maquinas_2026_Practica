@@ -45,6 +45,8 @@ export const T = {
   expandAll:  ['Expand all', 'Desplegar todo', 'Desplega-ho tot'],
   collapseAll:['Collapse all', 'Plegar todo', 'Plega-ho tot'],
   resetAll:   ['Reset all', 'Restablecer todo', 'Restableix-ho tot'],
+  skfLink:    ['SKF catalogue', 'Catálogo SKF', 'Catàleg SKF'],
+  skfLinkTip: ['SKF deep groove ball bearings, with C and C₀ of each (opens in a new tab)', 'Rodamientos rígidos de bolas SKF, con C y C₀ de cada uno (se abre en una pestaña nueva)', 'Rodaments rígids de boles SKF, amb C i C₀ de cadascun (s\'obre en una pestanya nova)'],
   exportVars: ['Export', 'Exportar', 'Exporta'],
   importVars: ['Import', 'Importar', 'Importa'],
   exportTip:  ['Save every variable to a file: its value, and whether it is fixed or to be found (?)', 'Guardar todas las variables en un archivo: su valor, y si está fijada o por encontrar (?)', 'Desa totes les variables en un fitxer: el seu valor, i si està fixada o per trobar (?)'],

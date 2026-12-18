@@ -32,6 +32,9 @@ export const PALETTES = {
 // (solve.js): 'min', the default, is the smallest value that meets them (the least material: a diameter,
 // a width, a number of teeth); 'max' is the largest, for what the design should carry or reach (power,
 // peak factor, safety factors, reliability, the fillet radius).
+// SKF's list of deep groove ball bearings, with C and C0 of each (sortable by bore); next to C on the bearing cards
+const SKF_BEARINGS = 'https://www.skf.com/es/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings#cid-blted3ec0a0057aad3f';
+
 export const SCHEMA = [
   { id: 'drive', noToggle: true, params: [
     // the range is chosen so that the statement's 4 kW sits a quarter of the way along the slider
@@ -67,7 +70,7 @@ export const SCHEMA = [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
     { key: 'w',          min: 5,  max: 60,  step: 1, def: 19 },
     // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
-    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
+    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6, link: SKF_BEARINGS },   // link: where to look the bearing up
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
     // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
     { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
@@ -102,7 +105,7 @@ export const SCHEMA = [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
     { key: 'w',          min: 5,  max: 60,  step: 1, def: 19 },
     // load ratings of the bearing the user picks from a catalogue (kN): the defaults are a 6306 (30 x 72 x 19)
-    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6 },
+    { key: 'C',  min: 1, max: 300, step: 0.1, def: 29.6, link: SKF_BEARINGS },   // link: where to look the bearing up
     { key: 'C0', min: 1, max: 300, step: 0.1, def: 16 },
     // one or two rows of balls: the column group of Fig. 7-24 the X and Y factors are read from
     { key: 'rows', min: 0, max: 1, step: 1, def: 0, options: ['singleRow', 'doubleRow'] },
