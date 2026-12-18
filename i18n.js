@@ -14,9 +14,9 @@ export const T = {
                'ABP - Ejercicio integral de diseño de máquinas',
                'ABP - Exercici integral de disseny de màquines'],
   title:      ['Shaft assembly', 'Conjunto del árbol', "Conjunt de l'arbre"],
-  subtitle:   ['{kW} kW, {n} rpm, bearings A (located) and C (floating), helical gear B, V-belt pulley D',
-               '{kW} kW, {n} rpm, rodamientos A (fijo) y C (libre), rueda helicoidal B, polea trapezoidal D',
-               '{kW} kW, {n} rpm, rodaments A (localitzat) i C (lliure), roda helicoïdal B, politja de canals en V D'],
+  subtitle:   ['{kW} kW, {n} rpm, bearings A ({roleA}) and C ({roleC}), helical gear B, V-belt pulley D',
+               '{kW} kW, {n} rpm, rodamientos A ({roleA}) y C ({roleC}), rueda helicoidal B, polea trapezoidal D',
+               '{kW} kW, {n} rpm, rodaments A ({roleA}) i C ({roleC}), roda helicoïdal B, politja de canals en V D'],
   panelVars:  ['Variables', 'Variables', 'Variables'],
   panelLoads: ['Loads and checks', 'Cargas y comprobaciones', 'Càrregues i comprovacions'],
   dark:       ['Dark', 'Oscuro', 'Fosc'],
@@ -63,10 +63,15 @@ export const T = {
   // components
   'c.drive':    ['Power and speed', 'Potencia y velocidad', 'Potència i velocitat'],
   'c.shaft':    ['Shaft', 'Árbol', 'Arbre'],
-  'c.bearingA': ['Bearing A (located)', 'Rodamiento A (fijo)', 'Rodament A (localitzat)'],
+  'c.bearingA': ['Bearing A ({role})', 'Rodamiento A ({role})', 'Rodament A ({role})'],
+  'roleLocated': ['located', 'fijo', 'localitzat'],
+  'roleFloating': ['floating', 'libre', 'lliure'],
+  'p.shaft.fixed': ['Located bearing (takes the axial force)', 'Rodamiento fijo (toma la fuerza axial)', "Rodament localitzat (pren la força axial)"],
+  'opt.fixedA': ['A located, C floating', 'A fijo, C libre', 'A localitzat, C lliure'],
+  'opt.fixedC': ['C located, A floating', 'C fijo, A libre', 'C localitzat, A lliure'],
   'c.gear':     ['Helical gear B', 'Rueda helicoidal B', 'Roda helicoïdal B'],
   'c.pinion':   ['Pinion (motor, drives B)', 'Piñón (motor, acciona B)', 'Pinyó (motor, acciona B)'],
-  'c.bearingC': ['Bearing C (floating)', 'Rodamiento C (libre)', 'Rodament C (lliure)'],
+  'c.bearingC': ['Bearing C ({role})', 'Rodamiento C ({role})', 'Rodament C ({role})'],
   'c.pulley':   ['V-belt pulley D', 'Polea trapezoidal D', 'Politja de canals en V D'],
   'c.layout':   ['Positions along the shaft', 'Posiciones a lo largo del árbol', "Posicions al llarg de l'arbre"],
 
@@ -433,7 +438,7 @@ export const T = {
               "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. q y q<sub>cortante</sub> son las sensibilidades a la entalla. K<sub>t</sub> y K<sub>ts</sub> son los factores teóricos.",
               "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga a flexió i a torsió. q i q<sub>cortante</sub> són les sensibilitats a l'entalla. K<sub>t</sub> i K<sub>ts</sub> són els factors teòrics."],
   'cv.shSe': ["S<sub>ut</sub> is the ultimate strength of the steel. S′<sub>e</sub> is the endurance limit of the test specimen. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> and k<sub>e</sub> are the surface, size, load, temperature and reliability factors. d is the diameter of the section and T the working temperature.", "S<sub>ut</sub> es la resistencia última del acero. S′<sub>e</sub> es el límite de fatiga de la probeta. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> y k<sub>e</sub> son los factores de superficie, tamaño, carga, temperatura y fiabilidad. d es el diámetro de la sección y T la temperatura de trabajo.", "S<sub>ut</sub> és la resistència última de l'acer. S′<sub>e</sub> és el límit de fatiga de la proveta. k<sub>a</sub>, k<sub>b</sub>, k<sub>c</sub>, k<sub>d</sub> i k<sub>e</sub> són els factors de superfície, mida, càrrega, temperatura i fiabilitat. d és el diàmetre de la secció i T la temperatura de treball."],
-  'cv.shStress': ["K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors in bending and in torsion. M is the bending moment at the section. T is the torque. F<sub>a</sub> is the axial force the section carries (between A and B). d is the diameter of the section.", "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. M es el momento flector en la sección. T es el par. F<sub>a</sub> es la fuerza axial que soporta la sección (entre A y B). d es el diámetro de la sección.", "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga en flexió i en torsió. M és el moment flector a la secció. T és el parell. F<sub>a</sub> és la força axial que suporta la secció (entre A i B). d és el diàmetre de la secció."],
+  'cv.shStress': ["K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors in bending and in torsion. M is the bending moment at the section. T is the torque. F<sub>a</sub> is the axial force the section carries (between gear B and the located bearing). d is the diameter of the section.", "K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga en flexión y en torsión. M es el momento flector en la sección. T es el par. F<sub>a</sub> es la fuerza axial que soporta la sección (entre el engranaje B y el rodamiento fijo). d es el diámetro de la sección.", "K<sub>f</sub> i K<sub>fs</sub> són els factors de concentració de tensions a fatiga en flexió i en torsió. M és el moment flector a la secció. T és el parell. F<sub>a</sub> és la força axial que suporta la secció (entre l'engranatge B i el rodament localitzat). d és el diàmetre de la secció."],
   'cv.shNf': ["σ<sub>a</sub> and τ<sub>a</sub> are the alternating stresses. σ<sub>m</sub> and τ<sub>m</sub> are the mean stresses. S<sub>e</sub> is the endurance limit. S<sub>ut</sub> is the ultimate strength of the steel.", "σ<sub>a</sub> y τ<sub>a</sub> son las tensiones alternantes. σ<sub>m</sub> y τ<sub>m</sub> son las tensiones medias. S<sub>e</sub> es el límite de fatiga. S<sub>ut</sub> es la resistencia última del acero.", "σ<sub>a</sub> i τ<sub>a</sub> són les tensions alternants. σ<sub>m</sub> i τ<sub>m</sub> són les tensions mitjanes. S<sub>e</sub> és el límit de fatiga. S<sub>ut</sub> és la resistència última de l'acer."],
   'cv.shDmin': ["d is the smallest diameter that reaches the fatigue safety factor N<sub>f</sub>. M<sub>a</sub> and T<sub>a</sub> are the alternating bending moment and torque; M<sub>m</sub> and T<sub>m</sub> the mean ones. K<sub>f</sub> and K<sub>fs</sub> are the fatigue stress concentration factors. S<sub>e</sub> is the endurance limit and S<sub>ut</sub> the ultimate strength.",
                 "d es el diámetro mínimo que alcanza el coeficiente de seguridad a fatiga N<sub>f</sub>. M<sub>a</sub> y T<sub>a</sub> son el momento flector y el par alternantes; M<sub>m</sub> y T<sub>m</sub> los medios. K<sub>f</sub> y K<sub>fs</sub> son los factores de concentración de tensiones a fatiga. S<sub>e</sub> es el límite de fatiga y S<sub>ut</sub> la resistencia última.",
@@ -497,4 +502,12 @@ export const T = {
   pinionWord: ['pinion', 'piñón', 'pinyó'],
   gearWord:   ['gear', 'rueda', 'roda'],
 };
-export const t = key => (T[key] ? T[key][LANGS.indexOf(lang)] : key);
+const raw = key => (T[key] ? T[key][LANGS.indexOf(lang)] : key);
+// The names of the bearing cards say whether each bearing is the located or the floating one ({role}); which
+// one is located is an input, read when the text is asked for (the UI hands over how to read it).
+let locatedBearing = () => 'A';
+export const setLocatedBearing = fn => { locatedBearing = fn; };
+export const t = key => {
+  const s = raw(key), m = /^c\.bearing([AC])$/.exec(key);
+  return m ? s.replace('{role}', raw(locatedBearing() === m[1] ? 'roleLocated' : 'roleFloating')) : s;
+};

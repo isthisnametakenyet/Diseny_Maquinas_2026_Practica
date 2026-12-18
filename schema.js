@@ -53,6 +53,8 @@ export const SCHEMA = [
     { key: 'Sut', min: 300, max: 1500, step: 5,    def: 615 },
     { key: 'Sy',  min: 200, max: 1300, step: 5,    def: 380 },
     { key: 'r',   min: 0.2, max: 5,    step: 0.1,  def: 1.5, solve: 'max' },
+    // which bearing locates the shaft axially and takes the gear's axial force (T04 p. 18); the other one floats
+    { key: 'fixed', min: 0, max: 1, step: 1, def: 0, options: ['fixedA', 'fixedC'] },
     // elastic moduli of the steel (GPa), for the deflection and the twist (T04 3.3)
     { key: 'E',   min: 150, max: 230,  step: 1,    def: 207 },
     { key: 'G',   min: 60,  max: 90,   step: 0.1,  def: 79.3 },

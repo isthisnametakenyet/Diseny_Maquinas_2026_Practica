@@ -2,7 +2,7 @@
  * the language, and selecting a component.
  */
 
-import { lang, T, t } from './i18n.js';
+import { lang, T, t, setLocatedBearing } from './i18n.js';
 import { HOME, ICON, SCHEMA } from './schema.js';
 import {
   $, ANIM_SPEED_DEFAULT, animSpeed, cards, colorOf, COLORS, inputs, locked, markThemeChosen, opts, P, refresh,
@@ -13,6 +13,7 @@ import { draw2D } from './view2d.js';
 import { view3d } from './view3d.js';
 
 export function buildUI() {
+  setLocatedBearing(() => (P.shaft.fixed === 1 ? 'C' : 'A'));
   const host = $('#components');
   SCHEMA.forEach(comp => {
     const card = document.createElement('section');
@@ -336,7 +337,11 @@ export function updateReadout(g) {
   inputs.forEach(i => { if (i.p.showIf) i.row.style.display = i.p.showIf(P[i.comp]) ? '' : 'none'; });
   syncTableDiameters();
   syncBeltLengths();
-  $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n);
+  // the located bearing and the floating one, as chosen (shaft card)
+  const roleA = t(P.shaft.fixed === 1 ? 'roleFloating' : 'roleLocated'), roleC = t(P.shaft.fixed === 1 ? 'roleLocated' : 'roleFloating');
+  $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n).replace('{roleA}', roleA).replace('{roleC}', roleC);
+  // the card titles hold the role too (t() fills it in): set again when the choice changes
+  document.querySelectorAll('[data-i18n="c.bearingA"], [data-i18n="c.bearingC"]').forEach(h => { h.textContent = t(h.dataset.i18n); });
   const L = g.loads;
   const rows = [
     [t('rTorque'), L.torque.toFixed(1) + ' N m'],

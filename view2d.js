@@ -1,7 +1,7 @@
 /* 2D views (Two.js): the side view of the shaft and the end view. onSelect(id) is called on a click. */
 
 import { t } from './i18n.js';
-import { $, colorOf, COLORS, opts, selected, visible } from './state.js';
+import { $, colorOf, COLORS, opts, P, selected, visible } from './state.js';
 import { pulleyProfile } from './model.js';
 import { ARROW_2D, forceLook } from './arrows.js';
 
@@ -164,6 +164,18 @@ export function draw2D(g) {
       band(b.rIn, b.rIn + b.t, COLORS.ring);
       style(two.makeCircle(cx, Y(sgn * b.rMid), Math.min(b.rBall, b.w * 0.45) * s), COLORS.ball, col, 1.2);
     });
+    // located bearing: the housing holds its outer ring on both sides (it takes the axial force);
+    // floating bearing: its outer ring is free to slide along the housing (an arrow both ways under it)
+    const located = (id === 'bearingC') === (P.shaft.fixed === 1);
+    if (located) {
+      const sw = Math.max(3, Math.min(6, b.w * s * 0.18)), sh = (b.t + 3) * s;
+      [1, -1].forEach(sgn => [X(xl) - sw / 2, X(xr) + sw / 2].forEach(x =>
+        style(two.makeRectangle(x, Y(sgn * (b.rOut - b.t / 2 + 1.5)), sw, sh), COLORS.ink, COLORS.ink, 0.8)));
+    } else {
+      const ya = Y(-b.rOut) + 9, half = Math.max(b.w * s / 2 + 6, 14);
+      arrow(cx, ya, cx - half, ya, COLORS.muted, 1.2);
+      arrow(cx, ya, cx + half, ya, COLORS.muted, 1.2);
+    }
   });
 
   // centre line
@@ -172,13 +184,17 @@ export function draw2D(g) {
 
   // labels
   if (opts.labels) {
-    const lab = (id, str, x, r) => {
+    const lab = (id, str, x, r, role) => {
       part = id;
-      if (visible[id]) text(str, X(x), Y(r) - 12, 15, colorOf[id], false, 700);
+      if (visible[id]) {
+        text(str, X(x), Y(r) - 12, 15, colorOf[id], false, 700);
+        if (role) text(t(role), X(x), Y(r) - 29, 11, colorOf[id]);   // located or floating
+      }
       part = null;
     };
-    lab('bearingA', 'A', g.xA, g.bA.rOut);
-    lab('bearingC', 'C', g.xC, g.bC.rOut);
+    const roleOf = id => ((id === 'bearingC') === (P.shaft.fixed === 1) ? 'roleLocated' : 'roleFloating');
+    lab('bearingA', 'A', g.xA, g.bA.rOut, roleOf('bearingA'));
+    lab('bearingC', 'C', g.xC, g.bC.rOut, roleOf('bearingC'));
     lab('pulley', 'D', g.xD, pl.R);
     part = 'gear';
     if (visible.gear) text('B', X(g.xB) + gear.w * s / 2 + 12, Y(gear.ra) + 6, 15, colorOf.gear, false, 700);

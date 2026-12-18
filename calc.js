@@ -12,8 +12,10 @@ import { foundHtml } from './solve.js';
 
 let noFigs = false;   // true while the steps are recomputed only to compare their numbers
 // The marks on Fig. 7-24 for a bearing: its type (row), the column group of its rows and case, and the cells read.
+// A bearing with no axial load (the floating one) reads only V, and with two rows the X and Y of F_a / V F_r ≤ e;
+// with one row X = 1 and Y = 0 are not in the table, and e is not needed.
 function bearingPicks(x) {
-  if (!(x.Fa > 0)) return [];
+  const none = !(x.Fa > 0);
   const dbl = x.rows === 2, gt = x.eq.thrust;
   const groups = dbl ? [{ group: 'double' }, { group: gt ? 'doubleGt' : 'doubleLe' }] : [{ group: 'single' }, ...(gt ? [{ group: 'singleGt' }] : [])];
   const cols = dbl ? (gt ? ['X2gt', 'Y2gt'] : ['X2le', 'Y2le']) : (gt ? ['X', 'Y'] : []);
@@ -21,6 +23,7 @@ function bearingPicks(x) {
     // the rows of F_a / C0: the one it falls on, or the two it is interpolated between. V, X and the 0 of Y are
     // one value for the whole block (between the arrows): that value is marked, on its own row
     const T = EQ.BEARING_XY, r = x.eq.ratio;
+    if (none) return [{ group: 'deepGroove' }, { row: 'block', col: 'V', colOnly: true }, ...(dbl ? [...groups, ...cols.map(c => ({ row: 'block', col: c, colOnly: true }))] : [])];
     const rows = (r <= T[0][0] ? [T[0]] : r >= T[T.length - 1][0] ? [T[T.length - 1]]
       : T.filter((q, i) => q[0] >= r && (i === 0 || T[i - 1][0] < r) || (T[i + 1] && T[i + 1][0] >= r && q[0] < r))).map(q => String(q[0]));
     const block = col => ({ row: 'block', col, colOnly: true });
@@ -32,9 +35,11 @@ function bearingPicks(x) {
   if (ang) {
     // one row per angle; V and the X = 1 of two rows at or below e are printed once for the block (on the 30° row)
     const mid = col => ({ row: '30', col, colOnly: true }), row = ang[1];
+    if (none) return [mid('V'), ...(dbl ? [...groups, ...cols.map(c => (c === 'X2le' ? mid(c) : { row, col: c }))] : [])];
     return [mid('V'), { row, col: 'e' }, ...groups, ...cols.map(c => (c === 'X2le' ? mid(c) : { row, col: c }))];
   }
   const row = x.type === 'selfAligning' ? 'selfAlign' : 'taper';
+  if (none) return [{ row, col: 'V' }, ...(dbl ? [...groups, ...cols.map(c => ({ row, col: c }))] : [])];
   return [{ row, col: 'V' }, { row, col: 'e' }, ...groups, ...cols.map(c => ({ row, col: c }))];
 }
 
@@ -388,7 +393,7 @@ function calcSteps(g) {
         f: 'R<sub>Cy</sub> = (F<sub>r</sub> × AB + F<sub>a</sub> × d<sub>B</sub> / 2) / (AB + BC) ,  R<sub>Ay</sub> = F<sub>r</sub> − R<sub>Cy</sub>',
         sym: { F_a: 'step:ct5' },   // the axial force on gear B
         s: `(${f(L.Fr, 1)} × ${ab} + ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)}) / ${ab + bc} ,  ${f(L.Fr, 1)} − ${f(a.RCy, 1)}`,
-        r: `R<sub>Cy</sub> = ${f(a.RCy, 1)} N ,  R<sub>Ay</sub> = ${f(a.RAy, 1)} N ,  R<sub>Ax</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N`,
+        r: `R<sub>Cy</sub> = ${f(a.RCy, 1)} N ,  R<sub>Ay</sub> = ${f(a.RAy, 1)} N ,  R<sub>${P.shaft.fixed === 1 ? 'Cx' : 'Ax'}</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N  (${t(P.shaft.fixed === 1 ? 'opt.fixedC' : 'opt.fixedA')})`,
       });
       steps.push({
         f: 'R<sub>Cz</sub> = (F<sub>t</sub> × AB + (F<sub>1</sub> + F<sub>2</sub>) × AD) / (AB + BC) ,  R<sub>Az</sub> = F<sub>t</sub> + F<sub>1</sub> + F<sub>2</sub> − R<sub>Cz</sub>',
@@ -558,9 +563,12 @@ function calcSteps(g) {
       steps.push({
         key: 'brgLoads',
         sym: { F_a: 'step:ct5' },   // the axial force on gear B, taken by A
-        f: 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
-        s: `√(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²) ,  ${f(A.Fa, 1)} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)`,
-        r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = 0 N`,
+        // the located bearing takes the axial force, the floating one slides and takes none
+        f: bd.fixed === 'C'
+          ? 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = 0 ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = F<sub>a</sub>'
+          : 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
+        s: `${t(bd.fixed === 'C' ? 'opt.fixedC' : 'opt.fixedA')} ;  √(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²)${bd.fixed === 'A' ? ' ,  ' + f(A.Fa, 1) : ''} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)${bd.fixed === 'C' ? ' ,  ' + f(C.Fa, 1) : ''}`,
+        r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = ${f(C.Fa, 1)} N`,
       });
       steps.push({
         key: 'brgKR',
@@ -588,7 +596,9 @@ function calcSteps(g) {
         f: 'P = X V F<sub>r</sub> + Y F<sub>a</sub>  (V = 1 ,  Norton 7.22 ,  Fig. 7-24) ;  F<sub>a</sub> / (V F<sub>r</sub>) ≤ e ' + t('brgOneRowLe'),
         s: both((x, k) => `${k} (${kind(x)}): ${factors(x)}`),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
-        fig: fig('bearingXY', bearingPicks(A), 'A: e = ' + f(A.eq.e, 2) + ' ,  X = ' + f(A.eq.X, 2) + ' ,  Y = ' + f(A.eq.Y, 2)),
+        // one figure per bearing, each with what that bearing reads
+        fig: noFigs ? '' : [[A, 'A'], [C, 'C']].map(([x, k]) => `<p class="fig-for">${t('c.bearing' + k)}</p>`
+          + fig('bearingXY', bearingPicks(x), k + ': e = ' + f(x.eq.e, 2) + ' ,  X = ' + f(x.eq.X, 2) + ' ,  Y = ' + f(x.eq.Y, 2))).join(''),
       });
       steps.push({
         key: 'brgC',
@@ -596,7 +606,7 @@ function calcSteps(g) {
         f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
         s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
         r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  ${t('lubeWord')} ${t('opt.' + ['grease', 'oil', 'solidLube', 'paste'][P['bearing' + k].lube]).toLowerCase()}`)
-          + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
+          + [A, C].map((x, i) => (x.Fa > 0 && x.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,${'AC'[i]}</sub> = ${f(x.CreqWorst / 1000, 2)} kN` : '')).join(''),
       });
       // static load (T07 p. 42): X0 and Y0 from the table, by bearing type and rows
       const x0row = x => (x.type === 'deepGroove' ? 'radial' : /^angular/.test(x.type) ? x.type.slice(7) : x.type === 'selfAligning' ? 'self' : null);

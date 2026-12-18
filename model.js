@@ -176,8 +176,9 @@ export function bearingDesign(g) {
     return { id, type, rows, alpha, roller, p, Fr, Fa, C, C0, X0: st0.X0, Y0: st0.Y0, F0, s0, Ns, C0min: s0 * F0, eq, Creq, Pworst, CreqWorst,
              life, lifeH: life * 1e6 / (60 * SPEED_RPM), ok: C >= Creq && Ns >= s0 };
   };
-  // A is the located bearing: it takes the axial load of the helical gear
-  return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };
+  // the located bearing takes the axial load of the helical gear; the floating one none
+  const Fa = Math.abs(g.loads.Fa), fixedC = P.shaft.fixed === 1;
+  return { d, L, KR, fixed: fixedC ? 'C' : 'A', A: one('bearingA', a.RA, fixedC ? 0 : Fa), C: one('bearingC', a.RC, fixedC ? Fa : 0) };
 }
 
 // The checks ask for the shaft analysis several times for the same design, and the slider bands ask for it
@@ -212,7 +213,8 @@ function shaftAnalysisOf(g) {
     Vz: x => shear(horz, x), My: x => moment(horz, x),       // horizontal plane: the moment turns about y
     M: x => Math.hypot(moment(vert, x), moment(horz, x)),     // resultant bending moment
     T: x => (x > ab && x < xD ? T : 0),                       // torque: enters at gear B, leaves at pulley D
-    N: x => (x > 0 && x < ab ? L.Fa : 0),                     // axial force: from gear B to bearing A (located)
+    // axial force: from gear B to the located bearing (A on its left, or C on its right)
+    N: x => (P.shaft.fixed === 1 ? (x > ab && x < span ? L.Fa : 0) : (x > 0 && x < ab ? L.Fa : 0)),
     points: [0, ab, span, xD],                                // where the loads act
   };
 
