@@ -602,8 +602,8 @@ function calcSteps(g) {
       });
       steps.push({
         key: 'brgC',
-        sym: { P: 'step:ct.brgP' },   // P: the equivalent load, not the power
-        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
+        sym: { P: 'step:ct.brgP', a: false },   // P: the equivalent load, not the power; a: the life exponent (T07 calls it a, Norton p)
+        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/a</sup> ,  a = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
         s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
         r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  ${t('lubeWord')} ${t('opt.' + ['grease', 'oil', 'solidLube', 'paste'][P['bearing' + k].lube]).toLowerCase()}`)
           + [A, C].map((x, i) => (x.Fa > 0 && x.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,${'AC'[i]}</sub> = ${f(x.CreqWorst / 1000, 2)} kN` : '')).join(''),
@@ -640,7 +640,7 @@ function calcSteps(g) {
       steps.push({
         key: 'brgLife',
         // C: the rating of the bearing picked, typed in on each bearing card (C_A, C_C link to those inputs)
-        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>p</sup>  (Norton 7.20) ;  C = C<sub>A</sub> , C<sub>C</sub>',
+        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>a</sup>  (Norton 7.20 ,  T07 p. 28) ;  C = C<sub>A</sub> , C<sub>C</sub>',
         sym: { C: false, C_A: 'bearingA.C', C_C: 'bearingC.C', P: 'step:ct.brgP' },   // P: the equivalent load, not the power
         s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>${x.roller ? '10/3' : '3'}</sup>`),
         r: both((x, k) => `L<sub>${k}</sub> = ${f(x.life, 0)} × 10<sup>6</sup> rev = ${f(x.lifeH, 0)} h`),

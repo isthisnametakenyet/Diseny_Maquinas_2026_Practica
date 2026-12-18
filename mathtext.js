@@ -39,6 +39,8 @@ let symDefs = [];   // [{ key, k }] in step order
 const SYM_UNITS = { in: 1, mm: 1, ft: 1, hp: 1, rpm: 1, lbf: 1, rad: 1, max: 1, min: 1, N: 0 };
 const SYM_ALIAS = { m: 'm_t' };   // the checks write the transverse module as m
 const SYM_RE = /<su[bp]>[^<]*<\/su[bp]>|<[^>]+>|([A-Za-z\u00C0-\u024F\u0370-\u03FF]+)(<sub>([^<]*)<\/sub>)?/g;
+// a citation, not a symbol: the T of a chapter (T07) or the p of a page (p. 28)
+const citeAt = (html, end) => /^(\d|\.\s*\d)/.test(html.slice(end, end + 4));
 let stepTitle = [];   // title key of every step, for the tooltip of a link to it
 export function readSymDefs(steps) {
   symDefs = [];
@@ -76,7 +78,7 @@ export function linkProse(html) {
 export function linkSymbols(html, extra, at) {
   if (at == null) at = Infinity;
   return html.replace(SYM_RE, (m, sym, subTag, sub, offset) => {
-    if (!sym || html[offset - 1] === '°') return m;                      // a tag, or the C of °C
+    if (!sym || html[offset - 1] === '°' || citeAt(html, offset + m.length)) return m;   // a tag, the C of °C, or a citation
     const withSub = sub != null ? sym + '_' + sub : null;
     // a step can mark a symbol as a local name (false): it is then not linked anywhere
     if (extra && extra[withSub || sym] === false) return m;
@@ -106,8 +108,8 @@ const SYM_WORDS = { mm: 1, max: 1, min: 1, ft: 1, π: 1 };
 export function substituteSymbols(html, extra, calc) {
   if (!/[×/+−]/.test(html.replace(/<[^>]+>/g, ''))) return null;
   let unknown = false;
-  const out = html.replace(SYM_RE, (m, sym, subTag, sub) => {
-    if (!sym) return m;
+  const out = html.replace(SYM_RE, (m, sym, subTag, sub, offset) => {
+    if (!sym || citeAt(html, offset + m.length)) return m;
     const withSub = sub != null ? sym + '_' + sub : null;
     const hit = (withSub && ((extra && extra[withSub]) || SYM[withSub])) || (!subTag && ((extra && extra[sym]) || SYM[sym]));
     if (hit && T['p.' + hit]) { const [c, k] = hit.split('.'); return String(P[c][k]); }
