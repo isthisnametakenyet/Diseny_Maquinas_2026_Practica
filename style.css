@@ -574,6 +574,10 @@ body.no-loads #loads { display: none; }
 /* a worked step reads along one line when there is room: equation, numbers, result; it wraps when there is not */
 .calc-step .work { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 2px; }
 .calc-step .work .result::before { content: "⇒"; margin-right: 12px; font-weight: 400; color: var(--muted); }
+/* a result over several parts (bearing A, C; pinion, gear; shaft sections): one line each, under one ⇒ or = */
+.calc-step .work .result:has(> .r-rows), .calc-step .work .subst:has(> .r-rows) { display: flex; align-items: baseline; }
+.calc-step .work .subst:has(> .r-rows) > .eq { margin-right: 0.35em; }
+.r-rows { display: flex; flex-direction: column; gap: 2px; }
 
 /* copy one equation as LaTeX: a small button at the top right of its step or check */
 .calc-step { position: relative; }
