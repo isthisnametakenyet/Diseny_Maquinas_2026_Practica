@@ -137,6 +137,10 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   margin-bottom: 6px;
 }
 .param span  { grid-area: label; font-size: 12px; color: var(--muted); }
+/* a link at the right of a label (SKF catalogue next to C), in the same grid cell */
+.param .param-link { grid-area: label; justify-self: end; font-size: 11px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.param .param-link:hover { text-decoration: underline; }
+.param .param-link::after { content: " ↗"; }
 /* slider drawn by hand so its track can show, in green, the range of values that work */
 .param input[type="range"] {
   grid-area: range;
