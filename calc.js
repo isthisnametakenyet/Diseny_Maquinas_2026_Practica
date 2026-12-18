@@ -639,8 +639,8 @@ function calcSteps(g) {
       const s0row = ['smooth', 'normal', 'shock'][P.given.s0Duty];
       steps.push({
         key: 'brgStatic',
-        sym: { C_0: false, F_0: 'step:ct.brgF0', N_s: false, s_0: false },
-        f: 'N<sub>s</sub> = C<sub>0</sub> / F<sub>0</sub> ≥ s<sub>0</sub>  ⇒  C<sub>0,min</sub> = s<sub>0</sub> × F<sub>0</sub>  (T07 p. 35)',
+        sym: { C_0: false, 'C_0,A': 'bearingA.C0', 'C_0,C': 'bearingC.C0', F_0: 'step:ct.brgF0', N_s: false, s_0: false },   // C_0,A, C_0,C: the catalogue ratings typed on each bearing card
+        f: 'N<sub>s</sub> = C<sub>0</sub> / F<sub>0</sub> ≥ s<sub>0</sub>  ⇒  C<sub>0,min</sub> = s<sub>0</sub> × F<sub>0</sub>  (T07 p. 35) ;  C<sub>0</sub> = C<sub>0,A</sub> , C<sub>0,C</sub>',
         s: `${t('opt.' + ['s0Smooth', 's0Normal', 's0Shock'][P.given.s0Duty])} ,  ${t('opt.' + ['s0ReqNone', 's0ReqNormal', 's0ReqHigh'][P.given.s0Req]).toLowerCase()} → `
           + both((x, k) => `s<sub>0,${k}</sub> = ${f(x.s0, 1)} (${x.roller ? t('rollerWord') : t('ballWord')}) ,  N<sub>s,${k}</sub> = ${f(x.C0, 0)} / ${f(x.F0, 1)} = ${isFinite(x.Ns) ? f(x.Ns, 1) : '∞'}`),
         r: both((x, k) => `${k}: C<sub>0,min</sub> = ${f(x.s0, 1)} × ${f(x.F0, 1)} N = ${f(x.C0min / 1000, 2)} kN`),

@@ -20,10 +20,6 @@ const stepHeight = g => {
 export const CHECKS = [
   ['fillet', g => P.shaft.r <= stepHeight(g),
     g => ({ f: 'r ≤ (D − d) / 2', s: isFinite(stepHeight(g)) ? `${P.shaft.r} mm ≤ ${nf(stepHeight(g), 1)} mm` : t('noStep') })],
-  ['bearingA', () => P.bearingA.D >= P.shaft.d + 16,
-    () => ({ f: 'D<sub>A</sub> ≥ d + 16 mm', s: `${P.bearingA.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
-  ['bearingC', () => P.bearingC.D >= P.shaft.d + 16,
-    () => ({ f: 'D<sub>C</sub> ≥ d + 16 mm', s: `${P.bearingC.D} mm ≥ ${P.shaft.d} + 16 = ${P.shaft.d + 16} mm` })],
   ...['A', 'C'].map(k => ['brg' + k, g => bearingDesign(g)[k].ok, g => {
     const x = bearingDesign(g)[k];
     return { f: `C ≥ C<sub>min,${k}</sub> ,  N<sub>s</sub> = C<sub>0</sub> / F<sub>0,${k}</sub> ≥ s<sub>0</sub>`,
