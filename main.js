@@ -335,7 +335,8 @@ const T = {
   'tableWord':   ['Table', 'Tabla', 'Taula'],
   'elseWord':    ['otherwise', 'si no', 'si no'],
   'rollerWord':  ['roller bearings', 'rodamientos de rodillos', 'rodaments de corrons'],
-  'brgNoAxial1': ['one row: not in the table, X = 1 and Y = 0 by its note 1', 'una hilera: no está en la tabla, X = 1 y Y = 0 por su nota 1', 'una filera: no és a la taula, X = 1 i Y = 0 per la seva nota 1'],
+  'andWord':     ['and', 'y', 'i'],
+  'brgNoAxial1': ['one row: not in the table; below e, F<sub>e</sub> = V F<sub>r</sub> (T07 p. 40)', 'una hilera: no está en la tabla; por debajo de e, F<sub>e</sub> = V F<sub>r</sub> (T07 p. 40)', 'una filera: no és a la taula; per sota de e, F<sub>e</sub> = V F<sub>r</sub> (T07 p. 40)'],
   'brgNoAxial2': ['two rows: the F<sub>a</sub> / V F<sub>r</sub> ≤ e columns', 'dos hileras: las columnas F<sub>a</sub> / V F<sub>r</sub> ≤ e', 'dues fileres: les columnes F<sub>a</sub> / V F<sub>r</sub> ≤ e'],
   'brgOneRowLe': ['with one row: X = 1 , Y = 0', 'con una hilera: X = 1 , Y = 0', 'amb una filera: X = 1 , Y = 0'],
   'ballWord':    ['ball bearings', 'rodamientos de bolas', 'rodaments de boles'],
@@ -368,8 +369,8 @@ const T = {
   'p.bearingC.C0': ['Static load rating C₀ (kN)', 'Capacidad de carga estática C₀ (kN)', 'Capacitat de càrrega estàtica C₀ (kN)'],
   'k.brgA':      ['Bearing A ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento A alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament A arriben als mínims (vida i càrrega estàtica)'],
   'k.brgC':      ['Bearing C ratings reach the minimums (life and static load)', 'Las capacidades del rodamiento C alcanzan los mínimos (vida y carga estática)', 'Les capacitats del rodament C arriben als mínims (vida i càrrega estàtica)'],
-  'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power a, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20, T07 p. 28), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> has to reach the s<sub>0</sub> of the T07 table for how the bearing runs.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada al exponente a, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20, T07 p. 28), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> tiene que llegar al s<sub>0</sub> de la tabla de T07 según cómo funciona el rodamiento.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a l'exponent a, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20, T07 p. 28), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> ha d'arribar a l's<sub>0</sub> de la taula de T07 segons com funciona el rodament."],
-  'y.brgC':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power a, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20, T07 p. 28), so the bearing needs C at least {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> has to reach the s<sub>0</sub> of the T07 table for how the bearing runs.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada al exponente a, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20, T07 p. 28), así que el rodamiento necesita C de al menos {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> tiene que llegar al s<sub>0</sub> de la tabla de T07 según cómo funciona el rodamiento.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a l'exponent a, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20, T07 p. 28), així que el rodament necessita C d'almenys {step:ct.brgP|P} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> ha d'arribar a l's<sub>0</sub> de la taula de T07 segons com funciona el rodament."],
+  'y.brgA':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power a, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20, T07 pp. 28 and 31), so the bearing needs C at least {step:ct.brgP|F<sub>e</sub>} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> has to reach the s<sub>0</sub> of the T07 table for how the bearing runs.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada al exponente a, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20, T07 pp. 28 y 31), así que el rodamiento necesita C de al menos {step:ct.brgP|F<sub>e</sub>} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> tiene que llegar al s<sub>0</sub> de la tabla de T07 según cómo funciona el rodamiento.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a l'exponent a, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20, T07 pp. 28 i 31), així que el rodament necessita C d'almenys {step:ct.brgP|F<sub>e</sub>} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> ha d'arribar a l's<sub>0</sub> de la taula de T07 segons com funciona el rodament."],
+  'y.brgC':      ["The catalogue gives C, the load a bearing carries for 10<sup>6</sup> revolutions. The life falls with the load to the power a, 3 for ball bearings and 10/3 for roller bearings (Norton 7.20, T07 pp. 28 and 31), so the bearing needs C at least {step:ct.brgP|F<sub>e</sub>} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> to last the hours asked at the reliability asked. Its bore must be the journal diameter, and C<sub>0</sub> must hold the static load without denting the races: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> has to reach the s<sub>0</sub> of the T07 table for how the bearing runs.", "El catálogo da C, la carga que un rodamiento soporta durante 10<sup>6</sup> revoluciones. La vida cae con la carga elevada al exponente a, 3 en rodamientos de bolas y 10/3 en los de rodillos (Norton 7.20, T07 pp. 28 y 31), así que el rodamiento necesita C de al menos {step:ct.brgP|F<sub>e</sub>} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> para durar las horas pedidas con la fiabilidad pedida. Su agujero debe ser el diámetro del apoyo, y C<sub>0</sub> debe aguantar la carga estática sin marcar las pistas: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> tiene que llegar al s<sub>0</sub> de la tabla de T07 según cómo funciona el rodamiento.", "El catàleg dona C, la càrrega que un rodament suporta durant 10<sup>6</sup> revolucions. La vida cau amb la càrrega elevada a l'exponent a, 3 en rodaments de boles i 10/3 en els de corrons (Norton 7.20, T07 pp. 28 i 31), així que el rodament necessita C d'almenys {step:ct.brgP|F<sub>e</sub>} ({step:ct32|L} / {step:ct.brgKR|K<sub>R</sub>})<sup>1/a</sup> per durar les hores demanades amb la fiabilitat demanada. El seu forat ha de ser el diàmetre del suport, i C<sub>0</sub> ha d'aguantar la càrrega estàtica sense marcar les pistes: {step:ct.brgStatic|N<sub>s</sub>} = C<sub>0</sub> / F<sub>0</sub> ha d'arribar a l's<sub>0</sub> de la taula de T07 segons com funciona el rodament."],
   'k.kmChoice':  ['Km at least the value for the face width', 'Km de al menos el valor para la anchura de cara', 'Km d\'almenys el valor per a l\'amplada de cara'],
   'y.kmChoice':  ["Km grows with the face width, because a wide gear is harder to keep evenly loaded across its face. A smaller Km than the table gives for this width would underestimate the bending stress.", "Km crece con la anchura de cara, porque en una rueda ancha es más difícil repartir la carga por igual. Un Km menor que el de la tabla para esta anchura subestimaría la tensión de flexión.", "Km creix amb l'amplada de cara, perquè en una roda ampla és més difícil repartir la càrrega per igual. Un Km menor que el de la taula per a aquesta amplada subestimaria la tensió de flexió."],
   'k.stdModule': ['Standard normal module at least the module of gear B', 'Módulo normal estándar de al menos el módulo de la rueda B', 'Mòdul normal estàndard d\'almenys el mòdul de la roda B'],
@@ -1976,6 +1977,16 @@ function shaftDiagramsSvg(g, a, tr) {
  */
 
 
+// A result (or its working) that covers several parts goes one part per line: bearing A then C, pinion then
+// gear, one shaft section per line, and anything about all of them on a line of its own after them.
+const ROW = '<br class="row">';
+const rows = (...lines) => lines.filter(Boolean).join(ROW);
+const rowsHtml = (html, fn) => {
+  const parts = html.split(ROW);
+  return parts.length < 2 ? fn(html) : `<span class="r-rows">${parts.map(p => `<span>${fn(p)}</span>`).join('')}</span>`;
+};
+const flat = html => (html || '').split(ROW).join(' ;  ');   // for the copied LaTeX
+
 let noFigs = false;   // true while the steps are recomputed only to compare their numbers
 // The marks on Fig. 7-24 for a bearing: its type (row), the column group of its rows and case, and the cells read.
 // A bearing with no axial load (the floating one) reads only V, and with two rows the X and Y of F_a / V F_r ≤ e;
@@ -2119,7 +2130,7 @@ function calcSteps(g) {
       f: fill('jTable', { t: jt.name, phi: jt.phi, psi: jt.psi, near: jt.chosen ? ', ' + t('chosenWord') : jt.exact ? '' : t('jNear') }) + ' ;  '
         + fill(J ? 'jSel' : 'jNone', { np: pn.z, ng: gr.z, npu: J && J.NpUsed, ngu: J && J.NgUsed }),
       sym: { φ: 'gear.phi', ψ: 'gear.beta' },
-      r: J ? `J<sub>p</sub> = ${f(J.pinion, 2)} ,  J<sub>g</sub> = ${f(J.gear, 2)}` : t('jNoneR'),
+      r: J ? rows(`J<sub>p</sub> = ${f(J.pinion, 2)} (${t('pinionWord')})`, `J<sub>g</sub> = ${f(J.gear, 2)} (${t('gearWord')})`) : t('jNoneR'),
       fig: fig(jt.key,
         J ? [{ row: J.NgUsed, col: J.NpUsed + 'P' }, { row: J.NgUsed, col: J.NpUsed + 'G' }] : [],
         J ? `Jp = ${f(J.pinion, 2)}   Jg = ${f(J.gear, 2)}` : ''),
@@ -2138,7 +2149,7 @@ function calcSteps(g) {
       f: 'σ<sub>b</sub> = F<sub>t</sub> / (F × m × J) × K<sub>a</sub> K<sub>m</sub> / K<sub>v</sub>',
       sym: { F: 'gear.w' },   // F: the face width of gear B
       s: J ? `${f(L.Ft, 1)} / (${f(F, 0)} × ${f(gr.m, 2)} × J) × ${f(Ka, 2)} × ${f(Km, 1)} / ${f(Kv, 3)}` : '',
-      r: J ? `σ<sub>b</sub> = ${f(sb(J.pinion), 1)} MPa (${t('pinionWord')}) ,  ${f(sb(J.gear), 1)} MPa (${t('gearWord')})`
+      r: J ? rows(`σ<sub>b</sub> = ${f(sb(J.pinion), 1)} MPa (${t('pinionWord')})`, `σ<sub>b</sub> = ${f(sb(J.gear), 1)} MPa (${t('gearWord')})`)
            : `σ<sub>b</sub>: ${t('noJ')}`,
     });
 
@@ -2313,20 +2324,20 @@ function calcSteps(g) {
       steps.push({
         f: 'N = 60 × n × h',
         sym: { n: false, h: 'design.life' },   // n: the speed of each wheel (pinion or gear), not only the shaft's
-        s: `${t('pinionWord')}: 60 × ${f(nPinion, 0)} rpm × ${hours} h ,  ${t('gearWord')}: 60 × ${SPEED_RPM} rpm × ${hours} h`,
-        r: `N<sub>p</sub> = ${sci(Np)} ,  N<sub>g</sub> = ${sci(Ng)}`,
+        s: rows(`${t('pinionWord')}: 60 × ${f(nPinion, 0)} rpm × ${hours} h`, `${t('gearWord')}: 60 × ${SPEED_RPM} rpm × ${hours} h`),
+        r: rows(`N<sub>p</sub> = ${sci(Np)} (${t('pinionWord')})`, `N<sub>g</sub> = ${sci(Ng)} (${t('gearWord')})`),
       });
       const KLp = EQ.lifeFactorBendingCommercial(Np), KLg = EQ.lifeFactorBendingCommercial(Ng);
       steps.push({
         f: 'K<sub>L</sub> = 1.3558 × N<sup>−0.0178</sup>',
-        s: `1.3558 × (${sci(Np)})<sup>−0.0178</sup> ,  1.3558 × (${sci(Ng)})<sup>−0.0178</sup>`,
-        r: `K<sub>L</sub> = ${f(KLp, 3)} (${t('pinionWord')}) ,  ${f(KLg, 3)} (${t('gearWord')})`,
+        s: rows(`1.3558 × (${sci(Np)})<sup>−0.0178</sup>`, `1.3558 × (${sci(Ng)})<sup>−0.0178</sup>`),
+        r: rows(`K<sub>L</sub> = ${f(KLp, 3)} (${t('pinionWord')})`, `K<sub>L</sub> = ${f(KLg, 3)} (${t('gearWord')})`),
         fig: fig('KL', [{ x: Np, y: KLp }, { x: Ng, y: KLg }]),
       });
       const CLp = EQ.lifeFactorSurfaceCommercial(Np), CLg = EQ.lifeFactorSurfaceCommercial(Ng);
       steps.push({
         f: 'C<sub>L</sub> = 1.4488 × N<sup>−0.023</sup>  (N > 10<sup>7</sup>) ,  C<sub>L</sub> = 2.466 × N<sup>−0.056</sup>  (N ≤ 10<sup>7</sup>)',
-        r: `C<sub>L</sub> = ${f(CLp, 3)} (${t('pinionWord')}) ,  ${f(CLg, 3)} (${t('gearWord')})`,
+        r: rows(`C<sub>L</sub> = ${f(CLp, 3)} (${t('pinionWord')})`, `C<sub>L</sub> = ${f(CLg, 3)} (${t('gearWord')})`),
         fig: fig('CL', [{ x: Np, y: CLp }, { x: Ng, y: CLg }]),
       });
     }
@@ -2352,20 +2363,20 @@ function calcSteps(g) {
     // ---- shaft strength (T04): reactions, moments, endurance limit, stresses and the two safety factors ----
     {
       const a = shaftAnalysis(g), sh = P.shaft, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd;
-      const sB = a.sections[0], each = fn => a.sections.map(fn).join(' ;  ');
+      const sB = a.sections[0], each = fn => rows(...a.sections.map(fn));
       // one entry per different diameter (Se only depends on the diameter)
-      const eachD = fn => [...new Map(a.sections.map(x => [f(x.d, 3), x])).values()].map(fn).join(' ;  ');
+      const eachD = fn => rows(...[...new Map(a.sections.map(x => [f(x.d, 3), x])).values()].map(fn));
       steps.push({
         f: 'R<sub>Cy</sub> = (F<sub>r</sub> × AB + F<sub>a</sub> × d<sub>B</sub> / 2) / (AB + BC) ,  R<sub>Ay</sub> = F<sub>r</sub> − R<sub>Cy</sub>',
         sym: { F_a: 'step:ct5' },   // the axial force on gear B
         s: `(${f(L.Fr, 1)} × ${ab} + ${f(L.Fa, 1)} × ${f(P.gear.d / 2, 1)}) / ${ab + bc} ,  ${f(L.Fr, 1)} − ${f(a.RCy, 1)}`,
-        r: `R<sub>Cy</sub> = ${f(a.RCy, 1)} N ,  R<sub>Ay</sub> = ${f(a.RAy, 1)} N ,  R<sub>${P.shaft.fixed === 1 ? 'Cx' : 'Ax'}</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N  (${t(P.shaft.fixed === 1 ? 'opt.fixedC' : 'opt.fixedA')})`,
+        r: rows(`R<sub>Ay</sub> = ${f(a.RAy, 1)} N`, `R<sub>Cy</sub> = ${f(a.RCy, 1)} N`) + ROW + `R<sub>${P.shaft.fixed === 1 ? 'Cx' : 'Ax'}</sub> = F<sub>a</sub> = ${f(L.Fa, 1)} N  (${t(P.shaft.fixed === 1 ? 'opt.fixedC' : 'opt.fixedA')})`,
       });
       steps.push({
         f: 'R<sub>Cz</sub> = (F<sub>t</sub> × AB + (F<sub>1</sub> + F<sub>2</sub>) × AD) / (AB + BC) ,  R<sub>Az</sub> = F<sub>t</sub> + F<sub>1</sub> + F<sub>2</sub> − R<sub>Cz</sub>',
         sym: { F_1: 'step:ct6', F_2: 'step:ct6' },   // the belt forces on pulley D, the ones the shaft carries
         s: `(${f(L.Ft, 1)} × ${ab} + ${f(a.Fb, 1)} × ${ab + bc + cd}) / ${ab + bc} ,  ${f(L.Ft, 1)} + ${f(a.Fb, 1)} − ${f(a.RCz, 1)}`,
-        r: `R<sub>Cz</sub> = ${f(a.RCz, 1)} N ,  R<sub>Az</sub> = ${f(a.RAz, 1)} N ,  R<sub>A</sub> = ${f(a.RA, 1)} N ,  R<sub>C</sub> = ${f(a.RC, 1)} N`,
+        r: rows(`R<sub>Az</sub> = ${f(a.RAz, 1)} N ,  R<sub>A</sub> = ${f(a.RA, 1)} N`, `R<sub>Cz</sub> = ${f(a.RCz, 1)} N ,  R<sub>C</sub> = ${f(a.RC, 1)} N`),
       });
       // ---- shear force, bending moment and torque all along the shaft (T01, T04 p. 10) ----
       const Mmax = a.sections.reduce((p, x) => (x.M > p.M ? x : p));
@@ -2406,8 +2417,8 @@ function calcSteps(g) {
         steps.push({
           key: 'shKt',
           f: `K<sub>t</sub> = A × (r / d)<sup>b</sup>  (${t('ktFitOf')} D/d)`,
-          s: steps4.map(x => `${x.id}: D / d = ${f(x.D, 0)} / ${f(x.d, 0)} = ${f(x.D / x.d, 3)}, r / d = ${f(a.rf, 1)} / ${f(x.d, 0)} = ${f(a.rf / x.d, 4)}`).join(' ;  '),
-          r: steps4.map(x => `${x.id}: K<sub>t</sub> = ${f(x.Kt, 2)}, K<sub>ts</sub> = ${f(x.Kts, 2)}`).join(' ;  '),
+          s: steps4.map(x => `${x.id}: D / d = ${f(x.D, 0)} / ${f(x.d, 0)} = ${f(x.D / x.d, 3)}, r / d = ${f(a.rf, 1)} / ${f(x.d, 0)} = ${f(a.rf / x.d, 4)}`).join(ROW),
+          r: steps4.map(x => `${x.id}: K<sub>t</sub> = ${f(x.Kt, 2)}, K<sub>ts</sub> = ${f(x.Kts, 2)}`).join(ROW),
           sym: { r: 'shaft.r', D: false, d: false },   // D and d: the two diameters of each shoulder
           fig: fig('KtShoulderBending', picks('Kt'), 'Kt') + fig('KtsShoulderTorsion', picks('Kts'), 'Kts'),
         });
@@ -2415,7 +2426,7 @@ function calcSteps(g) {
         steps.push({
           key: 'shKf',
           f: 'K<sub>f</sub> = 1 + q × (K<sub>t</sub> − 1) ,  K<sub>fs</sub> = 1 + q<sub>cortante</sub> × (K<sub>ts</sub> − 1)',
-          s: steps4.map(x => `${x.id}: 1 + ${f(a.q, 3)} × (${f(x.Kt, 2)} − 1) ,  1 + ${f(a.qs, 3)} × (${f(x.Kts, 2)} − 1)`).join(' ;  '),
+          s: steps4.map(x => `${x.id}: 1 + ${f(a.q, 3)} × (${f(x.Kt, 2)} − 1) ,  1 + ${f(a.qs, 3)} × (${f(x.Kts, 2)} − 1)`).join(ROW),
           r: each(x => (x.kind === 'step' ? `${x.id}: K<sub>f</sub> = ${f(x.Kf, 2)}, K<sub>fs</sub> = ${f(x.Kfs, 2)}`
                                           : `${x.id}: K<sub>f</sub> = K<sub>fs</sub> = 1`)),
         });
@@ -2468,7 +2479,7 @@ function calcSteps(g) {
         key: 'shNf',
         f: '1 / N<sub>f</sub> = σ′<sub>a</sub> / S<sub>e</sub> + σ′<sub>m</sub> / S<sub>ut</sub> ,  σ′<sub>a</sub> = √(σ<sub>a</sub>² + 3 τ<sub>a</sub>²) ,  σ′<sub>m</sub> = √((σ<sub>m</sub> + σ<sub>m, axial</sub>)² + 3 τ<sub>m</sub>²)',
         s: each(x => `${x.id}: ${f(x.saEq, 1)} / ${f(x.Se, 1)} + ${f(x.smEq, 1)} / ${sh.Sut}`),
-        r: each(x => `N<sub>f, ${x.id}</sub> = ${f(x.Nf, 2)}`) + ` ;  N<sub>f</sub> = ${f(a.Nf, 2)} (${a.worstF.id})`,
+        r: each(x => `N<sub>f, ${x.id}</sub> = ${f(x.Nf, 2)}`) + ROW + `N<sub>f</sub> = ${f(a.Nf, 2)} (${a.worstF.id})`,
       });
       // ---- the diameter Goodman asks for at each section (T04 p. 21) ----
       steps.push({
@@ -2483,7 +2494,7 @@ function calcSteps(g) {
         key: 'shPeak',
         f: 'N<sub>pic</sub> = S<sub>y</sub> / σ′<sub>max</sub> ,  σ′<sub>max</sub> = k<sub>pic</sub> × √((σ<sub>a</sub> + σ<sub>m, axial</sub>)² + 3 τ<sub>m</sub>²)',
         s: each(x => `${x.id}: ${sh.Sy} / (${P.drive.peak} × ${f(x.smax / P.drive.peak, 1)}) = ${sh.Sy} / ${f(x.smax, 1)}`),
-        r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ` ;  N<sub>pic</sub> = ${f(a.Ny, 2)} (${a.worstY.id})`,
+        r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ROW + `N<sub>pic</sub> = ${f(a.Ny, 2)} (${a.worstY.id})`,
       });
       // ---- deformation (T04 3.3): deflection of the beam on bearings A and C, and twist from gear B to pulley D ----
       const df = a.deform, ds = [...new Set(g.zones.map(z => 2 * z[2]))].sort((p, q) => p - q);
@@ -2510,7 +2521,7 @@ function calcSteps(g) {
         f: 'θ(x) = ∫ (M / (E I)) dx + C<sub>1</sub> ,  δ(x) = ∫∫ (M / (E I)) dx dx + C<sub>1</sub> x + C<sub>2</sub> ,  I = π d⁴ / 64 ,  δ<sub>A</sub> = δ<sub>C</sub> = 0  (T04 p. 27)',
         s: `E = ${sh.E} GPa ;  ` + ds.map(d => `d = ${f(d, 0)} mm: I = ${f(Math.PI * d ** 4 / 64, 0)} mm⁴`).join(' ,  ')
           + ` ;  ${t('deflBothPlanes')}`,
-        r: `δ<sub>max</sub> = ${f(df.yMax, 4)} mm (x = ${f(df.xMax, 0)} mm) ;  δ<sub>B</sub> = ${f(df.yB, 4)} mm ,  δ<sub>D</sub> = ${f(df.yD, 4)} mm ;  θ<sub>A</sub> = ${f(df.slopeA * 1000, 3)} mrad ,  θ<sub>C</sub> = ${f(df.slopeC * 1000, 3)} mrad`,
+        r: `δ<sub>max</sub> = ${f(df.yMax, 4)} mm (x = ${f(df.xMax, 0)} mm)` + ROW + `δ<sub>B</sub> = ${f(df.yB, 4)} mm ,  δ<sub>D</sub> = ${f(df.yD, 4)} mm` + ROW + `θ<sub>A</sub> = ${f(df.slopeA * 1000, 3)} mrad ,  θ<sub>C</sub> = ${f(df.slopeC * 1000, 3)} mrad`,
         fig: noFigs ? '' : deflSvg(),
       });
       steps.push({
@@ -2525,7 +2536,7 @@ function calcSteps(g) {
     // ---- rolling bearings (Norton 7.10): loads, reliability, equivalent load, rating needed, catalogue bearing ----
     {
       const bd = bearingDesign(g), a = shaftAnalysis(g), A = bd.A, C = bd.C;
-      const both = fn => [A, C].map(x => fn(x, x.id === 'bearingA' ? 'A' : 'C')).join(' ;  ');
+      const both = fn => rows(...[A, C].map(x => fn(x, x.id === 'bearingA' ? 'A' : 'C')));
       steps.push({
         key: 'brgLoads',
         sym: { F_a: 'step:ct5' },   // the axial force on gear B, taken by A
@@ -2534,7 +2545,7 @@ function calcSteps(g) {
           ? 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = 0 ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = F<sub>a</sub>'
           : 'F<sub>r,A</sub> = √(R<sub>Ay</sub>² + R<sub>Az</sub>²) ,  F<sub>a,A</sub> = F<sub>a</sub> ;  F<sub>r,C</sub> = √(R<sub>Cy</sub>² + R<sub>Cz</sub>²) ,  F<sub>a,C</sub> = 0',
         s: `${t(bd.fixed === 'C' ? 'opt.fixedC' : 'opt.fixedA')} ;  √(${f(a.RAy, 1)}² + ${f(a.RAz, 1)}²)${bd.fixed === 'A' ? ' ,  ' + f(A.Fa, 1) : ''} ;  √(${f(a.RCy, 1)}² + ${f(a.RCz, 1)}²)${bd.fixed === 'C' ? ' ,  ' + f(C.Fa, 1) : ''}`,
-        r: `F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N ,  F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = ${f(C.Fa, 1)} N`,
+        r: rows(`F<sub>r,A</sub> = ${f(A.Fr, 1)} N ,  F<sub>a,A</sub> = ${f(A.Fa, 1)} N`, `F<sub>r,C</sub> = ${f(C.Fr, 1)} N ,  F<sub>a,C</sub> = ${f(C.Fa, 1)} N`),
       });
       steps.push({
         key: 'brgKR',
@@ -2558,21 +2569,21 @@ function calcSteps(g) {
       };
       steps.push({
         key: 'brgP',
-        sym: { P: false, V: false, F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads', C_0: false },   // the bearing's own loads; P is worked out here; V: the rotation factor (1), not the belt speed
-        f: 'P = X V F<sub>r</sub> + Y F<sub>a</sub>  (V = 1 ,  Norton 7.22 ,  Fig. 7-24) ;  F<sub>a</sub> / (V F<sub>r</sub>) ≤ e ' + t('brgOneRowLe'),
+        sym: { F_e: false, V: false, F_r: 'step:ct.brgLoads', F_a: 'step:ct.brgLoads', C_0: false },   // the bearing's own loads; F_e (T07; Norton's P) is worked out here; V: the rotation factor (1), not the belt speed
+        f: 'F<sub>e</sub> = X V F<sub>r</sub> + Y F<sub>a</sub>  (V = 1 ,  Norton 7.22 ,  T07 p. 40 ,  Fig. 7-24) ;  F<sub>a</sub> / (V F<sub>r</sub>) ≤ e ' + t('brgOneRowLe'),
         s: both((x, k) => `${k} (${kind(x)}): ${factors(x)}`),
-        r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
+        r: both((x, k) => `F<sub>e,${k}</sub> = ${f(x.eq.P, 1)} N`),
         // one figure per bearing, each with what that bearing reads
         fig: noFigs ? '' : [[A, 'A'], [C, 'C']].map(([x, k]) => `<p class="fig-for">${t('c.bearing' + k)}${x.Fa > 0 ? '' : `<span class="fig-note">F<sub>a</sub> = 0 → F<sub>a</sub> / (V F<sub>r</sub>) = 0 ≤ e → X = ${f(x.eq.X, 2)} ,  Y = ${f(x.eq.Y, 2)}  (${t(x.rows === 2 ? 'brgNoAxial2' : 'brgNoAxial1')})</span>`}</p>`
           + fig('bearingXY', bearingPicks(x), k + ': e = ' + f(x.eq.e, 2) + ' ,  X = ' + f(x.eq.X, 2) + ' ,  Y = ' + f(x.eq.Y, 2))).join(''),
       });
       steps.push({
         key: 'brgC',
-        sym: { P: 'step:ct.brgP', a: false },   // P: the equivalent load, not the power; a: the life exponent (T07 calls it a, Norton p)
-        f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/a</sup> ,  a = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
+        sym: { F_e: 'step:ct.brgP', a: false, d_bore: false, d: 'shaft.d' },   // F_e: the equivalent load; d_bore = d: the bore is the journal diameter, an input; a: the life exponent (T07 calls it a, Norton p)
+        f: 'C<sub>min</sub> = F<sub>e</sub> × (L / K<sub>R</sub>)<sup>1/a</sup> ,  a = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 pp. 28 ' + t('andWord') + ' 31) ;  d<sub>bore</sub> = d',
         s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
         r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  ${t('lubeWord')} ${t('opt.' + ['grease', 'oil', 'solidLube', 'paste'][P['bearing' + k].lube]).toLowerCase()}`)
-          + [A, C].map((x, i) => (x.Fa > 0 && x.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,${'AC'[i]}</sub> = ${f(x.CreqWorst / 1000, 2)} kN` : '')).join(''),
+          + [A, C].map((x, i) => (x.Fa > 0 && x.type === 'deepGroove' ? ROW + `${t('brgWorst')}: C<sub>min,${'AC'[i]}</sub> = ${f(x.CreqWorst / 1000, 2)} kN` : '')).join(''),
       });
       // static load (T07 p. 42): X0 and Y0 from the table, by bearing type and rows
       const x0row = x => (x.type === 'deepGroove' ? 'radial' : /^angular/.test(x.type) ? x.type.slice(7) : x.type === 'selfAligning' ? 'self' : null);
@@ -2606,8 +2617,8 @@ function calcSteps(g) {
       steps.push({
         key: 'brgLife',
         // C: the rating of the bearing picked, typed in on each bearing card (C_A, C_C link to those inputs)
-        f: 'L<sub>P</sub> = K<sub>R</sub> (C / P)<sup>a</sup>  (Norton 7.20 ,  T07 p. 28) ;  C = C<sub>A</sub> , C<sub>C</sub>',
-        sym: { C: false, C_A: 'bearingA.C', C_C: 'bearingC.C', P: 'step:ct.brgP' },   // P: the equivalent load, not the power
+        f: 'L<sub>P</sub> = K<sub>R</sub> (C / F<sub>e</sub>)<sup>a</sup>  (Norton 7.20 ,  T07 pp. 28 ' + t('andWord') + ' 31) ;  C = C<sub>A</sub> , C<sub>C</sub>',
+        sym: { C: false, C_A: 'bearingA.C', C_C: 'bearingC.C', F_e: 'step:ct.brgP' },   // F_e: the equivalent load
         s: both((x, k) => `${k}: ${f(bd.KR, 3)} × (${f(x.C / 1000, 1)} / ${f(x.eq.P / 1000, 3)})<sup>${x.roller ? '10/3' : '3'}</sup>`),
         r: both((x, k) => `L<sub>${k}</sub> = ${f(x.life, 0)} × 10<sup>6</sup> rev = ${f(x.lifeH, 0)} h`),
       });
@@ -2664,7 +2675,7 @@ function renderCalc(g) {
   $('#calcList').innerHTML = foundHtml() + steps.map((st, k) => {
     const tk = st.key ? 'ct.' + st.key : 'ct' + k, vk = st.key ? 'cv.' + st.key : 'cv' + k;
     const why = T[vk] ? t(vk) : '';
-    latexOf['step-' + k] = toLatex(st.f) + (st.s ? ' = ' + toLatex(st.s) : '') + ' \\;\\Rightarrow\\; ' + toLatex(st.r);
+    latexOf['step-' + k] = toLatex(st.f) + (st.s ? ' = ' + toLatex(flat(st.s)) : '') + ' \\;\\Rightarrow\\; ' + toLatex(flat(st.r));
     return `
     <div class="calc-step" id="step-${k}" data-anchor="${tk}">
       <div class="num">${k + 1}</div>
@@ -2672,8 +2683,8 @@ function renderCalc(g) {
       ${copyButton('step-' + k)}
       <div class="work">
         <div class="formula">${stackFractions(linkSymbols(st.f, st.sym, k))}</div>
-        ${st.s ? `<div class="subst">= ${stackFractions(st.s)}</div>` : ''}
-        <div class="result">${st.r}</div>
+        ${st.s ? `<div class="subst"><span class="eq">=</span> ${rowsHtml(st.s, stackFractions)}</div>` : ''}
+        <div class="result">${rowsHtml(st.r, x => x)}</div>
       </div>
       ${st.fig || ''}
       ${why ? `<div class="why">${why}</div>` : ''}
