@@ -180,7 +180,17 @@ export function bearingDesign(g) {
   return { d, L, KR, A: one('bearingA', a.RA, Math.abs(g.loads.Fa)), C: one('bearingC', a.RC, 0) };
 }
 
+// The checks ask for the shaft analysis several times for the same design, and the slider bands ask for it
+// for every value of every slider: it is kept for the design object g and the inputs it was worked with.
+const shaftCache = new WeakMap();
 export function shaftAnalysis(g) {
+  const key = JSON.stringify(P), hit = shaftCache.get(g);
+  if (hit && hit.key === key) return hit.a;
+  const a = shaftAnalysisOf(g);
+  shaftCache.set(g, { key, a });
+  return a;
+}
+function shaftAnalysisOf(g) {
   const L = g.loads, ab = P.layout.ab, bc = P.layout.bc, cd = P.layout.cd, span = ab + bc, xD = span + cd;
   const r = P.gear.d / 2, Fb = L.F1 + L.F2, sh = P.shaft;
   // vertical plane (x, y): Fr pushes the gear down, Fa at the pitch radius adds the couple Fa * r
@@ -215,6 +225,8 @@ export function shaftAnalysis(g) {
   const sqrtA = EQ.neuberConstantSteel(sh.Sut / EQ.MPA_PER_KPSI), HB = EQ.brinellFromSut(sh.Sut), hard = HB > 200;
   const q = EQ.notchSensitivity(sqrtA, rf / 25.4), qs = EQ.notchSensitivityShear(rf, hard);
   const ka = EQ.marinSurfaceFactor(sh.Sut), ke = EQ.marinReliabilityFactor(P.given.relShaft), Se0 = EQ.enduranceLimitSteel(sh.Sut);
+  // kc: the alternating stress of a rotating shaft is the bending one; kd: at the working temperature (T03 p. 15, 16)
+  const kc = EQ.marinLoadFactor('bending', sh.Sut), kd = EQ.marinTempFactor(P.given.temp);
 
   // at: the point just beside x where the section is worked (the smaller diameter, or the side of the larger moment)
   // over: values that replace the ones read at that point ({ T, N })
@@ -226,18 +238,18 @@ export function shaftAnalysis(g) {
     const sa = EQ.shaftBendingStress(Kf, M, d), sax = EQ.shaftAxialStress(Kf, N, d);
     const tm = EQ.shaftTorsionStress(Kfs, Tq, d);
     const saEq = sa, smEq = EQ.vonMisesStress(sax, tm);          // no alternating shear, no mean bending
-    const kb = EQ.marinSizeFactor(d), Se = ka * kb * ke * Se0;
+    const kb = EQ.marinSizeFactor(d), Se = ka * kb * kc * kd * ke * Se0;
     const smax = peak * EQ.vonMisesStress(sa + sax, tm);
     // Diameter Goodman asks for at this section (T04 p. 21): rotating bending is alternating, the torque is
     // steady. Se depends on the diameter through kb, so the formula is applied again until d stops changing.
     let dReq = d;
     for (let i = 0; i < 40; i++) {
-      const next = EQ.shaftDiameterGoodman(P.given.nf, Kf, Kfs, M, 0, 0, Tq, ka * EQ.marinSizeFactor(dReq) * ke * Se0, sh.Sut);
+      const next = EQ.shaftDiameterGoodman(P.given.nf, Kf, Kfs, M, 0, 0, Tq, ka * EQ.marinSizeFactor(dReq) * kc * kd * ke * Se0, sh.Sut);
       if (!(next > 0)) { dReq = 0; break; }
       if (Math.abs(next - dReq) < 1e-6) { dReq = next; break; }
       dReq = next;
     }
-    return { id, kind, x, d, D, My, Mz, M, T: Tq, N, Kt, Kts, Kf, Kfs, sa, sax, tm, saEq, smEq, ka, kb, ke, Se, smax, dReq,
+    return { id, kind, x, d, D, My, Mz, M, T: Tq, N, Kt, Kts, Kf, Kfs, sa, sax, tm, saEq, smEq, ka, kb, kc, kd, ke, Se, smax, dReq,
              Nf: EQ.goodmanSafetyFactor(saEq, smEq, Se, sh.Sut), Ny: EQ.yieldSafetyFactor(sh.Sy, smax) };
   };
 
@@ -258,7 +270,58 @@ export function shaftAnalysis(g) {
   sections.push(section('C', 'max', span, span + eps, dia(span), dia(span)));
 
   const worst = key => sections.reduce((a, b) => (b[key] < a[key] ? b : a));
+
+  // ---- deformation (T04 3.3): worked out only when asked for (the deflection and twist steps and checks) ----
+  let deformed = null;
+  const deformation = () => {
+    // Deflection: in each plane θ(x) = ∫ M / (E I(x)) dx + C1 and δ(x) = ∫∫ M / (E I(x)) dx dx + C1 x + C2, I(x) of
+    // the stepped shaft; the bearings hold the shaft, δ(A) = δ(C) = 0. The two planes add as vectors.
+    const E = sh.E * 1000, G = sh.G * 1000;                        // GPa → MPa (N/mm²)
+    // Between two load points or shoulders M is linear and E I constant, so each piece integrates exactly:
+    // θ(s) = θ0 + (M0 s + V s² / 2) / (E I) ,  δ(s) = δ0 + θ0 s + (M0 s² / 2 + V s³ / 6) / (E I)
+    const bp = [...new Set([0, ab, span, xD, ...g.zones.flatMap(z => [z[0], z[1]])])].filter(x => x >= 0 && x <= xD).sort((p, q) => p - q);
+    const SUB = 8, xs = [];                                        // points drawn and searched in each piece
+    bp.slice(0, -1).forEach((x0, i) => { for (let j = 0; j < SUB; j++) xs.push(x0 + (bp[i + 1] - x0) * j / SUB); });
+    xs.push(xD);
+    const plane = (Mf, Vf) => {
+      const th = [], de = [], ends = [];                           // values at xs, and at the start of each piece
+      let t0 = 0, d0 = 0, n = 0;
+      for (let i = 0; i + 1 < bp.length; i++) {
+        const x0 = bp[i], L = bp[i + 1] - x0, mid = x0 + L / 2, EI = E * Math.PI * dia(mid) ** 4 / 64;
+        const V = Vf(mid), M0 = Mf(mid) - V * L / 2;               // the line through the piece (a couple jumps at x0)
+        const at = s => [t0 + (M0 * s + V * s * s / 2) / EI, d0 + t0 * s + (M0 * s * s / 2 + V * s ** 3 / 6) / EI];
+        ends.push([x0, t0, d0]);
+        for (let j = 0; j < SUB; j++) { const [tt, dd] = at(L * j / SUB); th[n] = tt; de[n++] = dd; }
+        [t0, d0] = at(L);
+      }
+      th[n] = t0; de[n] = d0;
+      const dC = (() => { const e = ends.find(q => Math.abs(q[0] - span) < 1e-9); return e ? e[2] : d0; })();
+      const C1 = -dC / span;                                       // δ(0) = 0 gives C2 = 0; δ(C) = 0 gives C1
+      return { th: th.map(v => v + C1), de: de.map((v, i) => v + C1 * xs[i]), C1 };
+    };
+    const pv = plane(diag.Mz, diag.Vy), ph = plane(diag.My, diag.Vz);
+    const dy = pv.de, dz = ph.de, defl = xs.map((x, i) => Math.hypot(dy[i], dz[i]));
+    let iMax = 0; defl.forEach((v, i) => { if (v > defl[iMax]) iMax = i; });
+    const near = x => xs.reduce((bi, xi, i) => (Math.abs(xi - x) < Math.abs(xs[bi] - x) ? i : bi), 0);
+    const at = x => defl[near(x)];
+    const slopeAt = x => { const i = near(x); return Math.hypot(pv.th[i], ph.th[i]); };
+    // Twist (T04 p. 28): φ = Σ T l_i / (G J_i) over the pieces of shaft the torque runs through, gear B to pulley D
+    const cuts = [ab, ...[...new Set(g.zones.flatMap(z => [z[0], z[1]]))].filter(x => x > ab && x < xD).sort((p, q) => p - q), xD];
+    const pieces = [];
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const l = cuts[i + 1] - cuts[i]; if (l < 1e-6) continue;
+      const d = dia((cuts[i] + cuts[i + 1]) / 2), last = pieces[pieces.length - 1];
+      if (last && Math.abs(last.d - d) < 1e-9) last.l += l; else pieces.push({ d, l });
+    }
+    pieces.forEach(p => { p.J = Math.PI * p.d ** 4 / 32; p.phi = T * p.l / (G * p.J); });
+    const phi = pieces.reduce((s, p) => s + p.phi, 0);
+    const deform = { E, G, xs, defl, dy, dz, yMax: defl[iMax], xMax: xs[iMax], yB: at(ab), yD: at(xD),
+                     slopeA: slopeAt(0), slopeC: slopeAt(span), pieces, phi, phiDeg: phi * 180 / Math.PI };
+    return deform;
+  };
+
   return { RAy, RCy, RAz, RCz, RA: Math.hypot(RAy, RAz), RC: Math.hypot(RCy, RCz), MBl, MBr, Fb, T, diag, sections,
+           get deform() { return deformed || (deformed = deformation()); },
            rf, sqrtA, HB, hard, q, qs,
            Nf: worst('Nf').Nf, Ny: worst('Ny').Ny, worstF: worst('Nf'), worstY: worst('Ny') };
 }

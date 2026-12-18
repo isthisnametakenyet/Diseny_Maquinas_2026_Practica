@@ -1080,8 +1080,29 @@
     const c = EQ.MARIN_SURFACE[finish || 'machined'];
     return c[0] * pow(Sut, c[1]);
   };
-  /** Size factor kb for a rotating round shaft, d in mm: 1.24 d^−0.107 (2.79 to 51 mm), 1.51 d^−0.157 (51 to 254 mm). */
-  EQ.marinSizeFactor = d => (d < 2.79 ? 1 : d <= 51 ? 1.24 * pow(d, -0.107) : 1.51 * pow(d, -0.157));
+  /** Size factor kb of a round section in bending or torsion, d in mm (T03 p. 14): its table, read straight
+   *  between the diameters it gives; 1 up to 10 mm, 0.75 above 50 mm. */
+  EQ.MARIN_SIZE = [[10, 1], [15, 0.93], [20, 0.90], [25, 0.87], [30, 0.85], [35, 0.84], [40, 0.83], [45, 0.82], [50, 0.80]];
+  EQ.marinSizeFactor = d => {
+    const t = EQ.MARIN_SIZE;
+    if (d <= t[0][0]) return 1;
+    if (d > 50) return 0.75;
+    const i = t.findIndex(r => r[0] >= d), [d1, k1] = t[i - 1], [d2, k2] = t[i];
+    return k1 + (k2 - k1) * (d - d1) / (d2 - d1);
+  };
+  /** Load factor kc (T03 p. 15): 1 in bending, 0.577 in torsion and shear, 0.923 axial (1 above Sut = 1520 MPa). */
+  EQ.marinLoadFactor = (kind, Sut) => (kind === 'torsion' ? 0.577 : kind === 'axial' ? (Sut <= 1520 ? 0.923 : 1) : 1);
+  /** Temperature factor kd (T03 p. 16): 1 below 300 °C, then its table, read straight between its rows. */
+  EQ.MARIN_TEMP = [[300, 0.975], [350, 0.927], [400, 0.922], [450, 0.840], [500, 0.766], [550, 0.670], [600, 0.546]];
+  EQ.marinTempFactor = T => {
+    const t = EQ.MARIN_TEMP;
+    if (T < 300) return 1;
+    if (T >= 600) return t[t.length - 1][1];
+    const i = t.findIndex(r => r[0] >= T);
+    if (t[i][0] === T) return t[i][1];
+    const [T1, k1] = t[i - 1], [T2, k2] = t[i];
+    return k1 + (k2 - k1) * (T - T1) / (T2 - T1);
+  };
   /** Reliability factor ke = 1 − 0.08 z: 90 % → 0.897; 95 % → 0.868; 99 % → 0.814; 99.9 % → 0.753; 99.99 % → 0.702.
    *  Between the tabulated reliabilities z is interpolated on log(1 − R). */
   EQ.MARIN_RELIABILITY_Z = [[50, 0], [90, 1.288], [95, 1.645], [99, 2.326], [99.9, 3.091], [99.99, 3.719]];

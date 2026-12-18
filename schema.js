@@ -53,6 +53,13 @@ export const SCHEMA = [
     { key: 'Sut', min: 300, max: 1500, step: 5,    def: 615 },
     { key: 'Sy',  min: 200, max: 1300, step: 5,    def: 380 },
     { key: 'r',   min: 0.2, max: 5,    step: 0.1,  def: 1.5, solve: 'max' },
+    // elastic moduli of the steel (GPa), for the deflection and the twist (T04 3.3)
+    { key: 'E',   min: 150, max: 230,  step: 1,    def: 207 },
+    { key: 'G',   min: 60,  max: 90,   step: 0.1,  def: 79.3 },
+    // the limits of the deformation: the T04 example 4.5 ones, 0.002 in of deflection, 0.5° of twist
+    // between the pulley and the gear
+    { key: 'yMax',   min: 0.01, max: 1, step: 0.001, def: 0.051 },
+    { key: 'phiMax', min: 0.05, max: 2, step: 0.01,  def: 0.5 },
   ]},
   { id: 'bearingA', params: [
     { key: 'D', min: 20, max: 200, step: 1, def: 72 },
@@ -65,7 +72,9 @@ export const SCHEMA = [
     // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
     { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
     // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
-    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12, showIf: c => c.type >= 6 },
+    // the lubricant (T05 p. 12 and 13): grease, oil, solid lubricant or paste
+    { key: 'lube', min: 0, max: 3, step: 1, def: 0, options: ['grease', 'oil', 'solidLube', 'paste'] },
   ]},
   { id: 'pinion', params: [
     { key: 'z', min: 6,  max: 40,  step: 1, def: 18 },
@@ -98,7 +107,9 @@ export const SCHEMA = [
     // the row of Fig. 7-24: deep groove, angular contact at 20 to 40°, self-aligning ball, tapered roller
     { key: 'type', min: 0, max: 7, step: 1, def: 0, options: ['deepGroove', 'angular20', 'angular25', 'angular30', 'angular35', 'angular40', 'selfAligning', 'taperedRoller'] },
     // contact angle α (°): only self-aligning and tapered roller bearings use it (Y and e are given with cot α, tan α)
-    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12 },
+    { key: 'alpha', min: 5, max: 40, step: 0.5, def: 12, showIf: c => c.type >= 6 },
+    // the lubricant (T05 p. 12 and 13): grease, oil, solid lubricant or paste
+    { key: 'lube', min: 0, max: 3, step: 1, def: 0, options: ['grease', 'oil', 'solidLube', 'paste'] },
   ]},
   // Statement values that are not a size of a component. The card of this group shows the ones both
   // bearings share (life, reliability, temperature); the others are shown elsewhere: see HOME.

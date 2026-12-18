@@ -449,13 +449,36 @@ function calcSteps(g) {
                                           : `${x.id}: K<sub>f</sub> = K<sub>fs</sub> = 1`)),
         });
       }
+      // the columns of the kb table (T03 p. 14) a diameter is read from: its own, or the two either side
+      const kbCols = d => {
+        if (d > 50) return ['gt50'];
+        if (d <= 10) return ['10'];
+        const t = EQ.MARIN_SIZE.map(r => r[0]), hit = t.find(x => Math.abs(x - d) < 1e-9);
+        if (hit != null) return [String(hit)];
+        const i = t.findIndex(x => x > d);
+        return [String(t[i - 1]), String(t[i])];
+      };
+      const kdRows = T => {
+        if (T < 300) return ['lt300'];
+        const t = EQ.MARIN_TEMP.map(r => r[0]), hit = t.find(x => x === T);
+        if (hit != null || T >= 600) return [String(hit != null ? hit : 600)];
+        const i = t.findIndex(x => x > T);
+        return [String(t[i - 1]), String(t[i])];
+      };
+      const dsSe = [...new Set(a.sections.map(x => f(x.d, 3)))].map(Number).sort((p, q) => p - q);
       steps.push({
         key: 'shSe',
-        f: 'S<sub>e</sub> = k<sub>a</sub> × k<sub>b</sub> × k<sub>e</sub> × S′<sub>e</sub> ,  S′<sub>e</sub> = 0.5 × S<sub>ut</sub> ,  k<sub>a</sub> = 4.51 × S<sub>ut</sub><sup>−0.265</sup> ,  k<sub>b</sub> = 1.24 × d<sup>−0.107</sup>',
-        s: `S′<sub>e</sub> = ${f(EQ.enduranceLimitSteel(sh.Sut), 1)} MPa ,  k<sub>a</sub> = ${f(sB.ka, 3)} ,  k<sub>e</sub> = ${f(sB.ke, 3)} ,  k<sub>b</sub> = ` + eachD(x => `${f(x.kb, 3)} (d = ${f(x.d, 0)} mm)`),
+        sym: { T: 'given.temp' },
+        f: 'S<sub>e</sub> = k<sub>a</sub> × k<sub>b</sub> × k<sub>c</sub> × k<sub>d</sub> × k<sub>e</sub> × S′<sub>e</sub> ,  S′<sub>e</sub> = 0.5 × S<sub>ut</sub> ,  k<sub>a</sub> = a × S<sub>ut</sub><sup>b</sup>  (T03 p. 8 , 12 to 16)',
+        s: `S′<sub>e</sub> = ${f(EQ.enduranceLimitSteel(sh.Sut), 1)} MPa ,  k<sub>a</sub> = 4.51 × ${sh.Sut}<sup>−0.265</sup> = ${f(sB.ka, 3)} ,  k<sub>c</sub> = ${f(sB.kc, 3)} (${t('kcBending')}) ,  `
+          + `k<sub>d</sub> = ${f(sB.kd, 3)} (T = ${P.given.temp} °C) ,  k<sub>e</sub> = ${f(sB.ke, 3)} ,  k<sub>b</sub> = ` + eachD(x => `${f(x.kb, 3)} (d = ${f(x.d, 0)} mm)`),
         r: eachD(x => `S<sub>e</sub> = ${f(x.Se, 1)} MPa (d = ${f(x.d, 0)} mm)`),
-        // k_a from Table 4-3 (machined), k_e from Table 4-4 (the shaft reliability; between its rows it is interpolated)
+        // k_a from its table (machined), k_b by diameter, k_c in bending, k_d at the working temperature, k_e at the
+        // shaft reliability (between the rows of its table, interpolated)
         fig: fig('surfaceFactor', [{ row: 'machined', col: 'A' }, { row: 'machined', col: 'b' }], 'k_a = ' + f(sB.ka, 3))
+          + fig('sizeFactor', [...new Set(dsSe.flatMap(kbCols))].map(col => ({ row: 'kb', col })), 'k_b')
+          + fig('loadFactor', [{ row: 'bending', col: 'kc' }], 'k_c = ' + f(sB.kc, 3))
+          + fig('tempFactor', kdRows(P.given.temp).map(row => ({ row, col: 'kd' })), 'k_d = ' + f(sB.kd, 3))
           + fig('reliabilityFactor', (() => {
             const R = P.given.relShaft, rows = [50, 90, 95, 99, 99.9, 99.99];
             if (rows.includes(R)) return [{ row: R, col: 'C' }];
@@ -491,6 +514,41 @@ function calcSteps(g) {
         s: each(x => `${x.id}: ${sh.Sy} / (${P.drive.peak} × ${f(x.smax / P.drive.peak, 1)}) = ${sh.Sy} / ${f(x.smax, 1)}`),
         r: each(x => `N<sub>pic, ${x.id}</sub> = ${f(x.Ny, 2)}`) + ` ;  N<sub>pic</sub> = ${f(a.Ny, 2)} (${a.worstY.id})`,
       });
+      // ---- deformation (T04 3.3): deflection of the beam on bearings A and C, and twist from gear B to pulley D ----
+      const df = a.deform, ds = [...new Set(g.zones.map(z => 2 * z[2]))].sort((p, q) => p - q);
+      const deflSvg = () => {
+        const W = 520, H = 150, m = 28, xD = ab + bc + cd, sx = x => m + x / xD * (W - 2 * m);
+        const showLim = sh.yMax <= df.yMax * 2, top = Math.max(df.yMax, showLim ? sh.yMax : 0) * 1.15 || 1, sy = v => 24 + v / top * (H - 50);
+        const pts = df.xs.map((x, i) => `${sx(x).toFixed(1)},${sy(df.defl[i]).toFixed(1)}`).join(' ');
+        const mark = (x, lab) => `<line x1="${sx(x)}" y1="18" x2="${sx(x)}" y2="${H - 22}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/><text x="${sx(x)}" y="12" text-anchor="middle" font-size="11" fill="currentColor">${lab}</text>`;
+        return `<figure class="table-fig"><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="δ(x)">`
+          + mark(0, 'A') + mark(ab, 'B') + mark(ab + bc, 'C') + mark(xD, 'D')
+          + `<line x1="${m}" y1="${sy(0)}" x2="${W - m}" y2="${sy(0)}" stroke="currentColor" stroke-opacity=".5"/>`
+          // the limit: a line when it is near the curve, otherwise only its value (it would flatten the curve)
+          + (showLim ? `<line x1="${m}" y1="${sy(sh.yMax)}" x2="${W - m}" y2="${sy(sh.yMax)}" stroke="#c0392b" stroke-dasharray="5 4"/>` : '')
+          + `<text x="${W - m}" y="${showLim ? sy(sh.yMax) - 4 : H - 6}" text-anchor="end" font-size="10" fill="#c0392b">δ<tspan baseline-shift="sub" font-size="8">lim</tspan> = ${sh.yMax} mm${showLim ? '' : ' (' + f(sh.yMax / df.yMax, 1) + ' × δ<tspan baseline-shift="sub" font-size="8">max</tspan>)'}</text>`
+          + `<polyline points="${pts}" fill="none" stroke="var(--accent, #4a90d9)" stroke-width="2"/>`
+          + `<circle cx="${sx(df.xMax)}" cy="${sy(df.yMax)}" r="3" fill="var(--accent, #4a90d9)"/>`
+          + `<text x="${sx(df.xMax)}" y="${sy(df.yMax) + 14}" text-anchor="middle" font-size="10" fill="currentColor">${f(df.yMax * 1000, 1)} µm</text>`
+          + `<text x="${m}" y="${H - 6}" font-size="10" fill="currentColor" fill-opacity=".7">δ(x) = √(δ<tspan baseline-shift="sub" font-size="8">y</tspan>² + δ<tspan baseline-shift="sub" font-size="8">z</tspan>²) ,  x = 0 … ${xD} mm</text>`
+          + `</svg></figure>`;
+      };
+      steps.push({
+        key: 'shDefl',
+        sym: { E: 'shaft.E', d: false, M: false, I: false, C_1: false, C_2: false, x: false, θ: false, δ: false },
+        f: 'θ(x) = ∫ (M / (E I)) dx + C<sub>1</sub> ,  δ(x) = ∫∫ (M / (E I)) dx dx + C<sub>1</sub> x + C<sub>2</sub> ,  I = π d⁴ / 64 ,  δ<sub>A</sub> = δ<sub>C</sub> = 0  (T04 p. 27)',
+        s: `E = ${sh.E} GPa ;  ` + ds.map(d => `d = ${f(d, 0)} mm: I = ${f(Math.PI * d ** 4 / 64, 0)} mm⁴`).join(' ,  ')
+          + ` ;  ${t('deflBothPlanes')}`,
+        r: `δ<sub>max</sub> = ${f(df.yMax, 4)} mm (x = ${f(df.xMax, 0)} mm) ;  δ<sub>B</sub> = ${f(df.yB, 4)} mm ,  δ<sub>D</sub> = ${f(df.yD, 4)} mm ;  θ<sub>A</sub> = ${f(df.slopeA * 1000, 3)} mrad ,  θ<sub>C</sub> = ${f(df.slopeC * 1000, 3)} mrad`,
+        fig: noFigs ? '' : deflSvg(),
+      });
+      steps.push({
+        key: 'shTwist',
+        sym: { G: 'shaft.G', d: false, T: 'step:ct.shDiag', l_i: false, J_i: false, J: false, φ: false },
+        f: 'φ = Σ T l<sub>i</sub> / (G J<sub>i</sub>) ,  J = π d⁴ / 32  (T04 p. 28)',
+        s: `T = ${f(L.torque, 2)} N m ,  G = ${sh.G} GPa ;  ` + df.pieces.map(p => `${f(L.torque * 1000, 0)} × ${f(p.l, 1)} / (${f(sh.G * 1000, 0)} × ${f(p.J, 0)})`).join(' + '),
+        r: `φ<sub>BD</sub> = ${f(df.phi * 1000, 3)} mrad = ${f(df.phiDeg, 4)}°`,
+      });
     }
 
     // ---- rolling bearings (Norton 7.10): loads, reliability, equivalent load, rating needed, catalogue bearing ----
@@ -506,9 +564,11 @@ function calcSteps(g) {
       });
       steps.push({
         key: 'brgKR',
-        f: 'L<sub>P</sub> = K<sub>R</sub> × L<sub>10</sub>  (Norton 7.19, ' + t('tableWord') + ' 7-5)',
-        s: `R = ${P.given.relBear} %`,
-        r: `K<sub>R</sub> = ${f(bd.KR, 3)}`,
+        // L_P: the life asked, at the reliability asked; L_10: the life at 90 %, the one the catalogue's C is for
+        f: 'L<sub>P</sub> = K<sub>R</sub> × L<sub>10</sub>  (Norton 7.19, ' + t('tableWord') + ' 7-5)  ⇒  L<sub>10</sub> = L<sub>P</sub> / K<sub>R</sub>',
+        sym: { L_P: 'step:ct32', L_10: false },
+        s: `R = ${P.given.relBear} % → K<sub>R</sub> = ${f(bd.KR, 3)} ;  L<sub>P</sub> = ${f(bd.L, 0)} × 10<sup>6</sup> rev ;  ${f(bd.L, 0)} / ${f(bd.KR, 3)}`,
+        r: `K<sub>R</sub> = ${f(bd.KR, 3)} ,  L<sub>10</sub> = ${f(bd.L / bd.KR, 0)} × 10<sup>6</sup> rev`,
         fig: fig('bearingKR', EQ.BEARING_KR_TABLE[P.given.relBear] != null ? [{ row: P.given.relBear, col: 'KR' }] : [], 'K_R = ' + f(bd.KR, 3)),
       });
       // what each bearing is: its type (row of Fig. 7-24) and rows
@@ -535,7 +595,7 @@ function calcSteps(g) {
         sym: { P: 'step:ct.brgP' },   // P: the equivalent load, not the power
         f: 'C<sub>min</sub> = P × (L / K<sub>R</sub>)<sup>1/p</sup> ,  p = 3 (' + t('ballWord') + ') ,  10/3 (' + t('rollerWord') + ')  (Norton 7.20 ,  T07 p. 28)',
         s: both((x, k) => `${k}: ${f(x.eq.P, 1)} × (${f(bd.L, 0)} / ${f(bd.KR, 3)})<sup>${x.roller ? '3/10' : '1/3'}</sup>`),
-        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN`)
+        r: both((x, k) => `${k}: d<sub>bore</sub> = ${bd.d} mm ,  C<sub>min</sub> = ${f(x.Creq / 1000, 2)} kN ,  ${t('lubeWord')} ${t('opt.' + ['grease', 'oil', 'solidLube', 'paste'][P['bearing' + k].lube]).toLowerCase()}`)
           + (A.Fa > 0 && A.type === 'deepGroove' ? ` ;  ${t('brgWorst')}: C<sub>min,A</sub> = ${f(A.CreqWorst / 1000, 2)} kN` : ''),
       });
       // static load (T07 p. 42): X0 and Y0 from the table, by bearing type and rows

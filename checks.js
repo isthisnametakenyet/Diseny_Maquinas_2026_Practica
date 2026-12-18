@@ -82,6 +82,12 @@ export const CHECKS = [
     g => { const a = shaftAnalysis(g);
            return { f: 'N<sub>pic</sub> = S<sub>y</sub> / σ′<sub>max</sub> ≥ N<sub>pic, min</sub>',
                     s: a.sections.map(x => `${x.id}: ${nf(x.Ny, 2)}`).join(' ,  ') + ` ,  min = ${nf(a.Ny, 2)} ≥ ${P.given.npeak}` }; }],
+  ['deflect', g => shaftAnalysis(g).deform.yMax <= P.shaft.yMax,
+    g => { const d = shaftAnalysis(g).deform;
+           return { f: 'δ<sub>max</sub> ≤ δ<sub>lim</sub>', s: `${nf(d.yMax, 4)} mm ≤ ${P.shaft.yMax} mm` }; }],
+  ['twist', g => shaftAnalysis(g).deform.phiDeg <= P.shaft.phiMax,
+    g => { const d = shaftAnalysis(g).deform;
+           return { f: 'φ<sub>BD</sub> ≤ φ<sub>lim</sub>', s: `${nf(d.phiDeg, 4)}° ≤ ${P.shaft.phiMax}°` }; }],
   ['belts', (g, v) => v.Nb != null && v.Nb <= P.pulley.n,
     (g, v) => ({ f: 'N<sub>b</sub> ≤ grooves', s: v.Nb != null ? `${v.Nb} ≤ ${P.pulley.n}` : t('ptNone') })],
 ];

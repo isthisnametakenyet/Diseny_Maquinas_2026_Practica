@@ -332,6 +332,8 @@ export function syncInputs() {
 }
 
 export function updateReadout(g) {
+  // inputs that only apply to some choices (showIf): hidden for the others
+  inputs.forEach(i => { if (i.p.showIf) i.row.style.display = i.p.showIf(P[i.comp]) ? '' : 'none'; });
   syncTableDiameters();
   syncBeltLengths();
   $('#subtitle').textContent = t('subtitle').replace('{kW}', P.drive.kW).replace('{n}', P.drive.n);
