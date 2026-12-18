@@ -59,6 +59,12 @@ const T = {
   expandAll:  ['Expand all', 'Desplegar todo', 'Desplega-ho tot'],
   collapseAll:['Collapse all', 'Plegar todo', 'Plega-ho tot'],
   resetAll:   ['Reset all', 'Restablecer todo', 'Restableix-ho tot'],
+  exportVars: ['Export', 'Exportar', 'Exporta'],
+  importVars: ['Import', 'Importar', 'Importa'],
+  exportTip:  ['Save every variable to a file: its value, and whether it is fixed or to be found (?)', 'Guardar todas las variables en un archivo: su valor, y si está fijada o por encontrar (?)', 'Desa totes les variables en un fitxer: el seu valor, i si està fixada o per trobar (?)'],
+  importTip:  ['Load the variables from a file made with Export', 'Cargar las variables de un archivo hecho con Exportar', 'Carrega les variables d\'un fitxer fet amb Exporta'],
+  importDone: ['Loaded {n} variables from {file} ({fixed} fixed, {unk} to find)', 'Cargadas {n} variables de {file} ({fixed} fijadas, {unk} por encontrar)', 'Carregades {n} variables de {file} ({fixed} fixades, {unk} per trobar)'],
+  importBad:  ['{file} is not a file made with Export', '{file} no es un archivo hecho con Exportar', '{file} no és un fitxer fet amb Exporta'],
   show:       ['show', 'mostrar', 'mostra'],
   reset:      ['reset', 'restablecer', 'restableix'],
   loadsTitle: ['Loads', 'Cargas', 'Càrregues'],
@@ -3981,6 +3987,10 @@ function buildUI() {
     syncInputs();
     refresh();
   });
+  // Export / Import: every variable with its value and whether it is fixed, to be found (?) or free
+  $('#btnExport').addEventListener('click', exportVariables);
+  $('#btnImport').addEventListener('click', () => { $('#fileImport').value = ''; $('#fileImport').click(); });
+  $('#fileImport').addEventListener('change', e => { const file = e.target.files && e.target.files[0]; if (file) importVariables(file); });
   $('#btnTheme').addEventListener('click', () => { markThemeChosen(); setTheme(theme === 'dark' ? 'light' : 'dark'); });
   // with no choice stored, follow the system when it switches between light and dark
   if (systemDark && systemDark.addEventListener) {
@@ -4024,6 +4034,67 @@ function updateExpandButton() {
   b.innerHTML = expand ? ICON.expand : ICON.collapse;
   b.title = t(expand ? 'expandAll' : 'collapseAll');
   b.setAttribute('aria-label', b.title);
+}
+
+// ---- Export and Import of the variables ----
+const EXPORT_APP = 'shaft-design-variables';
+const stateOf = (c, k) => (locked[c][k] ? 'fixed' : unknown[c][k] ? 'unknown' : 'free');
+function exportVariables() {
+  const variables = {};
+  SCHEMA.forEach(c => {
+    variables[c.id] = {};
+    c.params.forEach(p => { variables[c.id][p.key] = { value: P[c.id][p.key], state: stateOf(c.id, p.key) }; });
+  });
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+  const json = JSON.stringify({ app: EXPORT_APP, version: 1, saved: now.toISOString(), variables }, null, 2);
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `shaft-variables_${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function ioMessage(text, bad) {
+  const m = $('#ioMsg');
+  m.textContent = text;
+  m.classList.toggle('bad', !!bad);
+  m.hidden = false;
+  clearTimeout(ioMessage.timer);
+  ioMessage.timer = setTimeout(() => { m.hidden = true; }, 8000);
+}
+// Variables the file does not hold keep their value and state; values are taken as typed (a list choice
+// must be one of its items), states as saved (a list choice is never to be found).
+function importVariables(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data = null;
+    try { data = JSON.parse(reader.result); } catch (e) { /* not JSON */ }
+    if (!data || data.app !== EXPORT_APP || typeof data.variables !== 'object' || !data.variables) {
+      ioMessage(t('importBad').replace('{file}', file.name), true);
+      return;
+    }
+    let n = 0, nFixed = 0, nUnk = 0;
+    SCHEMA.forEach(c => c.params.forEach(p => {
+      const e = data.variables[c.id] && data.variables[c.id][p.key];
+      if (!e || typeof e !== 'object') return;
+      const v = Number(e.value);
+      if (isFinite(v)) P[c.id][p.key] = p.options ? Math.min(p.max, Math.max(p.min, Math.round(v))) : v;
+      locked[c.id][p.key] = e.state === 'fixed';
+      unknown[c.id][p.key] = e.state === 'unknown' && !p.options;
+      n++;
+      if (locked[c.id][p.key]) nFixed++;
+      if (unknown[c.id][p.key]) nUnk++;
+    }));
+    syncInputs();
+    inputs.forEach(applyLock);
+    refresh();
+    ioMessage(t('importDone').replace('{n}', n).replace('{file}', file.name).replace('{fixed}', nFixed).replace('{unk}', nUnk));
+  };
+  reader.onerror = () => ioMessage(t('importBad').replace('{file}', file.name), true);
+  reader.readAsText(file);
 }
 
 // the animation toggle shows what a click will do: pause while running, play while paused
