@@ -597,7 +597,7 @@ function calcSteps(g) {
         s: both((x, k) => `${k} (${kind(x)}): ${factors(x)}`),
         r: both((x, k) => `P<sub>${k}</sub> = ${f(x.eq.P, 1)} N`),
         // one figure per bearing, each with what that bearing reads
-        fig: noFigs ? '' : [[A, 'A'], [C, 'C']].map(([x, k]) => `<p class="fig-for">${t('c.bearing' + k)}</p>`
+        fig: noFigs ? '' : [[A, 'A'], [C, 'C']].map(([x, k]) => `<p class="fig-for">${t('c.bearing' + k)}${x.Fa > 0 ? '' : `<span class="fig-note">F<sub>a</sub> = 0 → F<sub>a</sub> / (V F<sub>r</sub>) = 0 ≤ e → X = ${f(x.eq.X, 2)} ,  Y = ${f(x.eq.Y, 2)}  (${t(x.rows === 2 ? 'brgNoAxial2' : 'brgNoAxial1')})</span>`}</p>`
           + fig('bearingXY', bearingPicks(x), k + ': e = ' + f(x.eq.e, 2) + ' ,  X = ' + f(x.eq.X, 2) + ' ,  Y = ' + f(x.eq.Y, 2))).join(''),
       });
       steps.push({
@@ -713,6 +713,8 @@ function renderCalc(g) {
       ${why ? `<div class="why">${why}</div>` : ''}
     </div>`;
   }).join('') + checksHtml(g);
+  // the figures as pictures with their marks drawn in (so a saved image keeps them)
+  if (typeof TableFigure !== 'undefined' && TableFigure.bake) TableFigure.bake($('#calcList'));
 }
 
 // Under every worked step, list the variables its numbers depend on: the fixed ones with their value,

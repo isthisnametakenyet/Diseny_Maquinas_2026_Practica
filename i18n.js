@@ -321,6 +321,8 @@ export const T = {
   'tableWord':   ['Table', 'Tabla', 'Taula'],
   'elseWord':    ['otherwise', 'si no', 'si no'],
   'rollerWord':  ['roller bearings', 'rodamientos de rodillos', 'rodaments de corrons'],
+  'brgNoAxial1': ['one row: not in the table, X = 1 and Y = 0 by its note 1', 'una hilera: no está en la tabla, X = 1 y Y = 0 por su nota 1', 'una filera: no és a la taula, X = 1 i Y = 0 per la seva nota 1'],
+  'brgNoAxial2': ['two rows: the F<sub>a</sub> / V F<sub>r</sub> ≤ e columns', 'dos hileras: las columnas F<sub>a</sub> / V F<sub>r</sub> ≤ e', 'dues fileres: les columnes F<sub>a</sub> / V F<sub>r</sub> ≤ e'],
   'brgOneRowLe': ['with one row: X = 1 , Y = 0', 'con una hilera: X = 1 , Y = 0', 'amb una filera: X = 1 , Y = 0'],
   'ballWord':    ['ball bearings', 'rodamientos de bolas', 'rodaments de boles'],
   'p.bearingA.C':  ['Dynamic load rating C (kN)', 'Capacidad de carga dinámica C (kN)', 'Capacitat de càrrega dinàmica C (kN)'],

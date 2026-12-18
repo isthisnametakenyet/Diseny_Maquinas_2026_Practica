@@ -615,6 +615,100 @@
     </figure>`;
   }
 
+  // ---- baked figures: each figure turned into one picture, the table with its marks drawn in, so that saving
+  // the image (right click) keeps the marks. The SVG is shown first; the picture replaces it when it is ready.
+  // Pictures are kept by the figure they come from, so a figure drawn again the same is swapped at once. ----
+  const BAKED = new Map(), PENDING = new Map(), BASE = {};
+  const MAX_BAKED = 120;
+  let tfCss = null;
+  // the rules that style the marks (.tf-…), put inside the picture's SVG (it cannot see the page's CSS)
+  const marksCss = () => {
+    if (tfCss != null) return tfCss;
+    const out = [];
+    [...document.styleSheets].forEach(sh => {
+      let rules = [];
+      try { rules = [...sh.cssRules]; } catch (e) { /* another origin */ }
+      rules.forEach(r => { if (r.selectorText && /(^|[\s,])\.tf-/.test(r.selectorText)) out.push(r.cssText); });
+    });
+    return (tfCss = out.join('\n'));
+  };
+  const loadImage = src => BASE[src] || (BASE[src] = new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = no;
+    img.src = src;
+  }));
+  const svgImage = text => new Promise((ok, no) => {
+    const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+    img.onerror = e => { URL.revokeObjectURL(url); no(e); };
+    img.src = url;
+  });
+  function bakeOne(svg) {
+    const [, , w, h] = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+    const base = svg.querySelector('image'), src = base && base.getAttribute('href');
+    if (!src) return Promise.resolve(null);
+    // the marks alone: no table image and no white backing, with their styles inside
+    const marks = svg.cloneNode(true);
+    marks.querySelector('image').remove();
+    const back = marks.querySelector(':scope > rect'); if (back) back.remove();
+    marks.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    marks.setAttribute('width', w); marks.setAttribute('height', h);
+    marks.removeAttribute('style');
+    const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    st.textContent = marksCss();
+    marks.insertBefore(st, marks.firstChild);
+    const text = new XMLSerializer().serializeToString(marks);
+    return Promise.all([loadImage(src), svgImage(text)]).then(([img, over]) => {
+      // at the image's own resolution
+      const k = Math.max(1, img.naturalWidth / w), cv = document.createElement('canvas');
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      const cx = cv.getContext('2d');
+      cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      cx.drawImage(over, 0, 0, cv.width, cv.height);
+      return new Promise(ok => cv.toBlob(b => ok(b ? URL.createObjectURL(b) : null), 'image/png'));
+    }).catch(() => null);   // a page opened from file:// cannot read its images back: the SVG stays
+  }
+  const swap = (svg, url) => {
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = svg.getAttribute('aria-label') || '';
+    img.className = 'baked';
+    img.style.maxWidth = svg.style.maxWidth;
+    svg.replaceWith(img);
+  };
+  const keep = (key, url) => {
+    BAKED.set(key, url);
+    while (BAKED.size > MAX_BAKED) {
+      const [old, u] = BAKED.entries().next().value;
+      BAKED.delete(old);
+      if (u) URL.revokeObjectURL(u);
+    }
+  };
+  // the figure a picture is kept for: its SVG without the arrow marker's id, which is new at every drawing
+  const keyOf = svg => svg.outerHTML.replace(/tf-arrow-\d+/g, 'tf-arrow');
+  let bakeTimer = null;
+  // Turn the figures inside el into pictures: the ones baked before at once, the others after a short pause
+  // (while a slider is dragged the figures change at every step).
+  function bake(el) {
+    if (typeof document === 'undefined' || !el) return;
+    const todo = [];
+    el.querySelectorAll('figure.lookup > svg').forEach(svg => {
+      const key = keyOf(svg), url = BAKED.get(key);
+      if (url) swap(svg, url);
+      else if (url !== null) todo.push(svg);
+    });
+    clearTimeout(bakeTimer);
+    if (!todo.length) return;
+    bakeTimer = setTimeout(() => todo.forEach(svg => {
+      if (!svg.isConnected) return;
+      const key = keyOf(svg);
+      if (!PENDING.has(key)) PENDING.set(key, bakeOne(svg).then(url => { PENDING.delete(key); keep(key, url); return url; }));
+      PENDING.get(key).then(url => { if (url && svg.isConnected) swap(svg, url); });
+    }), 350);
+  }
+
   root.TABLES = TABLES;
-  root.TableFigure = { render, fitHead };   // fitHead: also for checking the highlights
+  root.TableFigure = { render, fitHead, bake };   // fitHead: also for checking the highlights
 })(typeof globalThis !== 'undefined' ? globalThis : this);

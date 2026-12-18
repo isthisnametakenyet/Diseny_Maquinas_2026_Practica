@@ -343,7 +343,7 @@ main {
 
 /* table / chart image with the looked-up value marked on it */
 .lookup { margin: 8px 0 2px; }
-.lookup svg {
+.lookup svg, .lookup img.baked {
   display: block;
   width: 100%;
   height: auto;
@@ -353,6 +353,7 @@ main {
 .lookup figcaption { margin-top: 3px; font-size: 11px; color: var(--muted); }
 /* which bearing a figure of Fig. 7-24 is read for (one per bearing) */
 .fig-for { margin: 12px 0 4px; font-size: 13px; font-weight: 700; color: var(--text, inherit); }
+.fig-note { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .tf-band  { fill: rgba(255, 205, 0, 0.26); }
 .tf-head  { fill: rgba(255, 205, 0, 0.18); stroke: #b98a00; stroke-width: calc(var(--tf-lw) * 0.6); stroke-dasharray: 6 4; }
 .tf-head-alt { fill: rgba(255, 255, 255, 0.22); stroke: #1f4fd1; stroke-width: calc(var(--tf-lw) * 0.9); }
@@ -436,7 +437,7 @@ main {
 .tabs .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
 
 /* the table images are white paper in both themes; in the dark theme soften them a little */
-:root[data-theme="dark"] .lookup svg { filter: brightness(0.9); }
+:root[data-theme="dark"] .lookup svg, :root[data-theme="dark"] .lookup img.baked { filter: brightness(0.9); }
 
 /* the checks worked out in the Calculations tab */
 .calc-heading { margin: 22px 0 2px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
