@@ -65,6 +65,12 @@ const T = {
   exportVars: ['Export', 'Exportar', 'Exporta'],
   importVars: ['Import', 'Importar', 'Importa'],
   exportTip:  ['Save every variable to a file: its value, and whether it is fixed or to be found (?)', 'Guardar todas las variables en un archivo: su valor, y si está fijada o por encontrar (?)', 'Desa totes les variables en un fitxer: el seu valor, i si està fixada o per trobar (?)'],
+  presets:    ['Presets', 'Preajustes', 'Predefinits'],
+  presetTip:  ['Load a complete design: it replaces every variable', 'Cargar un diseño completo: sustituye todas las variables', 'Carrega un disseny complet: substitueix totes les variables'],
+  'preset.project':    ['Original project', 'Proyecto original', 'Projecte original'],
+  'preset.twoGrooves': ['2 grooves, thick gears', '2 canales, engranajes gruesos', '2 canals, engranatges gruixuts'],
+  'preset.compact':    ['Compact', 'Compacto', 'Compacte'],
+  'preset.heavy':      ['Heavy duty, 9 kW', 'Servicio pesado, 9 kW', 'Servei pesat, 9 kW'],
   importTip:  ['Load the variables from a file made with Export', 'Cargar las variables de un archivo hecho con Exportar', 'Carrega les variables d\'un fitxer fet amb Exporta'],
   importDone: ['Loaded {n} variables from {file} ({fixed} fixed, {unk} to find)', 'Cargadas {n} variables de {file} ({fixed} fijadas, {unk} por encontrar)', 'Carregades {n} variables de {file} ({fixed} fixades, {unk} per trobar)'],
   importBad:  ['{file} is not a file made with Export', '{file} no es un archivo hecho con Exportar', '{file} no és un fitxer fet amb Exporta'],
@@ -75,6 +81,7 @@ const T = {
   tabVisual:  ['Visual', 'Visual', 'Visual'],
   tabShare:   ['Share', 'Compartir', 'Comparteix'],
   shareHint:  ['Scan the code or open the link', 'Escanea el código o abre el enlace', "Escaneja el codi o obre l'enllaç"],
+  credits:    ['Project created by: Carlos Sierra and Pol Colomer', 'Proyecto creado por: Carlos Sierra y Pol Colomer', 'Projecte creat per: Carlos Sierra i Pol Colomer'],
   shareQr:    ['QR code of this page', 'Código QR de esta página', "Codi QR d'aquesta pàgina"],
   tabCalc:    ['Calculations', 'Cálculos', 'Càlculs'],
   view3d:     ['3D view', 'Vista 3D', 'Vista 3D'],
@@ -711,6 +718,65 @@ const SCHEMA = [
     { key: 'ratio', min: 1.5, max: 10, step: 0.1, def: 5 },
   ]},
 ];
+
+// ------------------------------------------------------------------
+// Presets: complete designs offered in the list next to Import. The first is the project's own design; the
+// others are written as what they change in it. Every variable is fixed but the ones in PRESET_FREE.
+// ------------------------------------------------------------------
+const PRESET_BASE = {
+  drive:    { kW: 4, n: 800, peak: 2.5 },
+  shaft:    { d: 50, dB: 40, ds: 45, dD: 35, overL: 12, overR: 18, Sut: 615, Sy: 380, r: 1.5, fixed: 0, E: 207, G: 79.3, yMax: 0.051, phiMax: 0.5 },
+  bearingA: { D: 65, w: 7, C: 5.4, C0: 4.15, rows: 0, type: 0, alpha: 12, lube: 0 },
+  pinion:   { z: 24, w: 40, mat: 0 },
+  gear:     { d: 220, w: 40, z: 87, beta: 10, phi: 20, mn: 0, jTab: 0, pd: 12, mat: 0 },
+  bearingC: { D: 80, w: 16, C: 22.9, C0: 16, rows: 0, type: 0, alpha: 12, lube: 0 },
+  given:    { motor: 2900, nf: 2, relShaft: 99, npeak: 1.5, bearLife: 20000, relBear: 90, s0Duty: 1, s0Req: 1, temp: 20 },
+  pulley:   { D: 178, w: 70, n: 4, depth: 14 },
+  layout:   { ab: 100, bc: 100, cd: 60 },
+  design:   { Qv: 6, Km: 0, kaDriver: 0, kaDriven: 1, life: 20000 },
+  vbelt:    { section: 2, dTab: 8, len: 0, D2: 178, C: 500, source: 1, Ks: 1.4, Nd: 1.1, ratio: 5 },
+};
+const PRESET_FREE = {
+  drive:    ['peak'],
+  shaft:    ['overL', 'overR', 'Sut', 'Sy', 'r', 'fixed', 'E', 'G', 'yMax', 'phiMax'],
+  bearingA: ['alpha'],
+  pinion:   ['mat'],
+  gear:     ['mn', 'jTab', 'mat'],
+  bearingC: ['alpha'],
+  design:   ['Qv', 'Km', 'kaDriver', 'kaDriven', 'life'],
+  vbelt:    ['len'],
+};
+const PRESETS = [
+  { id: 'project', changes: {} },
+  // two grooves (C section belts carry more each), an 18-tooth pinion and extra thick gears
+  { id: 'twoGrooves', changes: {
+    pinion: { z: 18, w: 66 }, gear: { d: 264, z: 65, w: 64, pd: 0 },
+    pulley: { n: 2, D: 250, w: 46 }, vbelt: { section: 3, D2: 250, dTab: 0, C: 600 },
+  } },
+  // short and light: narrow gears of small teeth, parts close together
+  { id: 'compact', changes: {
+    pinion: { z: 24, w: 32 }, gear: { d: 177, z: 87, w: 30, pd: 0 },
+    layout: { ab: 45, bc: 45, cd: 50 },
+  } },
+  // more than twice the power: large teeth, C section belts, a thicker shaft and larger bearings
+  { id: 'heavy', changes: {
+    drive: { kW: 9 },
+    shaft: { d: 60, dB: 65, ds: 72, dD: 50 },
+    bearingA: { D: 110, w: 22, C: 55.3, C0: 36 }, bearingC: { D: 130, w: 31, C: 85.2, C0: 52 },
+    pinion: { z: 20, w: 74 }, gear: { d: 292, z: 72, w: 64, pd: 0 },
+    pulley: { D: 250, n: 4, w: 92 }, vbelt: { section: 3, D2: 250, dTab: 0, C: 600 }, layout: { cd: 75 },
+  } },
+];
+// a preset in the form of the variables of an exported file: { component: { key: { value, state } } }
+const presetVariables = preset => {
+  const out = {};
+  Object.keys(PRESET_BASE).forEach(c => {
+    const values = { ...PRESET_BASE[c], ...preset.changes[c] };
+    out[c] = {};
+    Object.keys(values).forEach(k => { out[c][k] = { value: values[k], state: (PRESET_FREE[c] || []).includes(k) ? 'free' : 'fixed' }; });
+  });
+  return out;
+};
 
 // Some values are stored in one group but belong, for the user, with the part they affect.
 // HOME says in which card the input of such a value is shown.
@@ -4020,6 +4086,16 @@ function buildUI() {
   $('#btnExport').addEventListener('click', exportVariables);
   $('#btnImport').addEventListener('click', () => { $('#fileImport').value = ''; $('#fileImport').click(); });
   $('#fileImport').addEventListener('change', e => { const file = e.target.files && e.target.files[0]; if (file) importVariables(file); });
+  PRESETS.forEach(pr => {
+    const o = document.createElement('option');
+    o.value = pr.id;
+    o.dataset.i18n = 'preset.' + pr.id;
+    $('#selPreset').appendChild(o);
+  });
+  $('#selPreset').addEventListener('change', e => {
+    const preset = PRESETS.find(pr => pr.id === e.target.value);
+    if (preset) applyVariables(presetVariables(preset));
+  });
   $('#btnTheme').addEventListener('click', () => { markThemeChosen(); setTheme(theme === 'dark' ? 'light' : 'dark'); });
   // with no choice stored, follow the system when it switches between light and dark
   if (systemDark && systemDark.addEventListener) {
@@ -4094,8 +4170,34 @@ function ioMessage(text, bad) {
   clearTimeout(ioMessage.timer);
   ioMessage.timer = setTimeout(() => { m.hidden = true; }, 8000);
 }
-// Variables the file does not hold keep their value and state; values are taken as typed (a list choice
+// Variables that are not given keep their value and state; values are taken as typed (a list choice
 // must be one of its items), states as saved (a list choice is never to be found).
+function applyVariables(variables) {
+  let n = 0, nFixed = 0, nUnk = 0;
+  SCHEMA.forEach(c => c.params.forEach(p => {
+    const e = variables[c.id] && variables[c.id][p.key];
+    if (!e || typeof e !== 'object') return;
+    const v = Number(e.value);
+    if (isFinite(v)) P[c.id][p.key] = p.options ? Math.min(p.max, Math.max(p.min, Math.round(v))) : v;
+    locked[c.id][p.key] = e.state === 'fixed';
+    unknown[c.id][p.key] = e.state === 'unknown' && !p.options;
+    n++;
+    if (locked[c.id][p.key]) nFixed++;
+    if (unknown[c.id][p.key]) nUnk++;
+  }));
+  syncInputs();
+  inputs.forEach(applyLock);
+  refresh();
+  return { n, nFixed, nUnk };
+}
+// the list names a preset only while every variable is still as that preset has it
+function syncPreset() {
+  const same = PRESETS.find(pr => {
+    const vars = presetVariables(pr);
+    return Object.keys(vars).every(c => Object.keys(vars[c]).every(k => vars[c][k].value === P[c][k] && vars[c][k].state === stateOf(c, k)));
+  });
+  $('#selPreset').value = same ? same.id : '';
+}
 function importVariables(file) {
   const reader = new FileReader();
   reader.onload = () => {
@@ -4105,21 +4207,7 @@ function importVariables(file) {
       ioMessage(t('importBad').replace('{file}', file.name), true);
       return;
     }
-    let n = 0, nFixed = 0, nUnk = 0;
-    SCHEMA.forEach(c => c.params.forEach(p => {
-      const e = data.variables[c.id] && data.variables[c.id][p.key];
-      if (!e || typeof e !== 'object') return;
-      const v = Number(e.value);
-      if (isFinite(v)) P[c.id][p.key] = p.options ? Math.min(p.max, Math.max(p.min, Math.round(v))) : v;
-      locked[c.id][p.key] = e.state === 'fixed';
-      unknown[c.id][p.key] = e.state === 'unknown' && !p.options;
-      n++;
-      if (locked[c.id][p.key]) nFixed++;
-      if (unknown[c.id][p.key]) nUnk++;
-    }));
-    syncInputs();
-    inputs.forEach(applyLock);
-    refresh();
+    const { n, nFixed, nUnk } = applyVariables(data.variables);
     ioMessage(t('importDone').replace('{n}', n).replace('{file}', file.name).replace('{fixed}', nFixed).replace('{unk}', nUnk));
   };
   reader.onerror = () => ioMessage(t('importBad').replace('{file}', file.name), true);
@@ -4308,7 +4396,7 @@ const TABS = {
   visual: ['#tabBtnVisual', '#tabVisual'], calc: ['#tabBtnCalc', '#tabCalc'],
   share: ['#tabBtnShare', '#tabShare'],
 };
-let tab = 'vars', mainTab = 'visual';   // open tab on narrow screens; on wide ones
+let tab = 'visual', mainTab = 'visual';   // open tab on narrow screens; on wide ones
 let cardToShow = null;                  // card of a part selected while the variables were hidden
 const tabScroll = {};                   // how far down each tab was left
 function applyTab() {
@@ -4394,6 +4482,7 @@ function redrawAll() {
     saveState();
     const g = derive();
     updateReadout(g);
+    syncPreset();
     updateCalc(g);
     draw2D(g);
     if (view3d) view3d.rebuild(g);

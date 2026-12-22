@@ -34,6 +34,8 @@
       <button id="btnExport" type="button" class="theme-btn io-btn" data-i18n="exportVars" data-i18n-title="exportTip">Export</button>
       <button id="btnImport" type="button" class="theme-btn io-btn" data-i18n="importVars" data-i18n-title="importTip">Import</button>
       <input id="fileImport" type="file" accept=".json,application/json" hidden>
+      <!-- complete designs; main.js fills the list -->
+      <select id="selPreset" data-i18n-title="presetTip" data-i18n-label="presets"><option value="" hidden data-i18n="presets">Presets</option></select>
       <button id="btnExpand" type="button" class="icon-btn"></button>
       <button id="btnReset" type="button" class="icon-btn" data-i18n-title="resetAll" data-i18n-label="resetAll"></button>
     </div>
@@ -132,6 +134,7 @@
         <p data-i18n="shareHint">Scan the code or open the link</p>
         <div id="shareQr" role="img" data-i18n-label="shareQr"></div>
         <a id="shareLink" target="_blank" rel="noopener"></a>
+        <p class="credits" data-i18n="credits">Project created by: Carlos Sierra and Pol Colomer</p>
       </div>
     </div>
   </main>

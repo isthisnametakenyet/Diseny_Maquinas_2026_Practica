@@ -78,6 +78,8 @@ body {
 .toolbar .icon-btn { padding: 5px 8px; }
 .toolbar .icon-btn .icon { width: 16px; height: 16px; }
 .toolbar .io-btn { padding: 5px 10px; font-size: 13px; }
+.toolbar #selPreset { flex: 1 1 0; min-width: 0; padding: 5px 4px; font: inherit; font-size: 13px; text-overflow: ellipsis; border: 1px solid var(--line); border-radius: 5px; background: var(--card); color: var(--text); cursor: pointer; }
+.toolbar #selPreset:hover { border-color: var(--accent); }
 .io-msg { margin: -6px 0 10px; font-size: 12px; color: var(--muted); }
 .io-msg.bad { color: var(--bad); }
 #btnPlay[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
@@ -333,7 +335,9 @@ main {
   text-align: center;
 }
 #tabShare p { margin: 0 0 16px; color: var(--muted); }
-#shareQr { width: min(100%, 300px); margin: 0 auto 16px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+#tabShare { display: flex; flex-direction: column; align-items: center; }
+#tabShare .credits { margin: auto 0 0; padding-top: 24px; font-size: 13px; }
+#shareQr { flex: none; width: min(100%, 300px); margin: 0 0 16px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
 #shareQr svg { display: block; width: 100%; height: auto; }
 #shareLink { display: inline-block; padding: 8px; font-size: 15px; color: var(--accent); overflow-wrap: anywhere; }
 
@@ -668,11 +672,13 @@ main {
 
   /* the open tab fills the rest and scrolls on its own */
   #sidebar, #loads, #tabVisual, #tabCalc, #tabShare { display: none; flex: 1; align-self: stretch; min-height: 0; height: auto; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 12px; border: 0; border-radius: 0; }
-  body[data-tab="vars"] #sidebar, body[data-tab="loads"] #loads, body[data-tab="calc"] #tabCalc, body[data-tab="share"] #tabShare { display: block; }
+  body[data-tab="vars"] #sidebar, body[data-tab="loads"] #loads, body[data-tab="calc"] #tabCalc { display: block; }
+  body[data-tab="share"] #tabShare { display: flex; }
   body[data-tab="visual"] #tabVisual { display: flex; padding: 8px; }
 
   /* sizes for a finger; 16px text in the boxes keeps iOS from zooming in on them */
   .toolbar .io-btn, .toolbar .icon-btn { min-height: 40px; min-width: 40px; }
+  .toolbar #selPreset { min-height: 40px; }
   .card h2 { padding: 8px 0; font-size: 15px; }
   .card.collapsed { padding-bottom: 8px; }
   .card-head label.eye { padding: 10px; }
@@ -703,9 +709,14 @@ main {
   .tabs { padding: 6px 4px 0; }
   .tablist button { padding: 6px 1px; font-size: 12px; }
 }
-/* a phone on its side: the two views next to each other */
+/* phones: the labels of the 2D drawing have a fixed size, so squeezed into half a screen they run together.
+   With both views shown the 2D one gets the height its drawing needs and the tab scrolls; the 3D one never
+   fills the screen, since a finger on it turns the model instead of scrolling. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #pane3d:has(+ #pane2d:not([hidden])) { flex: 0 0 max(220px, 40vh); }
+  #pane3d:not([hidden]) + #pane2d { flex: 0 0 150vw; }
+}
 @media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
-  body[data-tab="visual"] #tabVisual { flex-flow: row wrap; }
-  .view-opts { flex: 0 0 100%; }
-  #pane3d, #pane2d { height: calc(100% - 46px); }
+  #pane3d:has(+ #pane2d:not([hidden])) { flex: 0 0 200px; }
+  #pane2d { flex: 0 0 420px; }
 }
