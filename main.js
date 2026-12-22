@@ -80,7 +80,6 @@ const T = {
   loadsSub:   ['from current sizes', 'con las dimensiones actuales', 'amb les dimensions actuals'],
   tabVisual:  ['Visual', 'Visual', 'Visual'],
   tabShare:   ['Share', 'Compartir', 'Comparteix'],
-  shareHint:  ['Scan the code or open the link', 'Escanea el código o abre el enlace', "Escaneja el codi o obre l'enllaç"],
   credits:    ['Project created by: Carlos Sierra and Pol Colomer', 'Proyecto creado por: Carlos Sierra y Pol Colomer', 'Projecte creat per: Carlos Sierra i Pol Colomer'],
   shareQr:    ['QR code of this page', 'Código QR de esta página', "Codi QR d'aquesta pàgina"],
   tabCalc:    ['Calculations', 'Cálculos', 'Càlculs'],
@@ -4411,7 +4410,7 @@ function applyTab() {
 function drawShare() {
   const url = window.location.href;
   $('#shareLink').href = url;
-  $('#shareLink').textContent = url;
+  $('#shareLink span').textContent = url;
   $('#shareQr').hidden = typeof qrcode === 'undefined';       // the library did not load: the link is still there
   if ($('#shareQr').hidden) return;
   const qr = qrcode(0, 'M');                                  // 0: the smallest size that holds the address
