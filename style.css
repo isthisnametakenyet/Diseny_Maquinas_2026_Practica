@@ -290,19 +290,26 @@ main {
   color: var(--accent);
 }
 
-/* language switch: flags at the far right of the tab row */
-.langs { margin-left: 4px; display: flex; align-items: center; gap: 6px; padding-bottom: 4px; }
-.tabs .langs button {
-  padding: 2px;
-  margin: 0;
-  border: 2px solid transparent;
-  border-radius: 5px;
-  background: none;
-  line-height: 0;
-  opacity: 0.55;
+/* the tabs; Variables and Loads are tabs on narrow screens only, where the title is here too */
+.tablist { display: flex; gap: 4px; }
+.narrow-tab, .app-title { display: none; }
+
+/* language switch: the flag in use at the far right of the tab row, with the other two in a list below it */
+.langs { position: relative; margin-left: 4px; padding-bottom: 4px; }
+.tabs .langs button { margin: 0; border: 1px solid transparent; border-radius: 5px; }
+.tabs #btnLang { padding: 3px; line-height: 0; }
+.tabs #btnLang:hover, .tabs #btnLang[aria-expanded="true"] { border-color: var(--accent); }
+#langMenu {
+  position: absolute; top: 100%; right: 0; z-index: 20;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
-.tabs .langs button:hover { opacity: 1; }
-.tabs .langs button[aria-pressed="true"] { border-color: var(--accent); opacity: 1; }
+#langMenu[hidden], .tabs #langMenu button[hidden] { display: none; }
+.tabs #langMenu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 12px 6px 8px; color: var(--text); font-weight: 500; }
+.tabs #langMenu button:hover { background: var(--accent-soft); }
 .langs svg { width: 30px; height: 20px; display: block; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
 
 .tab-panel { flex: 1; min-height: 0; }
@@ -315,6 +322,20 @@ main {
   background: var(--panel);
   padding: 6px 18px 14px;
 }
+
+/* share: the QR code stays black on white in both themes, so any camera reads it */
+#tabShare {
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 24px 18px;
+  text-align: center;
+}
+#tabShare p { margin: 0 0 16px; color: var(--muted); }
+#shareQr { width: min(100%, 300px); margin: 0 auto 16px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+#shareQr svg { display: block; width: 100%; height: auto; }
+#shareLink { display: inline-block; padding: 8px; font-size: 15px; color: var(--accent); overflow-wrap: anywhere; }
 
 /* ---------- calculations ---------- */
 .calc-step {
@@ -410,17 +431,8 @@ main {
 }
 #msg3d[hidden] { display: none; }
 
-/* ---------- narrow screens ---------- */
-@media (max-width: 800px) {
-  body { grid-template-columns: 1fr; overflow: auto; }
-  #sidebar { height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  main { height: auto; }
-  .pane { flex: none !important; height: 70vw; min-height: 300px; }
-  .pane-title small { display: none; }
-}
-
 /* medium widths: loads become a strip above the tabs instead of a column */
-@media (max-width: 1150px) {
+@media (min-width: 950.02px) and (max-width: 1150px) {
   main { flex-direction: column; }
   #loads { flex: none; align-self: stretch; max-height: none; padding: 8px 12px; }
   #loadsList { columns: 3 150px; column-gap: 22px; }
@@ -466,9 +478,11 @@ main {
 .tabs .panel-btn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 
 /* a hidden column gives its space to the views */
-body.no-vars { grid-template-columns: 1fr; }
-body.no-vars #sidebar { display: none; }
-body.no-loads #loads { display: none; }
+@media (min-width: 950.02px) {
+  body.no-vars { grid-template-columns: 1fr; }
+  body.no-vars #sidebar { display: none; }
+  body.no-loads #loads { display: none; }
+}
 
 /* cards that are settings, not components, carry no colour bar */
 .card.plain { border-left: 1px solid var(--line); padding-left: 14px; }
@@ -542,7 +556,7 @@ body.no-loads #loads { display: none; }
 .var-why li.ok > b { color: var(--ok); }
 .var-why li.bad > b { color: var(--bad); }
 .var-why small { display: block; color: var(--muted); font-size: 11px; }
-.why-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
+.why-link { text-align: left; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
 .why-link:hover { color: var(--accent); border: 0; }
 
 /* the equation of a step or a check: larger than its numbers; input variables in it are links */
@@ -634,3 +648,64 @@ body.no-loads #loads { display: none; }
 .sd-sec.sd-max { stroke: var(--accent); }
 .sd-secname { font-size: 11px; font-weight: 600; fill: var(--bad); }
 .sd-max + .sd-secname, .sd-secname.sd-max { fill: var(--accent); }
+
+/* ---------- narrow screens: an app with a fixed top bar and one tab open at a time ----------
+   The same width is in main.js (narrow). Last in the file, so it wins over the rules above. */
+@media (max-width: 950px) {
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  main, #content { display: contents; }
+
+  /* top bar: title, theme and language, then the tabs across the whole width */
+  .tabs { order: -1; flex: none; flex-wrap: wrap; align-items: center; gap: 0 6px; padding: 6px 10px 0; background: var(--panel); }
+  .app-title { display: block; flex: 1; min-width: 0; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sidebar header h1, .tabs .panel-btn { display: none; }
+  .tabs .tools { margin: 0; }
+  .tabs #btnTheme, .tabs #btnLang { min-width: 40px; height: 40px; margin: 0; justify-content: center; }
+  .langs { margin: 0; padding: 0; }
+  .tablist { order: 1; flex: 0 0 100%; gap: 0; }
+  .tablist button { display: block; flex: 1 1 auto; min-height: 44px; margin: 0; padding: 6px 4px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+  .tabs .tablist button[aria-selected="true"] { background: none; border-color: var(--accent); }
+
+  /* the open tab fills the rest and scrolls on its own */
+  #sidebar, #loads, #tabVisual, #tabCalc, #tabShare { display: none; flex: 1; align-self: stretch; min-height: 0; height: auto; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 12px; border: 0; border-radius: 0; }
+  body[data-tab="vars"] #sidebar, body[data-tab="loads"] #loads, body[data-tab="calc"] #tabCalc, body[data-tab="share"] #tabShare { display: block; }
+  body[data-tab="visual"] #tabVisual { display: flex; padding: 8px; }
+
+  /* sizes for a finger; 16px text in the boxes keeps iOS from zooming in on them */
+  .toolbar .io-btn, .toolbar .icon-btn { min-height: 40px; min-width: 40px; }
+  .card h2 { padding: 8px 0; font-size: 15px; }
+  .card.collapsed { padding-bottom: 8px; }
+  .card-head label.eye { padding: 10px; }
+  .card-head .icon-btn { min-width: 38px; min-height: 38px; }
+  .param { grid-template-columns: minmax(0, 1fr) 84px auto auto; gap: 4px 8px; margin-bottom: 12px; }
+  .param span { font-size: 13px; }
+  .param input[type="number"], .param select.choice { min-height: 38px; font-size: 16px; }
+  .param .fix, .param .unk { min-width: 38px; min-height: 38px; }
+  .param input[type="range"] { touch-action: pan-y; }
+  .param input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
+  .param input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
+  #loadsList .row { padding: 8px 0; font-size: 14px; }
+  .check { padding: 9px 0; font-size: 14px; }
+
+  .view-opts { flex: none; flex-wrap: wrap; gap: 4px 14px; }
+  .view-opts label { min-height: 34px; }
+  .view-opts #btnPlay, .view-opts select { min-height: 34px; }
+  #pane3d, #pane2d { flex: 1 1 0; min-height: 0; }
+  .pane-title small { display: none; }
+  #view3d canvas.viewcube { width: 72px !important; height: 72px !important; top: 30px; left: 4px; }
+
+  /* a wide equation scrolls sideways inside its step */
+  .calc-step { grid-template-columns: 26px minmax(0, 1fr); }
+  .calc-step .work > * { max-width: 100%; overflow-x: auto; }
+}
+/* the smallest phones: five tabs still fit in one row */
+@media (max-width: 360px) {
+  .tabs { padding: 6px 4px 0; }
+  .tablist button { padding: 6px 1px; font-size: 12px; }
+}
+/* a phone on its side: the two views next to each other */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  body[data-tab="visual"] #tabVisual { flex-flow: row wrap; }
+  .view-opts { flex: 0 0 100%; }
+  #pane3d, #pane2d { height: calc(100% - 46px); }
+}

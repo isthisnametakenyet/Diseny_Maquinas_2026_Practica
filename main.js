@@ -27,10 +27,11 @@ const T = {
   docTitle:   ['PBL - Comprehensive machine design exercise',
                'ABP - Ejercicio integral de diseño de máquinas',
                'ABP - Exercici integral de disseny de màquines'],
-  title:      ['Shaft assembly', 'Conjunto del árbol', "Conjunt de l'arbre"],
+  title:      ['Machine Design PBL', 'Diseño Maquinas ABP', 'Disseny Màquines ABP'],
   subtitle:   ['{kW} kW, {n} rpm, bearings A ({roleA}) and C ({roleC}), helical gear B, V-belt pulley D',
                '{kW} kW, {n} rpm, rodamientos A ({roleA}) y C ({roleC}), rueda helicoidal B, polea trapezoidal D',
                '{kW} kW, {n} rpm, rodaments A ({roleA}) i C ({roleC}), roda helicoïdal B, politja de canals en V D'],
+  language:   ['Language', 'Idioma', 'Idioma'],
   panelVars:  ['Variables', 'Variables', 'Variables'],
   panelLoads: ['Loads and checks', 'Cargas y comprobaciones', 'Càrregues i comprovacions'],
   dark:       ['Dark', 'Oscuro', 'Fosc'],
@@ -72,6 +73,9 @@ const T = {
   loadsTitle: ['Loads', 'Cargas', 'Càrregues'],
   loadsSub:   ['from current sizes', 'con las dimensiones actuales', 'amb les dimensions actuals'],
   tabVisual:  ['Visual', 'Visual', 'Visual'],
+  tabShare:   ['Share', 'Compartir', 'Comparteix'],
+  shareHint:  ['Scan the code or open the link', 'Escanea el código o abre el enlace', "Escaneja el codi o obre l'enllaç"],
+  shareQr:    ['QR code of this page', 'Código QR de esta página', "Codi QR d'aquesta pàgina"],
   tabCalc:    ['Calculations', 'Cálculos', 'Càlculs'],
   view3d:     ['3D view', 'Vista 3D', 'Vista 3D'],
   hint3d:     ['click to select, drag to orbit, wheel to zoom, middle or right drag to pan',
@@ -3310,6 +3314,11 @@ async function init3D(onSelect) {
     const dist = Math.max(15, Math.min(8000, offset.length() * factor));
     camera.position.copy(controls.target).add(offset.setLength(dist));
   }, { passive: false });
+  // two fingers on a touch screen: OrbitControls does the pinch zoom, only while a finger is down
+  controls.minDistance = 15;
+  controls.maxDistance = 8000;
+  canvas.addEventListener('pointerdown', e => { controls.enableZoom = e.pointerType === 'touch'; });
+  ['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { controls.enableZoom = false; }));
   canvas.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // no browser auto-scroll
 
   // ---- view cube, top left: turns with the camera; a click on a face looks at the model from that side ----
@@ -3406,12 +3415,13 @@ async function init3D(onSelect) {
   // a left click that did not turn into a drag selects the component under the pointer
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   let down = null;
-  canvas.addEventListener('pointerdown', e => { down = e.button === 0 ? [e.clientX, e.clientY] : null; });
+  // (a second finger is a pinch, not a click)
+  canvas.addEventListener('pointerdown', e => { down = e.button === 0 && e.isPrimary ? [e.clientX, e.clientY] : null; });
   canvas.addEventListener('pointerup', e => {
     if (!down || e.button !== 0) return;
     const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]);
     down = null;
-    if (moved > 4) return;
+    if (moved > (e.pointerType === 'touch' ? 10 : 4)) return;
     const r = canvas.getBoundingClientRect();
     ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ptr, camera);
@@ -3759,6 +3769,7 @@ async function init3D(onSelect) {
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = clock.getDelta();
+    if (!host.clientWidth) return;                   // another tab is open: nothing to draw
     // the real angular speed of the shaft, slowed 50 times so the teeth can be followed, times the speed chosen
     if (opts.spin) {
       let step = dt * (SPEED_RPM * 2 * Math.PI / 60) / 50 * animSpeed;
@@ -4241,7 +4252,8 @@ function updateReadout(g) {
 function goToVariable(id) {
   const inp = inputs.find(i => i.comp + '.' + i.key === id);
   if (!inp) return;
-  if (document.body.classList.contains('no-vars')) $('#btnVars').click();
+  if (narrow.matches) showTab('vars');
+  else if (document.body.classList.contains('no-vars')) $('#btnVars').click();
   const card = inp.row.closest('.card');
   if (card && card.classList.contains('collapsed')) card.querySelector('h2').click();
   inp.row.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -4259,7 +4271,8 @@ function select(id) {
     card.classList.remove('collapsed');
     card.querySelector('h2').setAttribute('aria-expanded', 'true');
     updateExpandButton();
-    card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (card.offsetParent) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    else cardToShow = card;                        // picked in the Visual tab: shown when Variables is opened
   }
   draw2D(derive());
   if (view3d) view3d.highlight();
@@ -4275,11 +4288,59 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
-  document.querySelectorAll('.langs button[data-lang]').forEach(b => {
-    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  // the button carries the flag in use, the list offers the other languages
+  document.querySelectorAll('#langMenu button').forEach(b => {
+    b.hidden = b.dataset.lang === lang;
+    if (b.hidden) $('#btnLang').replaceChildren(b.querySelector('svg').cloneNode(true));
   });
+  $('#btnLang').title = t('language');
+  $('#btnLang').setAttribute('aria-label', t('language') + ': ' + $(`#langMenu [data-lang="${lang}"] span`).textContent);
   updateExpandButton();
   refresh();
+}
+
+// ---- tabs ----
+// Wide screens: Visual, Calculations and Share are tabs, next to the columns of variables and loads.
+// Narrow screens: all five are tabs and one is shown at a time (style.css reads body[data-tab]).
+const narrow = window.matchMedia('(max-width: 950px)');   // the same width as in style.css
+const TABS = {
+  vars: ['#tabBtnVars', '#sidebar'], loads: ['#tabBtnLoads', '#loads'],
+  visual: ['#tabBtnVisual', '#tabVisual'], calc: ['#tabBtnCalc', '#tabCalc'],
+  share: ['#tabBtnShare', '#tabShare'],
+};
+let tab = 'vars', mainTab = 'visual';   // open tab on narrow screens; on wide ones
+let cardToShow = null;                  // card of a part selected while the variables were hidden
+const tabScroll = {};                   // how far down each tab was left
+function applyTab() {
+  const current = narrow.matches ? tab : mainTab;
+  document.body.dataset.tab = tab;
+  Object.keys(TABS).forEach(k => $(TABS[k][0]).setAttribute('aria-selected', String(k === current)));
+  $('#tabVisual').hidden = mainTab !== 'visual';
+  $('#tabCalc').hidden = mainTab !== 'calc';
+  $('#tabShare').hidden = mainTab !== 'share';
+}
+// the address of this page, as a QR code and as a link
+function drawShare() {
+  const url = window.location.href;
+  $('#shareLink').href = url;
+  $('#shareLink').textContent = url;
+  $('#shareQr').hidden = typeof qrcode === 'undefined';       // the library did not load: the link is still there
+  if ($('#shareQr').hidden) return;
+  const qr = qrcode(0, 'M');                                  // 0: the smallest size that holds the address
+  qr.addData(url);
+  qr.make();
+  $('#shareQr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+}
+function showTab(next) {
+  const from = narrow.matches ? tab : mainTab;
+  if (next === from) return;
+  tabScroll[from] = $(TABS[from][1]).scrollTop;
+  tab = next;
+  if (next !== 'vars' && next !== 'loads') mainTab = next;
+  if (next === 'share') drawShare();
+  applyTab();
+  $(TABS[next][1]).scrollTop = tabScroll[next] || 0;
+  if (next === 'vars' && cardToShow) { cardToShow.scrollIntoView({ block: 'nearest' }); cardToShow = null; }
 }
 
 // the two side columns (variables; loads and checks) can be hidden to leave only the views
@@ -4342,11 +4403,25 @@ function redrawAll() {
   setTimeout(run, 150);
 }
 
-document.querySelectorAll('.langs button[data-lang]').forEach(b => {
+function openLangMenu(on) {
+  $('#langMenu').hidden = !on;
+  $('#btnLang').setAttribute('aria-expanded', String(on));
+}
+$('#btnLang').addEventListener('click', () => openLangMenu($('#langMenu').hidden));
+document.querySelectorAll('#langMenu button').forEach(b => {
   b.addEventListener('click', () => {
     setLang(b.dataset.lang);
     applyLang();
+    openLangMenu(false);
+    $('#btnLang').focus();
   });
+});
+// a press anywhere else, or Escape, closes the list
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.langs')) openLangMenu(false); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('#langMenu').hidden) return;
+  openLangMenu(false);
+  $('#btnLang').focus();
 });
 
 // clicking a check opens the Calculations tab at the item that works it out
@@ -4403,17 +4478,9 @@ init2D(select);
 refresh();
 init3D(select).then(refresh);
 
-// tabs: Visual (3D + 2D) / Calculations
-const tabs = [['#tabBtnVisual', '#tabVisual'], ['#tabBtnCalc', '#tabCalc']];
-tabs.forEach(([btnSel]) => {
-  $(btnSel).addEventListener('click', () => {
-    tabs.forEach(([b, p]) => {
-      const on = b === btnSel;
-      $(b).setAttribute('aria-selected', String(on));
-      $(p).hidden = !on;
-    });
-  });
-});
+Object.keys(TABS).forEach(k => $(TABS[k][0]).addEventListener('click', () => showTab(k)));
+narrow.addEventListener('change', applyTab);
+applyTab();
 
 // also fires when the Visual tab becomes visible again
 const ro = new ResizeObserver(() => {

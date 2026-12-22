@@ -18,11 +18,13 @@
   </script>
   <!-- 2D library: Two.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/two.js/0.8.14/two.min.js"></script>
+  <!-- QR code of the Share tab, worked out in the browser: qrcode-generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
   <aside id="sidebar">
     <header>
-      <h1 data-i18n="title">Shaft assembly</h1>
+      <h1 data-i18n="title">Machine Design PBL</h1>
       <p id="subtitle">4 kW, 800 rpm, bearings A (located) and C (floating), helical gear B, V-belt pulley D</p>
     </header>
 
@@ -50,17 +52,27 @@
     </section>
 
     <div id="content">
-      <div class="tabs" role="tablist">
+      <div class="tabs">
+        <span class="app-title" data-i18n="title">Machine Design PBL</span>
+        <div class="tablist" role="tablist">
+        <!-- Variables and Loads are tabs on narrow screens only; on wide ones they are columns -->
+        <button type="button" role="tab" id="tabBtnVars" class="narrow-tab" aria-controls="sidebar" aria-selected="false" data-i18n="panelVars">Variables</button>
+        <button type="button" role="tab" id="tabBtnLoads" class="narrow-tab" aria-controls="loads" aria-selected="false" data-i18n="loadsTitle">Loads</button>
         <button type="button" role="tab" id="tabBtnVisual" aria-controls="tabVisual" aria-selected="true" data-i18n="tabVisual">Visual</button>
         <button type="button" role="tab" id="tabBtnCalc" aria-controls="tabCalc" aria-selected="false" data-i18n="tabCalc">Calculations</button>
+        <button type="button" role="tab" id="tabBtnShare" aria-controls="tabShare" aria-selected="false" data-i18n="tabShare">Share</button>
+        </div>
 
         <div class="tools">
           <button type="button" id="btnVars" class="theme-btn panel-btn" aria-pressed="true" data-i18n="panelVars">Variables</button>
           <button type="button" id="btnLoads" class="theme-btn panel-btn" aria-pressed="true" data-i18n="panelLoads">Loads and checks</button>
           <button type="button" id="btnTheme" class="theme-btn" aria-pressed="false">Dark</button>
         </div>
-        <div class="langs" role="group" aria-label="Language">
-          <button type="button" data-lang="en" title="English" aria-label="English" aria-pressed="true">
+        <!-- one flag, the language in use (main.js draws it); it opens a list with the other two -->
+        <div class="langs">
+          <button type="button" id="btnLang" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu"></button>
+          <div id="langMenu" hidden>
+          <button type="button" data-lang="en" lang="en">
             <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
               <clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
@@ -72,13 +84,17 @@
                 <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6"/>
               </g>
             </svg>
+            <span>English</span>
           </button>
-          <button type="button" data-lang="es" title="Español" aria-label="Español" aria-pressed="false">
+          <button type="button" data-lang="es" lang="es">
             <svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>
+            <span>Español</span>
           </button>
-          <button type="button" data-lang="ca" title="Català" aria-label="Català" aria-pressed="false">
+          <button type="button" data-lang="ca" lang="ca">
             <svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fcdd09"/><g fill="#da121a"><rect y="2.22" width="30" height="2.22"/><rect y="6.67" width="30" height="2.22"/><rect y="11.11" width="30" height="2.22"/><rect y="15.56" width="30" height="2.22"/></g></svg>
+            <span>Català</span>
           </button>
+          </div>
         </div>
       </div>
 
@@ -110,6 +126,12 @@
 
       <div class="tab-panel" id="tabCalc" role="tabpanel" aria-labelledby="tabBtnCalc" hidden>
         <div id="calcList"></div>
+      </div>
+
+      <div class="tab-panel" id="tabShare" role="tabpanel" aria-labelledby="tabBtnShare" hidden>
+        <p data-i18n="shareHint">Scan the code or open the link</p>
+        <div id="shareQr" role="img" data-i18n-label="shareQr"></div>
+        <a id="shareLink" target="_blank" rel="noopener"></a>
       </div>
     </div>
   </main>
